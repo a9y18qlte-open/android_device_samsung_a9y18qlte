@@ -92,16 +92,6 @@ TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 # Bluetooth
 BOARD_HAS_QCA_BT_ROME := true
 
-# Dexpreopt
-ifeq ($(HOST_OS),linux)
-  ifneq ($(TARGET_BUILD_VARIANT),eng)
-    ifeq ($(WITH_DEXPREOPT),)
-      WITH_DEXPREOPT := true
-    endif
-  endif
-endif
-WITH_DEXPREOPT_BOOT_IMG_ONLY ?= true
-
 # FM
 BOARD_HAVE_QCOM_FM := true
 
