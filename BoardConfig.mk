@@ -95,12 +95,8 @@ BOARD_HAS_QCA_BT_ROME := true
 # FM
 BOARD_HAVE_QCOM_FM := true
 
-# Media
-TARGET_USES_MEDIA_EXTENSIONS := true
-
 # Qualcomm
 BOARD_USES_QCOM_HARDWARE := true
-BOARD_USES_QC_TIME_SERVICES := true
 # sdm660 on a 4.19 kernel: take audio, display and media from the sdm660 HAL
 # variant (4.19 vidc and ion ABIs) instead of the 4.4-era msm8998 one.
 TARGET_ENFORCES_QSSI := true
