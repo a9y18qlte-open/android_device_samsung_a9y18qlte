@@ -117,7 +117,6 @@ TARGET_COPY_OUT_ODM := vendor/odm
 # Graphics
 BOARD_USES_ADRENO := true
 
-TARGET_USES_ION := true
 TARGET_USES_C2D_COMPOSITION := true
 
 OVERRIDE_RS_DRIVER := libRSDriver_adreno.so
