@@ -52,7 +52,7 @@ BOARD_RAMDISK_OFFSET := 0x02000000
 BOARD_RAMDISK_USE_LZ4 := true
 BOARD_KERNEL_SECOND_OFFSET := 0x00F00000
 BOARD_KERNEL_TAGS_OFFSET := 0x01E00000
-BOARD_KERNEL_CMDLINE := console=ram androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 sched_enable_hmp=1 sched_enable_power_aware=1 service_locator.enable=1 firmware_class.path=/vendor/firmware_mnt/image
+BOARD_KERNEL_CMDLINE := console=ram androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 sched_enable_hmp=1 sched_enable_power_aware=1 service_locator.enable=1 firmware_class.path=/vendor/firmware_mnt/image androidboot.boot_devices=soc/1da4000.ufshc
 BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --second_offset $(BOARD_KERNEL_SECOND_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION) --pagesize $(BOARD_KERNEL_PAGESIZE)
@@ -65,16 +65,27 @@ TARGET_KERNEL_CLANG_COMPILE := true
 #TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-android-
 
 # Partitions
+BOARD_PRODUCTIMAGE_MINIMAL_PARTITION_RESERVED_SIZE := true
+-include vendor/lineage/config/BoardConfigReservedSize.mk
 BOARD_SUPPRESS_SECURE_ERASE := true
-TARGET_COPY_OUT_PRODUCT := system/product
-TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
+TARGET_COPY_OUT_ODM := odm
+TARGET_COPY_OUT_PRODUCT := product
+TARGET_COPY_OUT_SYSTEM_EXT := system_ext
+TARGET_COPY_OUT_VENDOR := vendor
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67129344
-# The SM-A9200 partitions are smaller than the SM-A920F ones: 4756340736 and
-# 796917760. Build to the smaller sizes so that one zip flashes on both.
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 4429185024
 BOARD_CACHEIMAGE_PARTITION_SIZE := 520093696
-BOARD_VENDORIMAGE_PARTITION_SIZE := 788529152
+# The SM-A9200 partitions are smaller than the SM-A920F / SM-A920N ones;
+# use the smallest sizes so that one unified retrofit image flashes on all variants.
+BOARD_SUPER_PARTITION_BLOCK_DEVICES := system vendor odm
+BOARD_SUPER_PARTITION_GROUPS := samsung_dynamic_partitions
+BOARD_SUPER_PARTITION_METADATA_DEVICE := system
+BOARD_SUPER_PARTITION_SYSTEM_DEVICE_SIZE := 4429185024
+BOARD_SUPER_PARTITION_VENDOR_DEVICE_SIZE := 788529152
+BOARD_SUPER_PARTITION_ODM_DEVICE_SIZE := 125829120
+BOARD_SUPER_PARTITION_SIZE := $(shell expr $(BOARD_SUPER_PARTITION_SYSTEM_DEVICE_SIZE) + $(BOARD_SUPER_PARTITION_VENDOR_DEVICE_SIZE) + $(BOARD_SUPER_PARTITION_ODM_DEVICE_SIZE))
+BOARD_SAMSUNG_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_ext vendor
+BOARD_SAMSUNG_DYNAMIC_PARTITIONS_SIZE := $(shell expr $(BOARD_SUPER_PARTITION_SIZE) - 4194304) # 4MiB overhead
 BOARD_FLASH_BLOCK_SIZE := 131072
 BOARD_ROOT_EXTRA_SYMLINKS := \
     /mnt/vendor/persist:/persist \
@@ -89,6 +100,10 @@ BOARD_USES_METADATA_PARTITION := true
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 
@@ -137,10 +152,6 @@ PRODUCT_FULL_TREBLE_OVERRIDE := true
 BOARD_SHIPPING_API_LEVEL := 26
 BOARD_VNDK_VERSION := current
 
-# Vendor / ODM
-TARGET_COPY_OUT_VENDOR := vendor
-TARGET_COPY_OUT_ODM := vendor/odm
-
 # Graphics
 BOARD_USES_ADRENO := true
 
@@ -169,7 +180,6 @@ TARGET_RECOVERY_DEVICE_MODULES := libinit_a9y18qlte
 
 # OTA
 TARGET_OTA_ASSERT_DEVICE := a9y18qlte,a9y18qltechn,a9y18qltekx
-TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)/releasetools
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
