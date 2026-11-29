@@ -6241,6 +6241,20 @@ bool QCamera3HardwareInterface::IsQCFASelected(camera3_capture_request *request)
     if (mBokehRequest) {
         selected = 0;
     }
+    /* SEC: HDR brackets (AE_MODE_OFF) and Night bursts (LOW_LIGHT_BOOST)
+     * capture multi-frame bursts; keep them on the binned mode rather than
+     * tearing down and reconfiguring streams for remosaic on every frame. */
+    if (request->settings != NULL) {
+        camera_metadata_ro_entry_t aeEntry;
+        if (find_camera_metadata_ro_entry(request->settings,
+                ANDROID_CONTROL_AE_MODE, &aeEntry) == 0 && aeEntry.count > 0) {
+            uint8_t aeMode = aeEntry.data.u8[0];
+            if (aeMode == ANDROID_CONTROL_AE_MODE_OFF ||
+                    aeMode == ANDROID_CONTROL_AE_MODE_ON_LOW_LIGHT_BOOST_BRIGHTNESS_PRIORITY) {
+                selected = 0;
+            }
+        }
+    }
     bool remosaic = qcfaReq && (selected > 0);
     if (qcfaReq && selected == 2) {
         LOGI("remosaic needed from 3A: %d", m_bSecRemosaicNeed);

@@ -313,7 +313,8 @@ int32_t QCamera3PostProcessor::start(const reprocess_config_t &config)
         /*start the reprocess channel only if buffers are already allocated, thus
           only start it in an intermediate reprocess type, defer it for others*/
         if ((config.reprocess_type == REPROCESS_TYPE_JPEG)
-            || ((config.reprocess_type == REPROCESS_TYPE_YUV) && (m_parent->m_bQuadraChannel))) {
+            || ((config.reprocess_type == REPROCESS_TYPE_YUV) && (m_parent->m_bQuadraChannel)
+                && (m_ppChannelCnt > 1))) {
             for (int8_t i = 0; i < m_ppChannelCnt; i++) {
                 rc = m_pReprocChannel[i]->start();
                 if (rc != 0) {
