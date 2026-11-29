@@ -6,4 +6,4 @@ allow { hal_gnss_qti location } sysfs_subsys:dir search;
 allow { hal_gnss_qti location } sysfs_subsys:file r_file_perms;
 
 allow hal_gnss_qti sysfs_batteryinfo:dir search;
-allow hal_gnss_qti sysfs_batteryinfo:file r_file_perms;
+allow hal_gnss_qti sysfs_batteryinfo:file rw_file_perms;
