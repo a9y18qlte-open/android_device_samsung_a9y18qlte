@@ -7427,7 +7427,8 @@ void QCamera3ReprocessChannel::streamCbRoutine(mm_camera_super_buf_t *super_fram
         obj->m_postprocessor.processPPData(frame,
                 m_bOfflineIsp ? ((const metadata_buffer_t*)m_processedMetaBuf.buffer) : NULL);
     } else if((mReprocessType == REPROCESS_TYPE_YUV) &&
-        (hal_obj->m_bPreSnapQuadraCfaRequest) && (m_ppIndex == 0)) {
+        (hal_obj->m_bPreSnapQuadraCfaRequest) && (m_ppIndex == 0) &&
+        (hal_obj->getReprocChannelCnt() > 1)) {
         resultFrameNumber = mMemory->getFrameNumber(frameIndex);
         frame = (mm_camera_super_buf_t *)malloc(sizeof(mm_camera_super_buf_t));
         if(frame == NULL) {
@@ -7573,10 +7574,12 @@ QCamera3StreamMem* QCamera3ReprocessChannel::getMetaStreamBufs(uint32_t len)
 QCamera3StreamMem* QCamera3ReprocessChannel::getStreamBufs(uint32_t len)
 {
     QCamera3ProcessingChannel *obj = (QCamera3ProcessingChannel *)inputChHandle;
+    QCamera3HardwareInterface *hal_obj = (QCamera3HardwareInterface *)obj->mUserData;
     if ((mReprocessType == REPROCESS_TYPE_JPEG)
         || ((mReprocessType == REPROCESS_TYPE_YUV)
         && obj->m_bQuadraChannel
-        && (m_ppIndex == 0))) {
+        && (m_ppIndex == 0)
+        && (hal_obj->getReprocChannelCnt() > 1))) {
         mMemory = new QCamera3StreamMem(mNumBuffers, false, isSecureMode());
         if (!mMemory) {
             LOGE("unable to create reproc memory");
@@ -8369,10 +8372,12 @@ int32_t QCamera3ReprocessChannel::timeoutFrame(uint32_t frameNumber)
 
     QCamera3Stream *pStream = mStreams[0];
 
+    QCamera3HardwareInterface *hal_obj = (QCamera3HardwareInterface *)obj->mUserData;
+
     //qbuf the output buffer if it was allocated by the framework
     if (mReprocessType != REPROCESS_TYPE_JPEG && ((frame->output_buffer != NULL)
                                                || (obj->m_bQuadraChannel
-                                               && (m_ppIndex == 1)))) {
+                                               && (m_ppIndex == (hal_obj->getReprocChannelCnt() - 1))))) {
 
         if(obj->m_bQuadraChannel && (frame->output_buffer == NULL)) {
             frame->output_buffer = (buffer_handle_t *)
