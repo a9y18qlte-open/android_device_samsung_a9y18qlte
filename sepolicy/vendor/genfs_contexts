@@ -106,3 +106,6 @@ genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci/ca0c000.qcom,cci:qcom,came
 genfscon sysfs /devices/platform/soc/c178000.i2c/i2c-4/4-0020/wakeup                           u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:i2c@21/i2c-21/21-0020/wakeup                          u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:i2c@28/i2c-28/28-0033/wakeup                          u:object_r:sysfs_wakeup:s0
+
+# Vibrator intensity, read/written by the vibrator HAL.
+genfscon sysfs /devices/virtual/timed_output/vibrator/intensity                                u:object_r:sysfs_vibrator:s0
