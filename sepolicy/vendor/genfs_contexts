@@ -103,3 +103,6 @@ genfscon sysfs /devices/platform/soc/soc:i2c@26/i2c-26/26-0049/sm5705-charger/po
 # The number varies by boot, and the match is by prefix, so leave it off.
 genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci/ca0c000.qcom,cci:qcom,camera@3/video4linux/video6/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci/ca0c000.qcom,cci:qcom,camera@4/video4linux/video7/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/c178000.i2c/i2c-4/4-0020/wakeup                           u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@21/i2c-21/21-0020/wakeup                          u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@28/i2c-28/28-0033/wakeup                          u:object_r:sysfs_wakeup:s0
