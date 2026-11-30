@@ -12,6 +12,7 @@ namespace samsung_sim_slot {
 
 void onOutputOpened(audio_stream_out_t* stream, audio_output_flags_t flags);
 void onOutputClosed(audio_stream_out_t* stream);
+void onDeviceParametersSet(const char* keysAndValues);
 void onStreamParametersSet(audio_stream_t* stream, const char* keysAndValues);
 int setMode(audio_hw_device_t* device, audio_mode_t mode);
 

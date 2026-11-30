@@ -48,6 +48,7 @@ audio_stream_out_t* gPrimaryOut;
 std::string gPrimaryOutRouting;  // last non-zero "routing=" of gPrimaryOut
 bool gCallPending;
 unsigned gCallGeneration;
+bool gFrameworkSendsSlot;
 
 int slotProperty(const char* name) {
     char slot[PROPERTY_VALUE_MAX];
@@ -117,6 +118,12 @@ void onOutputClosed(audio_stream_out_t* stream) {
     gPrimaryOutRouting.clear();
 }
 
+void onDeviceParametersSet(const char* keysAndValues) {
+    if (strstr(keysAndValues, "g_call_sim_slot=") == nullptr) return;
+    std::lock_guard<std::mutex> lock(gLock);
+    gFrameworkSendsSlot = true;
+}
+
 void onStreamParametersSet(audio_stream_t* stream, const char* keysAndValues) {
     const char* routing = strstr(keysAndValues, "routing=");
     if (routing == nullptr) return;
@@ -132,7 +139,7 @@ int setMode(audio_hw_device_t* device, audio_mode_t mode) {
     std::lock_guard<std::mutex> lock(gLock);
     gDevice = device;
 
-    if (mode != AUDIO_MODE_IN_CALL) {
+    if (mode != AUDIO_MODE_IN_CALL || gFrameworkSendsSlot) {
         gCallPending = false;
         return device->set_mode(device, mode);
     }

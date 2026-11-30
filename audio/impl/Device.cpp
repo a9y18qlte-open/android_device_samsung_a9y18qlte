@@ -85,6 +85,7 @@ char* Device::halGetParameters(const char* keys) {
 
 int Device::halSetParameters(const char* keysAndValues) {
     int status = mDevice->set_parameters(mDevice, keysAndValues);
+    samsung_sim_slot::onDeviceParametersSet(keysAndValues);
     // Samsung's audio HAL ignores bt_wbs and takes the SCO sample rate from
     // g_sco_samplerate, which stock Samsung Bluetooth sends along with it. Without
     // it wideband (mSBC) SCO runs on the 8 kHz path and calls on a headset have
