@@ -7861,6 +7861,10 @@ int QCamera3HardwareInterface::processCaptureRequest(
                 if (rc == NO_ERROR) {
                     int32_t max_fps =
                         (int32_t) l_meta.find(ANDROID_CONTROL_AE_TARGET_FPS_RANGE).data.i32[1];
+                    if (mOpMode != CAMERA3_STREAM_CONFIGURATION_CONSTRAINED_HIGH_SPEED_MODE &&
+                            max_fps > getRegularMaxFps(mCameraId)) {
+                        max_fps = getRegularMaxFps(mCameraId);
+                    }
                     if (max_fps == 60) {
                         mMinInFlightRequests = MIN_INFLIGHT_60FPS_REQUESTS;
                         /* SEC: the 60 fps pipeline needs more requests (and the
@@ -12742,7 +12746,18 @@ int32_t QCamera3HardwareInterface::getRegularMaxFps(uint32_t cameraId)
     property_get("persist.vendor.camera.regular_60fps", prop, "1");
     if (atoi(prop) && (gCamCapability[cameraId]->position == CAM_POSITION_BACK ||
             gCamCapability[cameraId]->position == CAM_POSITION_FRONT)) {
-        return 60;
+        /* SEC: only the sensors whose backend lists a fixed 60 fps range have a
+         * 60 fps mode (main and front). The ultra wide and telephoto sensors
+         * have none: a 60 fps session there starts the pipeline with 60 fps
+         * buffer accounting but the sensor streams at 30 fps, and the
+         * preview stalls */
+        for (size_t i = 0; i < MIN(gCamCapability[cameraId]->fps_ranges_tbl_cnt,
+                (size_t)MAX_SIZES_CNT); i++) {
+            if (gCamCapability[cameraId]->fps_ranges_tbl[i].min_fps >= 60.0f &&
+                    gCamCapability[cameraId]->fps_ranges_tbl[i].max_fps <= 60.0f) {
+                return 60;
+            }
+        }
     }
     return (int32_t)TEMPLATE_MAX_PREVIEW_FPS;
 }
@@ -15586,6 +15601,14 @@ int32_t QCamera3HardwareInterface::setHalFpsRange(const CameraMetadata &settings
         } else if (gCamCapability[mCameraId]->position != CAM_POSITION_FRONT) {
             fps_range.min_fps = MAX(fps_range.min_fps, MIN(NORMAL_MIN_FPS, fps_range.max_fps));
         }
+    }
+    /* SEC: apps (Samsung Camera in FHD 60 video) ask the lenses without a 60 fps
+     * mode for 60 fps when zooming to them; give them the best the sensor does.
+     * High speed sessions are not clamped. */
+    if (mOpMode != CAMERA3_STREAM_CONFIGURATION_CONSTRAINED_HIGH_SPEED_MODE &&
+            fps_range.max_fps > (float)getRegularMaxFps(mCameraId)) {
+        fps_range.max_fps = (float)getRegularMaxFps(mCameraId);
+        fps_range.min_fps = MIN(fps_range.min_fps, fps_range.max_fps);
     }
     fps_range.video_min_fps = fps_range.min_fps;
     fps_range.video_max_fps = fps_range.max_fps;
