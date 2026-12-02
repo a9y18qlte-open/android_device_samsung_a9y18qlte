@@ -43,6 +43,7 @@
 
 #include "hardware/camera3.h"
 #include "HAL3/QCamera3HWI.h"
+#include "HAL3/QCamera3LogicalDevice.h"
 #include "util/QCameraFlash.h"
 #include "QCamera2Factory.h"
 #include <system/camera_metadata.h>
@@ -68,10 +69,11 @@ uint8_t gNumCameraSessions = 0;
 
 volatile uint32_t gKpiDebugLevel = 1;
 
-/* SEC: Samsung Camera opens its logical back camera (seamless zoom) by id 20.
- * The id is served by the main camera for now, which it conflicts with. */
+/* SEC: Samsung Camera opens its logical back camera (seamless zoom) by id 20:
+ * the ultra wide, main and telephoto cameras behind one device, which it
+ * conflicts with (QCamera3LogicalDevice). */
 #define QCAMERA_LOGICAL_BACK_CAMERA_ID 20
-static const char *const kLogicalBackConflicts[] = {"0"};
+static const char *const kLogicalBackConflicts[] = {"0", "2", "3"};
 static inline int mapLogicalCameraId(int camera_id)
 {
     return camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID ? 0 : camera_id;
@@ -501,7 +503,7 @@ int QCamera2Factory::getCameraInfo(int camera_id, struct camera_info *info)
         info->static_camera_characteristics =
                 getLogicalBackCharacteristics(info->static_camera_characteristics);
         info->conflicting_devices = const_cast<char **>(kLogicalBackConflicts);
-        info->conflicting_devices_length = 1;
+        info->conflicting_devices_length = 3;
     }
     return rc;
 }
@@ -549,7 +551,9 @@ int QCamera2Factory::cameraDeviceOpen(int camera_id,
                     struct hw_device_t **hw_device)
 {
     int rc = NO_ERROR;
-    camera_id = mapLogicalCameraId(camera_id);
+    if (camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID) {
+        return QCamera3LogicalDevice::open(hw_device);
+    }
     if (camera_id < 0 || camera_id >= mNumOfCameras)
         return -ENODEV;
 
@@ -631,6 +635,11 @@ int QCamera2Factory::camera_device_open(
 #endif
         rc = gQCamera2Factory->cameraDeviceOpen(atoi(id), hw_device);
     return rc;
+}
+
+int QCamera2Factory::openPhysical(int camera_id, struct hw_device_t **hw_device)
+{
+    return gQCamera2Factory->cameraDeviceOpen(camera_id, hw_device);
 }
 
 struct hw_module_methods_t QCamera2Factory::mModuleMethods = {

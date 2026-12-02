@@ -110,6 +110,7 @@ cc_library_shared {
         "QCamera2Factory.cpp",
         "HAL3/QCamera3Bokeh.cpp",
         "HAL3/QCamera3HWI.cpp",
+        "HAL3/QCamera3LogicalDevice.cpp",
         "HAL3/QCamera3Mem.cpp",
         "HAL3/QCamera3Stream.cpp",
         "HAL3/QCamera3Channel.cpp",
