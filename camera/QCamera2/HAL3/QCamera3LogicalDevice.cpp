@@ -457,22 +457,29 @@ void QCamera3LogicalDevice::standbyWorker() {
         mStandbyReady = false;
         mWarm[want].clear();
         lock.unlock();
-        if (old != kNone) {
-            closeChild(static_cast<Lens>(old));
-        }
-        ALOGI("preparing standby lens %d", want);
-        bool ok = openChild(static_cast<Lens>(want));
-        if (ok) {
-            const int rc = configureChild(static_cast<Lens>(want));
-            if (rc != 0) {
-                ALOGE("configure_streams of lens %d failed: %d", want, rc);
-                ok = false;
+        bool ok;
+        {
+            std::lock_guard<std::mutex> hal(mHalLock);
+            if (old != kNone) {
+                closeChild(static_cast<Lens>(old));
+            }
+            ALOGI("preparing standby lens %d", want);
+            ok = openChild(static_cast<Lens>(want));
+            if (ok) {
+                const int rc = configureChild(static_cast<Lens>(want));
+                if (rc != 0) {
+                    ALOGE("configure_streams of lens %d failed: %d", want, rc);
+                    ok = false;
+                }
             }
         }
         lock.lock();
         if (!ok || mStandbyWanted == kStop) {
             lock.unlock();
-            closeChild(static_cast<Lens>(want));
+            {
+                std::lock_guard<std::mutex> hal(mHalLock);
+                closeChild(static_cast<Lens>(want));
+            }
             lock.lock();
             if (!ok) {
                 ALOGE("cannot prepare standby lens %d", want);
@@ -604,7 +611,11 @@ void QCamera3LogicalDevice::warmUp(uint32_t frame, const camera_metadata_t *sett
     request.settings = translated;
     request.num_output_buffers = 1;
     request.output_buffers = &buffer;
-    int rc = c.dev->ops->process_capture_request(c.dev, &request);
+    int rc;
+    {
+        std::lock_guard<std::mutex> hal(mHalLock);
+        rc = c.dev->ops->process_capture_request(c.dev, &request);
+    }
     if (translated != NULL) {
         free_camera_metadata(translated);
     }
@@ -648,6 +659,7 @@ int QCamera3LogicalDevice::configureStreams(camera3_stream_configuration_t *list
         mStandby = kNone;
         mStandbyReady = false;
     }
+    std::lock_guard<std::mutex> hal(mHalLock);
     // the other lenses were configured for the previous streams
     for (int i = 0; i < LENS_COUNT; i++) {
         if (i != mActive) {
@@ -744,7 +756,11 @@ int QCamera3LogicalDevice::processCaptureRequest(camera3_capture_request_t *requ
         std::lock_guard<std::mutex> lock(mLock);
         mInflight[request->frame_number] = {buffers, false};
     }
-    int rc = c.dev->ops->process_capture_request(c.dev, &childRequest);
+    int rc;
+    {
+        std::lock_guard<std::mutex> hal(mHalLock);
+        rc = c.dev->ops->process_capture_request(c.dev, &childRequest);
+    }
     if (rc != 0) {
         std::lock_guard<std::mutex> lock(mLock);
         mInflight.erase(request->frame_number);
@@ -782,6 +798,7 @@ int QCamera3LogicalDevice::flush() {
 
 int QCamera3LogicalDevice::close() {
     stopWorker();
+    std::lock_guard<std::mutex> hal(mHalLock);
     for (int i = 0; i < LENS_COUNT; i++) {
         closeChild(static_cast<Lens>(i));
     }

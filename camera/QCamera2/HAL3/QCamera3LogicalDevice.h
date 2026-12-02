@@ -138,6 +138,12 @@ private:
     camera_metadata_t *mLastSettings;
     uint32_t mPartialResultCount;
 
+    // The lenses share the camera pipeline library, which does not take
+    // buffer registrations and session setup of two cameras at once: calls
+    // into the lens HALs (requests, and opening, configuring and closing a
+    // lens) hold this lock.
+    std::mutex mHalLock;
+
     // all of these below are guarded by mLock
     std::mutex mLock;
     std::condition_variable mDrained;
