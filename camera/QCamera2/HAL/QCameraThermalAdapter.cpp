@@ -169,6 +169,14 @@ error:
 void QCameraThermalAdapter::deinit()
 {
     LOGD("E");
+    /* SEC: init() is stubbed out (no thermal client is loaded) and does not
+     * count its users, so every close decremented the unsigned instance count
+     * from 0: the 256th close of a camera in the lifetime of the provider
+     * reached 0 and called the thermal client through a NULL pointer. */
+    if (mHandle == NULL) {
+        LOGD("Not initialized, skip this");
+        return;
+    }
     {
         Mutex::Autolock l(mInstanceLock);
         mInstanceCount--;
