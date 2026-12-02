@@ -45,6 +45,8 @@
 #include "HAL3/QCamera3HWI.h"
 #include "util/QCameraFlash.h"
 #include "QCamera2Factory.h"
+#include <system/camera_metadata.h>
+#include <vector>
 #include "QCameraTrace.h"
 extern "C" {
 #include "mm_camera_dbg.h"
@@ -73,6 +75,48 @@ static const char *const kLogicalBackConflicts[] = {"0"};
 static inline int mapLogicalCameraId(int camera_id)
 {
     return camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID ? 0 : camera_id;
+}
+
+/* SEC: the characteristics of the logical back camera: the main camera's,
+ * as a logical multi-camera of the ultra wide, main and telephoto cameras.
+ * Samsung Camera derives its 0.5x / 1x / 2x lens buttons from the physical
+ * ids; without them it falls back to 1x and 2x. */
+static const camera_metadata_t *getLogicalBackCharacteristics(
+        const camera_metadata_t *main)
+{
+    static ::android::hardware::camera::common::V1_0::helper::CameraMetadata *sLogical = NULL;
+    static pthread_mutex_t sLock = PTHREAD_MUTEX_INITIALIZER;
+
+    pthread_mutex_lock(&sLock);
+    if (sLogical == NULL && main != NULL) {
+        ::android::hardware::camera::common::V1_0::helper::CameraMetadata *m =
+                new ::android::hardware::camera::common::V1_0::helper::CameraMetadata(
+                        clone_camera_metadata(main));
+        // "0\0002\0003\000": ultra wide is camera 2, telephoto is camera 3
+        static const uint8_t kPhysicalIds[] = {'2', 0, '0', 0, '3', 0};
+        m->update(ANDROID_LOGICAL_MULTI_CAMERA_PHYSICAL_IDS, kPhysicalIds,
+                sizeof(kPhysicalIds));
+        uint8_t sync = ANDROID_LOGICAL_MULTI_CAMERA_SENSOR_SYNC_TYPE_APPROXIMATE;
+        m->update(ANDROID_LOGICAL_MULTI_CAMERA_SENSOR_SYNC_TYPE, &sync, 1);
+
+        camera_metadata_entry_t caps = m->find(ANDROID_REQUEST_AVAILABLE_CAPABILITIES);
+        std::vector<uint8_t> newCaps(caps.data.u8, caps.data.u8 + caps.count);
+        newCaps.push_back(ANDROID_REQUEST_AVAILABLE_CAPABILITIES_LOGICAL_MULTI_CAMERA);
+        m->update(ANDROID_REQUEST_AVAILABLE_CAPABILITIES, newCaps.data(), newCaps.size());
+
+        for (int32_t tag : {ANDROID_LOGICAL_MULTI_CAMERA_PHYSICAL_IDS,
+                            ANDROID_LOGICAL_MULTI_CAMERA_SENSOR_SYNC_TYPE}) {
+            camera_metadata_entry_t keys =
+                    m->find(ANDROID_REQUEST_AVAILABLE_CHARACTERISTICS_KEYS);
+            std::vector<int32_t> newKeys(keys.data.i32, keys.data.i32 + keys.count);
+            newKeys.push_back(tag);
+            m->update(ANDROID_REQUEST_AVAILABLE_CHARACTERISTICS_KEYS, newKeys.data(),
+                    newKeys.size());
+        }
+        sLogical = m;
+    }
+    pthread_mutex_unlock(&sLock);
+    return sLogical != NULL ? sLogical->getAndLock() : main;
 }
 
 /*===========================================================================
@@ -449,6 +493,8 @@ int QCamera2Factory::getCameraInfo(int camera_id, struct camera_info *info)
         info->device_version = CAMERA_DEVICE_API_VERSION_1_0;
     }
     if (logical && rc == NO_ERROR) {
+        info->static_camera_characteristics =
+                getLogicalBackCharacteristics(info->static_camera_characteristics);
         info->conflicting_devices = const_cast<char **>(kLogicalBackConflicts);
         info->conflicting_devices_length = 1;
     }
