@@ -365,6 +365,22 @@ camera_metadata_t *QCamera3LogicalDevice::translateSettings(const camera_metadat
     if (m == NULL || !L.valid) {
         return m;
     }
+    // While it zooms the app sets the transient action flag and the autofocus
+    // mode to OFF, and the flag and the mode stay in the repeating request
+    // after the zoom: the lens would never focus. Keep the autofocus running.
+    camera_metadata_entry_t af, transient, intent;
+    if (find_camera_metadata_entry(m, ANDROID_CONTROL_AF_MODE, &af) == 0 && af.count >= 1 &&
+            af.data.u8[0] == ANDROID_CONTROL_AF_MODE_OFF &&
+            find_camera_metadata_entry(m, SAMSUNG_CONTROL_TRANSIENT_ACTION, &transient) == 0 &&
+            transient.count >= 1 && transient.data.i32[0] != 0) {
+        const bool video = find_camera_metadata_entry(m, ANDROID_CONTROL_CAPTURE_INTENT,
+                &intent) == 0 && intent.count >= 1 &&
+                (intent.data.u8[0] == ANDROID_CONTROL_CAPTURE_INTENT_VIDEO_RECORD ||
+                 intent.data.u8[0] == ANDROID_CONTROL_CAPTURE_INTENT_VIDEO_SNAPSHOT);
+        const uint8_t mode = video ? ANDROID_CONTROL_AF_MODE_CONTINUOUS_VIDEO
+                                   : ANDROID_CONTROL_AF_MODE_CONTINUOUS_PICTURE;
+        update_camera_metadata_entry(m, af.index, &mode, 1, NULL);
+    }
     // The app zooms out to 0.5x (the minimum zoom the logical camera reports),
     // but the ultra wide lens only sees 0.73x of the main camera's field of
     // view: spread its range over the app's 0.5x to 1x so the whole slider
