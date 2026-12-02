@@ -360,6 +360,16 @@ camera_metadata_t *QCamera3LogicalDevice::translateSettings(const camera_metadat
     if (m == NULL || !L.valid) {
         return m;
     }
+    // The app zooms out to 0.5x (the minimum zoom the logical camera reports),
+    // but the ultra wide lens only sees 0.73x of the main camera's field of
+    // view: spread its range over the app's 0.5x to 1x so the whole slider
+    // zooms (and 1x still matches the main lens).
+    const float kAppMinZoom = 0.5f;
+    if (zoomRatio < 1.0f && mLensInfo[LENS_WIDE].valid && mLensInfo[LENS_WIDE].scale < 1.0f) {
+        const float wide = mLensInfo[LENS_WIDE].scale;
+        zoomRatio = wide + (std::max(zoomRatio, kAppMinZoom) - kAppMinZoom) * (1.0f - wide) /
+                (1.0f - kAppMinZoom);
+    }
     // the zoom the lens still has to do on top of its own field of view
     float zoom = zoomRatio / L.scale;
     if (zoom < 1.0f) {
