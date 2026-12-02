@@ -79,6 +79,7 @@ enum qcamera3_ext_tags qcamera3_ext3_section_bounds[QCAMERA3_SECTIONS_END -
         QCAMERA3_SWMFNR_END,
         SAMSUNG_CONTROL_END,
         SAMSUNG_LENS_INFO_END,
+        SAMSUNG_SCALER_END,
 };
 
 typedef struct vendor_tag_info {
@@ -123,7 +124,8 @@ const char *qcamera3_ext_section_names[QCAMERA3_SECTIONS_END -
     "org.quic.camera.recording",
     "org.codeaurora.qcamera3.swmfnr",
     "samsung.android.control",
-    "samsung.android.lens.info"
+    "samsung.android.lens.info",
+    "samsung.android.scaler"
 };
 
 vendor_tag_info_t qcamera3_privatedata[QCAMERA3_PRIVATEDATA_END - QCAMERA3_PRIVATEDATA_START] = {
@@ -339,12 +341,25 @@ vendor_tag_info_t samsung_control[SAMSUNG_CONTROL_END -
     { "specialFunctionsAvailableFpsRanges", TYPE_INT32 },
     { "superSlowMotionMode", TYPE_INT32 },
     { "superSlowMotionState", TYPE_INT32 },
-    { "superSlowMotionTrigger", TYPE_INT32 }
+    { "superSlowMotionTrigger", TYPE_INT32 },
+    { "transientAction", TYPE_INT32 }
 };
 
 vendor_tag_info_t samsung_lens_info[SAMSUNG_LENS_INFO_END -
         SAMSUNG_LENS_INFO_START] = {
     { "horizontalViewAngles", TYPE_FLOAT }
+};
+
+/* SEC: the zoom limits Samsung Camera reads from the characteristics (the
+ * logical camera's range, relative to the main camera) and its zoom ratio
+ * request / result */
+vendor_tag_info_t samsung_scaler[SAMSUNG_SCALER_END -
+        SAMSUNG_SCALER_START] = {
+    { "availableMaxDigitalZoom", TYPE_FLOAT },
+    { "availableMaxDigitalZoomList", TYPE_FLOAT },
+    { "availableMinDigitalZoom", TYPE_FLOAT },
+    { "availableMinDigitalZoomList", TYPE_FLOAT },
+    { "zoomRatio", TYPE_FLOAT }
 };
 
 vendor_tag_info_t qcamera3_sat_cam[QCAMERA3_SAT_MODE_END -
@@ -395,6 +410,7 @@ vendor_tag_info_t *qcamera3_tag_info[QCAMERA3_SECTIONS_END -
     qcamera3_swmfnr,
     samsung_control,
     samsung_lens_info,
+    samsung_scaler,
 };
 
 uint32_t qcamera3_all_tags[] = {
@@ -544,8 +560,15 @@ uint32_t qcamera3_all_tags[] = {
     (uint32_t)SAMSUNG_CONTROL_SUPER_SLOW_MOTION_MODE,
     (uint32_t)SAMSUNG_CONTROL_SUPER_SLOW_MOTION_STATE,
     (uint32_t)SAMSUNG_CONTROL_SUPER_SLOW_MOTION_TRIGGER,
+    (uint32_t)SAMSUNG_CONTROL_TRANSIENT_ACTION,
     // SAMSUNG_LENS_INFO
-    (uint32_t)SAMSUNG_LENS_INFO_HORIZONTAL_VIEW_ANGLES
+    (uint32_t)SAMSUNG_LENS_INFO_HORIZONTAL_VIEW_ANGLES,
+    // SAMSUNG_SCALER
+    (uint32_t)SAMSUNG_SCALER_AVAILABLE_MAX_DIGITAL_ZOOM,
+    (uint32_t)SAMSUNG_SCALER_AVAILABLE_MAX_DIGITAL_ZOOM_LIST,
+    (uint32_t)SAMSUNG_SCALER_AVAILABLE_MIN_DIGITAL_ZOOM,
+    (uint32_t)SAMSUNG_SCALER_AVAILABLE_MIN_DIGITAL_ZOOM_LIST,
+    (uint32_t)SAMSUNG_SCALER_ZOOM_RATIO
 };
 
 const vendor_tag_ops_t* QCamera3VendorTags::Ops = NULL;

@@ -13,6 +13,8 @@ cc_binary {
     vendor: true,
     relative_install_path: "hw",
     compile_multilib: "32",
+    // Samsung Camera's logical back camera (seamless zoom), served by the HAL
+    cflags: ["-DEXTRA_IDS=20"],
     init_rc: ["android.hardware.camera.provider-service_32.a9y18qlte.rc"],
     srcs: [
         "service.cpp",

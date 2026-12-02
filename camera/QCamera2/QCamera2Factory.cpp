@@ -43,8 +43,11 @@
 
 #include "hardware/camera3.h"
 #include "HAL3/QCamera3HWI.h"
+#include "HAL3/QCamera3LogicalDevice.h"
 #include "util/QCameraFlash.h"
 #include "QCamera2Factory.h"
+#include <system/camera_metadata.h>
+#include <vector>
 #include "QCameraTrace.h"
 extern "C" {
 #include "mm_camera_dbg.h"
@@ -65,6 +68,63 @@ QCameraMuxer *gQCameraMuxer = NULL;
 uint8_t gNumCameraSessions = 0;
 
 volatile uint32_t gKpiDebugLevel = 1;
+
+/* SEC: Samsung Camera opens its logical back camera (seamless zoom) by id 20:
+ * the ultra wide, main and telephoto cameras behind one device, which it
+ * conflicts with (QCamera3LogicalDevice). */
+#define QCAMERA_LOGICAL_BACK_CAMERA_ID 20
+static const char *const kLogicalBackConflicts[] = {"0", "2", "3"};
+static inline int mapLogicalCameraId(int camera_id)
+{
+    return camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID ? 0 : camera_id;
+}
+
+/* SEC: the characteristics of the logical back camera: the main camera's,
+ * as a logical multi-camera of the ultra wide, main and telephoto cameras.
+ * Samsung Camera derives its 0.5x / 1x / 2x lens buttons from the physical
+ * ids; without them it falls back to 1x and 2x. */
+static const camera_metadata_t *getLogicalBackCharacteristics(
+        const camera_metadata_t *main)
+{
+    static ::android::hardware::camera::common::V1_0::helper::CameraMetadata *sLogical = NULL;
+    static pthread_mutex_t sLock = PTHREAD_MUTEX_INITIALIZER;
+
+    pthread_mutex_lock(&sLock);
+    if (sLogical == NULL && main != NULL) {
+        ::android::hardware::camera::common::V1_0::helper::CameraMetadata *m =
+                new ::android::hardware::camera::common::V1_0::helper::CameraMetadata(
+                        clone_camera_metadata(main));
+        // "0\0002\0003\000": ultra wide is camera 2, telephoto is camera 3
+        static const uint8_t kPhysicalIds[] = {'2', 0, '0', 0, '3', 0};
+        m->update(ANDROID_LOGICAL_MULTI_CAMERA_PHYSICAL_IDS, kPhysicalIds,
+                sizeof(kPhysicalIds));
+        uint8_t sync = ANDROID_LOGICAL_MULTI_CAMERA_SENSOR_SYNC_TYPE_APPROXIMATE;
+        m->update(ANDROID_LOGICAL_MULTI_CAMERA_SENSOR_SYNC_TYPE, &sync, 1);
+
+        camera_metadata_entry_t caps = m->find(ANDROID_REQUEST_AVAILABLE_CAPABILITIES);
+        std::vector<uint8_t> newCaps(caps.data.u8, caps.data.u8 + caps.count);
+        newCaps.push_back(ANDROID_REQUEST_AVAILABLE_CAPABILITIES_LOGICAL_MULTI_CAMERA);
+        m->update(ANDROID_REQUEST_AVAILABLE_CAPABILITIES, newCaps.data(), newCaps.size());
+
+        for (int32_t tag : {ANDROID_LOGICAL_MULTI_CAMERA_PHYSICAL_IDS,
+                            ANDROID_LOGICAL_MULTI_CAMERA_SENSOR_SYNC_TYPE}) {
+            camera_metadata_entry_t keys =
+                    m->find(ANDROID_REQUEST_AVAILABLE_CHARACTERISTICS_KEYS);
+            std::vector<int32_t> newKeys(keys.data.i32, keys.data.i32 + keys.count);
+            newKeys.push_back(tag);
+            m->update(ANDROID_REQUEST_AVAILABLE_CHARACTERISTICS_KEYS, newKeys.data(),
+                    newKeys.size());
+        }
+        // zoom limits of the logical camera, relative to the main camera: the
+        // ultra wide lens is 0.5x, the telephoto 2x and the digital zoom 8x
+        float minZoom = 0.5f, maxZoom = 8.0f;
+        m->update(SAMSUNG_SCALER_AVAILABLE_MIN_DIGITAL_ZOOM, &minZoom, 1);
+        m->update(SAMSUNG_SCALER_AVAILABLE_MAX_DIGITAL_ZOOM, &maxZoom, 1);
+        sLogical = m;
+    }
+    pthread_mutex_unlock(&sLock);
+    return sLogical != NULL ? sLogical->getAndLock() : main;
+}
 
 /*===========================================================================
  * FUNCTION   : QCamera2Factory
@@ -271,6 +331,7 @@ int QCamera2Factory::is_stream_combination_supported(int camera_id,
 int QCamera2Factory::isStreamCombinationSupported(int camera_id,
         const camera_stream_combination_t *streams)
 {
+    camera_id = mapLogicalCameraId(camera_id);
     if (!mNumOfCameras || camera_id >= mNumOfCameras || !streams ||
         (camera_id < 0) || NULL == mHalDescriptors) {
         LOGE("Error during stream combination query!! mNumOfCameras = %d,"
@@ -411,6 +472,8 @@ int QCamera2Factory::getNumberOfCameras()
 int QCamera2Factory::getCameraInfo(int camera_id, struct camera_info *info)
 {
     int rc;
+    const bool logical = camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID;
+    camera_id = mapLogicalCameraId(camera_id);
 
     if (!mNumOfCameras || camera_id >= mNumOfCameras || !info ||
         (camera_id < 0)) {
@@ -435,6 +498,12 @@ int QCamera2Factory::getCameraInfo(int camera_id, struct camera_info *info)
     if (mHalDescriptors[camera_id].device_version ==
             CAMERA_DEVICE_API_VERSION_1_0) {
         info->device_version = CAMERA_DEVICE_API_VERSION_1_0;
+    }
+    if (logical && rc == NO_ERROR) {
+        info->static_camera_characteristics =
+                getLogicalBackCharacteristics(info->static_camera_characteristics);
+        info->conflicting_devices = const_cast<char **>(kLogicalBackConflicts);
+        info->conflicting_devices_length = 3;
     }
     return rc;
 }
@@ -482,6 +551,9 @@ int QCamera2Factory::cameraDeviceOpen(int camera_id,
                     struct hw_device_t **hw_device)
 {
     int rc = NO_ERROR;
+    if (camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID) {
+        return QCamera3LogicalDevice::open(hw_device);
+    }
     if (camera_id < 0 || camera_id >= mNumOfCameras)
         return -ENODEV;
 
@@ -563,6 +635,11 @@ int QCamera2Factory::camera_device_open(
 #endif
         rc = gQCamera2Factory->cameraDeviceOpen(atoi(id), hw_device);
     return rc;
+}
+
+int QCamera2Factory::openPhysical(int camera_id, struct hw_device_t **hw_device)
+{
+    return gQCamera2Factory->cameraDeviceOpen(camera_id, hw_device);
 }
 
 struct hw_module_methods_t QCamera2Factory::mModuleMethods = {
