@@ -74,6 +74,7 @@ QCamera3LogicalDevice::QCamera3LogicalDevice()
       mLastSettings(NULL),
       mPartialResultCount(1),
       mEverConfigured(false),
+      mReconfiguring(false),
       mActive(LENS_MAIN),
       mStandby(kNone),
       mStandbyReady(false),
@@ -682,6 +683,11 @@ int QCamera3LogicalDevice::configureStreams(camera3_stream_configuration_t *list
         return -EINVAL;
     }
     stopWorker();
+    struct ReconfigureScope {
+        std::atomic<bool> &flag;
+        explicit ReconfigureScope(std::atomic<bool> &f) : flag(f) { flag = true; }
+        ~ReconfigureScope() { flag = false; }
+    } reconfiguring(mReconfiguring);
     mNumStreams = list->num_streams;
     for (uint32_t i = 0; i < mNumStreams; i++) {
         mFwStreams[i] = list->streams[i];
@@ -859,6 +865,14 @@ int QCamera3LogicalDevice::close() {
 /* callbacks of the lenses */
 
 void QCamera3LogicalDevice::onResult(Child *child, const camera3_capture_result_t *result) {
+    if (mReconfiguring) {
+        for (uint32_t i = 0; i < result->num_output_buffers; i++) {
+            if (result->output_buffers[i].acquire_fence >= 0) {
+                ::close(result->output_buffers[i].acquire_fence);
+            }
+        }
+        return;
+    }
     const bool metadataDone =
             result->result != NULL && result->partial_result >= mPartialResultCount;
     bool warm;
@@ -928,6 +942,9 @@ void QCamera3LogicalDevice::onResult(Child *child, const camera3_capture_result_
 }
 
 void QCamera3LogicalDevice::onNotify(Child *child, const camera3_notify_msg_t *msg) {
+    if (mReconfiguring) {
+        return;
+    }
     uint32_t frame = 0;
     bool error = false, metadataLost = false;
     if (msg->type == CAMERA3_MSG_ERROR) {

@@ -9,6 +9,7 @@
 #include <hardware/camera3.h>
 #include <system/camera_metadata.h>
 
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <map>
@@ -138,6 +139,16 @@ private:
     camera_metadata_t *mLastSettings;
     uint32_t mPartialResultCount;
     bool mEverConfigured;
+
+    // True while configureStreams() tears the lenses down and sets them up
+    // again. The framework has already drained the old session by then, so a
+    // result or notification that a closing lens still delivers belongs to
+    // nothing it knows of: forwarding it (a shutter of an unknown frame) makes
+    // the camera service call setErrorState(), which waits for the lock that
+    // configureStreams() holds in the framework while it waits for this HAL,
+    // while the lens being closed waits for that callback to return to join
+    // its thread. Drop them instead.
+    std::atomic<bool> mReconfiguring;
 
     // The lenses share the camera pipeline library, which does not take
     // buffer registrations and session setup of two cameras at once: calls
