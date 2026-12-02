@@ -59,6 +59,8 @@ public:
     static int set_torch_mode_strength(const char* camera_id, bool on,
             int32_t strength);
     bool isDualCamAvailable(int hal3Enabled);
+    // Opens a physical camera for the logical back camera (id 20).
+    static int openPhysical(int camera_id, struct hw_device_t **hw_device);
 
 private:
     int getNumberOfCameras();
