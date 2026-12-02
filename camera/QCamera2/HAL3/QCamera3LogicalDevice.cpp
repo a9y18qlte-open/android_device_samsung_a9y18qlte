@@ -313,11 +313,11 @@ QCamera3LogicalDevice::Lens QCamera3LogicalDevice::neighbour(float r) const {
     }
     const bool wideOk = mLensInfo[LENS_WIDE].valid, teleOk = mLensInfo[LENS_TELE].valid;
     if (wideOk && teleOk) {
-        // The telephoto needs a while to find its focus, so it is prepared early
-        // on the way up (and kept a little longer on the way down).
-        const float from = mStandby == LENS_TELE ? 1.08f : 1.15f;
-        return r < std::min(from, (1.0f + mLensInfo[LENS_TELE].scale) / 2.0f) ? LENS_WIDE
-                                                                             : LENS_TELE;
+        // The telephoto needs a while to find its focus, the ultra wide has a
+        // fixed focus: from 1x up the telephoto is the standby lens, so that it
+        // is focused when the zoom gets to it (and kept a little below 1x).
+        const float from = mStandby == LENS_TELE ? 0.97f : 1.0f;
+        return r < from ? LENS_WIDE : LENS_TELE;
     }
     return wideOk ? LENS_WIDE : LENS_TELE;
 }
@@ -553,10 +553,10 @@ bool QCamera3LogicalDevice::swapTo(Lens lens) {
             return false;
         }
         // A lens that was just opened has not found its focus yet: until it
-        // has (or a second passed) the active lens keeps zooming digitally
+        // has (or 0.6 s passed) the active lens keeps zooming digitally
         // instead of showing the scene out of focus. The ultra wide is fixed focus.
         if (lens != LENS_WIDE && !mStandbyAfSettled &&
-                std::chrono::steady_clock::now() - mStandbyReadyAt < std::chrono::seconds(1)) {
+                std::chrono::steady_clock::now() - mStandbyReadyAt < std::chrono::milliseconds(600)) {
             return false;
         }
     }
@@ -891,8 +891,12 @@ void QCamera3LogicalDevice::onResult(Child *child, const camera3_capture_result_
                         state == ANDROID_CONTROL_AF_STATE_NOT_FOCUSED_LOCKED ||
                         state == ANDROID_CONTROL_AF_STATE_PASSIVE_UNFOCUSED) {
                     std::lock_guard<std::mutex> lock(mLock);
-                    if (child->lens == mStandby) {
+                    if (child->lens == mStandby && !mStandbyAfSettled) {
                         mStandbyAfSettled = true;
+                        ALOGI("standby lens %d focused after %d ms", child->lens,
+                                static_cast<int>(std::chrono::duration_cast<
+                                        std::chrono::milliseconds>(std::chrono::steady_clock::now()
+                                        - mStandbyReadyAt).count()));
                     }
                 }
             }
