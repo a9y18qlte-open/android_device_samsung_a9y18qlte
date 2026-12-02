@@ -151,6 +151,8 @@ private:
     int mActive;
     int mStandby;         // the open lens that is not active, or kNone
     bool mStandbyReady;   // configured and warmed up
+    bool mStandbyAfSettled;  // its autofocus has found a focus since it was prepared
+    std::chrono::steady_clock::time_point mStandbyReadyAt;  // when it was prepared
     int mStandbyWanted;   // the lens the worker should prepare, kNone or kStop
     std::chrono::steady_clock::time_point mStandbyBlockedUntil;  // after a failure
     bool mWorkerRunning;

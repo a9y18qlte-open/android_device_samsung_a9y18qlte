@@ -77,6 +77,7 @@ QCamera3LogicalDevice::QCamera3LogicalDevice()
       mActive(LENS_MAIN),
       mStandby(kNone),
       mStandbyReady(false),
+      mStandbyAfSettled(false),
       mStandbyWanted(kNone),
       mWorkerRunning(false),
       mScratchReady(false),
@@ -312,7 +313,11 @@ QCamera3LogicalDevice::Lens QCamera3LogicalDevice::neighbour(float r) const {
     }
     const bool wideOk = mLensInfo[LENS_WIDE].valid, teleOk = mLensInfo[LENS_TELE].valid;
     if (wideOk && teleOk) {
-        return r < (1.0f + mLensInfo[LENS_TELE].scale) / 2.0f ? LENS_WIDE : LENS_TELE;
+        // The telephoto needs a while to find its focus, so it is prepared early
+        // on the way up (and kept a little longer on the way down).
+        const float from = mStandby == LENS_TELE ? 1.08f : 1.15f;
+        return r < std::min(from, (1.0f + mLensInfo[LENS_TELE].scale) / 2.0f) ? LENS_WIDE
+                                                                             : LENS_TELE;
     }
     return wideOk ? LENS_WIDE : LENS_TELE;
 }
@@ -504,6 +509,8 @@ void QCamera3LogicalDevice::standbyWorker() {
         }
         mStandby = want;
         mStandbyReady = true;
+        mStandbyAfSettled = false;
+        mStandbyReadyAt = std::chrono::steady_clock::now();
         ALOGI("standby lens %d ready", want);
     }
     mWorkerRunning = false;
@@ -529,6 +536,13 @@ bool QCamera3LogicalDevice::swapTo(Lens lens) {
         if (!mStandbyReady || mStandby != lens) {
             return false;
         }
+        // A lens that was just opened has not found its focus yet: until it
+        // has (or a second passed) the active lens keeps zooming digitally
+        // instead of showing the scene out of focus. The ultra wide is fixed focus.
+        if (lens != LENS_WIDE && !mStandbyAfSettled &&
+                std::chrono::steady_clock::now() - mStandbyReadyAt < std::chrono::seconds(1)) {
+            return false;
+        }
     }
     drain();
     std::lock_guard<std::mutex> lock(mLock);
@@ -542,6 +556,8 @@ bool QCamera3LogicalDevice::swapTo(Lens lens) {
     mStandby = old;
     mStandbyWanted = old;
     mStandbyReady = true;
+    mStandbyAfSettled = true;  // the lens that was active has been focusing
+    mStandbyReadyAt = std::chrono::steady_clock::now();
     return true;
 }
 
@@ -846,6 +862,22 @@ void QCamera3LogicalDevice::onResult(Child *child, const camera3_capture_result_
                 if (result->output_buffers[i].buffer != NULL &&
                         *result->output_buffers[i].buffer == mScratch[s]) {
                     mScratchBusy[s] = false;
+                }
+            }
+        }
+        if (result->result != NULL) {
+            camera_metadata_ro_entry_t af;
+            if (find_camera_metadata_ro_entry(result->result, ANDROID_CONTROL_AF_STATE, &af) == 0 &&
+                    af.count >= 1) {
+                const uint8_t state = af.data.u8[0];
+                if (state == ANDROID_CONTROL_AF_STATE_PASSIVE_FOCUSED ||
+                        state == ANDROID_CONTROL_AF_STATE_FOCUSED_LOCKED ||
+                        state == ANDROID_CONTROL_AF_STATE_NOT_FOCUSED_LOCKED ||
+                        state == ANDROID_CONTROL_AF_STATE_PASSIVE_UNFOCUSED) {
+                    std::lock_guard<std::mutex> lock(mLock);
+                    if (child->lens == mStandby) {
+                        mStandbyAfSettled = true;
+                    }
                 }
             }
         }
