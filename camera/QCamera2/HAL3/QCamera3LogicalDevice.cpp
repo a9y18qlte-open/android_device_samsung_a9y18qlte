@@ -289,7 +289,8 @@ QCamera3LogicalDevice::Lens QCamera3LogicalDevice::selectLens(float r) const {
             }
             break;
         case LENS_WIDE:
-            if (r >= 1.0f + kHysteresis) {
+            // the 1x button sets exactly 1.0: the main lens takes over there
+            if (r >= 1.0f) {
                 lens = r >= tele ? LENS_TELE : LENS_MAIN;
             }
             break;
