@@ -113,6 +113,11 @@ static const camera_metadata_t *getLogicalBackCharacteristics(
             m->update(ANDROID_REQUEST_AVAILABLE_CHARACTERISTICS_KEYS, newKeys.data(),
                     newKeys.size());
         }
+        // zoom limits of the logical camera, relative to the main camera: the
+        // ultra wide lens is 0.5x, the telephoto 2x and the digital zoom 8x
+        float minZoom = 0.5f, maxZoom = 8.0f;
+        m->update(SAMSUNG_SCALER_AVAILABLE_MIN_DIGITAL_ZOOM, &minZoom, 1);
+        m->update(SAMSUNG_SCALER_AVAILABLE_MAX_DIGITAL_ZOOM, &maxZoom, 1);
         sLogical = m;
     }
     pthread_mutex_unlock(&sLock);
