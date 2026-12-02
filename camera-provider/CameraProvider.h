@@ -11,6 +11,7 @@
 #include <aidl/android/hardware/camera/provider/BnCameraProvider.h>
 
 #include <map>
+#include <set>
 
 namespace android {
 namespace hardware {
@@ -56,6 +57,7 @@ class CameraProvider : public BnCameraProvider, protected camera_module_callback
     sp<SamsungCameraModule> mModule;
 
     int mNumberOfLegacyCameras;
+    std::set<int> mExtraCameraIds;  // ids beyond the legacy count that apps may open
     std::map<std::string, camera_device_status_t> mCameraStatusMap;  // camera id -> status
     SortedVector<std::string> mCameraIds;  // the "0"/"1" legacy camera Ids
     // (cameraId string, hidl device name) pairs
