@@ -379,6 +379,7 @@ bool CameraProvider::initialize() {
             return true;
         } else {
             mNumberOfLegacyCameras++;
+            mExtraCameraIds.insert(i);
         }
     }
 
@@ -524,7 +525,8 @@ ndk::ScopedAStatus CameraProvider::getCameraIdList(std::vector<std::string>* _ai
     }
 
     for (auto const& deviceNamePair : mCameraDeviceNames) {
-        if (std::stoi(deviceNamePair.first) >= mNumberOfLegacyCameras) {
+        if (std::stoi(deviceNamePair.first) >= mNumberOfLegacyCameras &&
+                mExtraCameraIds.count(std::stoi(deviceNamePair.first)) == 0) {
             // External camera devices must be reported through the device status change callback,
             // not in this list.
             continue;

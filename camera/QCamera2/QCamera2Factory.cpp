@@ -66,6 +66,15 @@ uint8_t gNumCameraSessions = 0;
 
 volatile uint32_t gKpiDebugLevel = 1;
 
+/* SEC: Samsung Camera opens its logical back camera (seamless zoom) by id 20.
+ * The id is served by the main camera for now, which it conflicts with. */
+#define QCAMERA_LOGICAL_BACK_CAMERA_ID 20
+static const char *const kLogicalBackConflicts[] = {"0"};
+static inline int mapLogicalCameraId(int camera_id)
+{
+    return camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID ? 0 : camera_id;
+}
+
 /*===========================================================================
  * FUNCTION   : QCamera2Factory
  *
@@ -271,6 +280,7 @@ int QCamera2Factory::is_stream_combination_supported(int camera_id,
 int QCamera2Factory::isStreamCombinationSupported(int camera_id,
         const camera_stream_combination_t *streams)
 {
+    camera_id = mapLogicalCameraId(camera_id);
     if (!mNumOfCameras || camera_id >= mNumOfCameras || !streams ||
         (camera_id < 0) || NULL == mHalDescriptors) {
         LOGE("Error during stream combination query!! mNumOfCameras = %d,"
@@ -411,6 +421,8 @@ int QCamera2Factory::getNumberOfCameras()
 int QCamera2Factory::getCameraInfo(int camera_id, struct camera_info *info)
 {
     int rc;
+    const bool logical = camera_id == QCAMERA_LOGICAL_BACK_CAMERA_ID;
+    camera_id = mapLogicalCameraId(camera_id);
 
     if (!mNumOfCameras || camera_id >= mNumOfCameras || !info ||
         (camera_id < 0)) {
@@ -435,6 +447,10 @@ int QCamera2Factory::getCameraInfo(int camera_id, struct camera_info *info)
     if (mHalDescriptors[camera_id].device_version ==
             CAMERA_DEVICE_API_VERSION_1_0) {
         info->device_version = CAMERA_DEVICE_API_VERSION_1_0;
+    }
+    if (logical && rc == NO_ERROR) {
+        info->conflicting_devices = const_cast<char **>(kLogicalBackConflicts);
+        info->conflicting_devices_length = 1;
     }
     return rc;
 }
@@ -482,6 +498,7 @@ int QCamera2Factory::cameraDeviceOpen(int camera_id,
                     struct hw_device_t **hw_device)
 {
     int rc = NO_ERROR;
+    camera_id = mapLogicalCameraId(camera_id);
     if (camera_id < 0 || camera_id >= mNumOfCameras)
         return -ENODEV;
 
