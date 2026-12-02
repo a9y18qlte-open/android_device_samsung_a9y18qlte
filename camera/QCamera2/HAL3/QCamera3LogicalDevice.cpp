@@ -73,6 +73,7 @@ QCamera3LogicalDevice::QCamera3LogicalDevice()
       mSessionParams(NULL),
       mLastSettings(NULL),
       mPartialResultCount(1),
+      mEverConfigured(false),
       mActive(LENS_MAIN),
       mStandby(kNone),
       mStandbyReady(false),
@@ -660,9 +661,13 @@ int QCamera3LogicalDevice::configureStreams(camera3_stream_configuration_t *list
         mStandbyReady = false;
     }
     std::lock_guard<std::mutex> hal(mHalLock);
-    // the other lenses were configured for the previous streams
+    // Close every lens, the active one too, and open it again: the camera
+    // pipeline library keeps state of the other lens' session that does not
+    // survive a reconfiguration of the active lens next to it (the ISP fails
+    // to unlink the streams and the first request fails to register its
+    // buffers).
     for (int i = 0; i < LENS_COUNT; i++) {
-        if (i != mActive) {
+        if (mEverConfigured || i != mActive) {
             closeChild(static_cast<Lens>(i));
         }
     }
@@ -694,6 +699,7 @@ int QCamera3LogicalDevice::configureStreams(camera3_stream_configuration_t *list
             }
         }
     }
+    mEverConfigured = true;
     return rc;
 }
 

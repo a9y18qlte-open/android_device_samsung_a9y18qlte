@@ -137,6 +137,7 @@ private:
     camera_metadata_t *mSessionParams;
     camera_metadata_t *mLastSettings;
     uint32_t mPartialResultCount;
+    bool mEverConfigured;
 
     // The lenses share the camera pipeline library, which does not take
     // buffer registrations and session setup of two cameras at once: calls
