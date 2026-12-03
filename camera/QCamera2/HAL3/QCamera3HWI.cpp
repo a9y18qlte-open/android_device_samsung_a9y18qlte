@@ -13254,12 +13254,6 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
                         gCamCapability[cameraId]->raw_dim[i],
                         ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT);
             }
-            if (scalar_formats[j] == ANDROID_SCALER_AVAILABLE_FORMATS_RAW16 &&
-                    qcfaRawAdvertised(cameraId)) {
-                addStreamConfig(available_stream_configs, scalar_formats[j],
-                        gCamCapability[cameraId]->quadra_cfa_dim[0],
-                        ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT);
-            }
             break;
         case HAL_PIXEL_FORMAT_Y16:
         case HAL_PIXEL_FORMAT_Y8:
@@ -13326,13 +13320,6 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
                 available_min_durations.add(gCamCapability[cameraId]->raw_dim[i].width);
                 available_min_durations.add(gCamCapability[cameraId]->raw_dim[i].height);
                 available_min_durations.add(gCamCapability[cameraId]->raw_min_duration[i]);
-            }
-            if (scalar_formats[j] == ANDROID_SCALER_AVAILABLE_FORMATS_RAW16 &&
-                    qcfaRawAdvertised(cameraId)) {
-                available_min_durations.add(scalar_formats[j]);
-                available_min_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].width);
-                available_min_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].height);
-                available_min_durations.add((int64_t)(NSEC_PER_SEC / 30));
             }
             break;
         default:
@@ -13742,6 +13729,10 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
     if (CAM_SENSOR_YUV != gCamCapability[cameraId]->sensor_type.sens_type) {
         available_capabilities.add(ANDROID_REQUEST_AVAILABLE_CAPABILITIES_RAW);
     }
+    if (qcfaRawAdvertised(cameraId)) {
+        available_capabilities.add(
+                ANDROID_REQUEST_AVAILABLE_CAPABILITIES_ULTRA_HIGH_RESOLUTION_SENSOR);
+    }
 #ifdef USE_HAL_3_5
     if(is_dual_camera_by_idx(cameraId))
     {
@@ -13919,6 +13910,9 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
     if (bokehSupported) {
         available_request_keys.add(ANDROID_CONTROL_EXTENDED_SCENE_MODE);
     }
+    if (qcfaRawAdvertised(cameraId)) {
+        available_request_keys.add(ANDROID_SENSOR_PIXEL_MODE);
+    }
 
     staticInfo.update(ANDROID_REQUEST_AVAILABLE_REQUEST_KEYS,
             available_request_keys.array(), available_request_keys.size());
@@ -14057,6 +14051,44 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
         available_characteristics_keys.add(ANDROID_SENSOR_OPTICAL_BLACK_REGIONS);
     }
 #endif
+    if (qcfaRawAdvertised(cameraId)) {
+        const cam_dimension_t &full = gCamCapability[cameraId]->quadra_cfa_dim[0];
+        int32_t fullPixelArray[] = {full.width, full.height};
+        int32_t fullActiveArray[] = {0, 0, full.width, full.height};
+        staticInfo.update(ANDROID_SENSOR_INFO_PIXEL_ARRAY_SIZE_MAXIMUM_RESOLUTION,
+                fullPixelArray, 2);
+        staticInfo.update(ANDROID_SENSOR_INFO_ACTIVE_ARRAY_SIZE_MAXIMUM_RESOLUTION,
+                fullActiveArray, 4);
+        staticInfo.update(ANDROID_SENSOR_INFO_PRE_CORRECTION_ACTIVE_ARRAY_SIZE_MAXIMUM_RESOLUTION,
+                fullActiveArray, 4);
+
+        Vector<int32_t> fullConfigs;
+        addStreamConfig(fullConfigs, ANDROID_SCALER_AVAILABLE_FORMATS_RAW16, full,
+                ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT);
+        staticInfo.update(ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_MAXIMUM_RESOLUTION,
+                fullConfigs.array(), fullConfigs.size());
+        int64_t fullMinDurations[] = {ANDROID_SCALER_AVAILABLE_FORMATS_RAW16,
+                full.width, full.height, (int64_t)(NSEC_PER_SEC / 30)};
+        staticInfo.update(ANDROID_SCALER_AVAILABLE_MIN_FRAME_DURATIONS_MAXIMUM_RESOLUTION,
+                fullMinDurations, 4);
+        int64_t fullStallDurations[] = {ANDROID_SCALER_AVAILABLE_FORMATS_RAW16,
+                full.width, full.height, (int64_t)1000000000};
+        staticInfo.update(ANDROID_SCALER_AVAILABLE_STALL_DURATIONS_MAXIMUM_RESOLUTION,
+                fullStallDurations, 4);
+
+        available_characteristics_keys.add(
+                ANDROID_SENSOR_INFO_PIXEL_ARRAY_SIZE_MAXIMUM_RESOLUTION);
+        available_characteristics_keys.add(
+                ANDROID_SENSOR_INFO_ACTIVE_ARRAY_SIZE_MAXIMUM_RESOLUTION);
+        available_characteristics_keys.add(
+                ANDROID_SENSOR_INFO_PRE_CORRECTION_ACTIVE_ARRAY_SIZE_MAXIMUM_RESOLUTION);
+        available_characteristics_keys.add(
+                ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_MAXIMUM_RESOLUTION);
+        available_characteristics_keys.add(
+                ANDROID_SCALER_AVAILABLE_MIN_FRAME_DURATIONS_MAXIMUM_RESOLUTION);
+        available_characteristics_keys.add(
+                ANDROID_SCALER_AVAILABLE_STALL_DURATIONS_MAXIMUM_RESOLUTION);
+    }
     if (isLowLightBoostCamera(cameraId)) {
         available_characteristics_keys.add(ANDROID_CONTROL_LOW_LIGHT_BOOST_INFO_LUMINANCE_RANGE);
     }
@@ -14092,12 +14124,6 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
                 available_stall_durations.add(gCamCapability[cameraId]->raw_dim[i].width);
                 available_stall_durations.add(gCamCapability[cameraId]->raw_dim[i].height);
                 available_stall_durations.add(gCamCapability[cameraId]->raw16_stall_durations[i]);
-            }
-            if (qcfaRawAdvertised(cameraId)) {
-                available_stall_durations.add(stall_formats[j]);
-                available_stall_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].width);
-                available_stall_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].height);
-                available_stall_durations.add((int64_t)1000000000);
             }
         }
     }
