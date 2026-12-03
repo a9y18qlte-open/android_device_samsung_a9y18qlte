@@ -391,6 +391,15 @@ public:
     bool isPPMaskSetForScaling(cam_feature_mask_t pp_mask);
     bool isHALZSLEnabled() {return mHALZSL;}
     bool isQuadraSizedDimension(cam_dimension_t &dim);
+    bool isQuadraRawStreamDim(uint32_t width, uint32_t height);
+    bool rawDumpWanted() const { return mEnableRawDump || mQuadraRawStream; }
+    bool quadraRawWanted();
+    void storeQuadraRaw(const uint8_t *src, size_t len, uint32_t strideBytes,
+            const cam_dimension_t &dim);
+    bool waitQuadraRaw(int timeoutMs);
+    bool copyQuadraRaw16(uint16_t *dst, size_t dstBytes, uint32_t dstStridePx,
+            uint32_t width, uint32_t height);
+    bool mQuadraRawStream;
     QCamera3PicChannel* getPicChannel() {return mPictureChannel;};
     // SEC: dual camera bokeh; valid while processCaptureRequest runs
     bool isBokehRequest() {return mBokehRequest;}
@@ -451,7 +460,7 @@ private:
     struct StreamValidateStatus {
         bool bIsVideo, bIs4KVideo, bEisSupportedSize, bEisSupported, bIsSecureMode;
         bool isZsl, isJpeg, bJpegOnEncoder, bUseCommonFeatureMask, bSmallJpegSize;
-        bool bYuv888OverrideJpeg, bQuadraSizeConfigured;
+        bool bYuv888OverrideJpeg, bQuadraSizeConfigured, bQuadraRawStream;
         uint8_t quadraCfaStage;
         camera3_stream_t *inputStream;
         cam_feature_mask_t commonFeatureMask;
@@ -463,7 +472,7 @@ private:
                 bEisSupported(false), bIsSecureMode(false), isZsl(false), isJpeg(false),
                 bJpegOnEncoder(false), bUseCommonFeatureMask(false), bSmallJpegSize(false),
                 bYuv888OverrideJpeg(false), bQuadraSizeConfigured(false),
-                quadraCfaStage(QCFA_INACTIVE), inputStream(nullptr), commonFeatureMask(0),
+                bQuadraRawStream(false), quadraCfaStage(QCFA_INACTIVE), inputStream(nullptr), commonFeatureMask(0),
                 numStreamsOnEncoder(0), videoWidth(0U), videoHeight(0U), numCbStream(0U),
                 maxViewfinderSize{0, 0}, largeYuv888Size{0, 0}, jpegSize{0, 0} {};
     };
@@ -925,6 +934,15 @@ private:
     bool m_bQuadraCfaSensor;
     uint8_t mQuadraCfaStage;
     bool m_bQuadraSizeConfigured;
+    bool mQuadraRawWanted;
+    bool mQuadraRawValid;
+    pthread_mutex_t mQuadraRawLock;
+    pthread_cond_t mQuadraRawCond;
+    uint8_t *mQuadraRawBuf;
+    size_t mQuadraRawCap;
+    size_t mQuadraRawLen;
+    uint32_t mQuadraRawStride;
+    cam_dimension_t mQuadraRawDim;
     int8_t m_ppChannelCnt;
 
     typedef struct {

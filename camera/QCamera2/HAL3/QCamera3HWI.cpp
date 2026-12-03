@@ -162,6 +162,18 @@ namespace qcamera {
 #define PERF_CONFIG_PATH "/vendor/etc/camera/cameraconfig.txt"
 
 cam_capability_t *gCamCapability[MM_CAMERA_MAX_NUM_SENSORS];
+
+static bool qcfaRawAdvertised(uint32_t cameraId)
+{
+    const cam_capability_t *cap = gCamCapability[cameraId];
+    if (cap == NULL || !cap->is_quadracfa_insensor || cap->supported_quadra_cfa_dim_cnt == 0) {
+        return false;
+    }
+    char prop[PROPERTY_VALUE_MAX];
+    property_get("persist.vendor.camera.qcfa.raw", prop, "1");
+    return atoi(prop) != 0;
+}
+
 const camera_metadata_t *gStaticMetadata[MM_CAMERA_MAX_NUM_SENSORS];
 extern pthread_mutex_t gCamLock;
 volatile uint32_t gCamHal3LogLevel = 1;
@@ -657,6 +669,16 @@ QCamera3HardwareInterface::QCamera3HardwareInterface(uint32_t cameraId,
     m_bQuadraCfaRequest = false;
     m_bPreSnapQuadraCfaRequest = false;
     m_bQuadraSizeConfigured = false;
+    mQuadraRawStream = false;
+    mQuadraRawWanted = false;
+    mQuadraRawValid = false;
+    mQuadraRawBuf = NULL;
+    mQuadraRawCap = 0;
+    mQuadraRawLen = 0;
+    mQuadraRawStride = 0;
+    mQuadraRawDim = {0, 0};
+    pthread_mutex_init(&mQuadraRawLock, NULL);
+    pthread_cond_init(&mQuadraRawCond, NULL);
     mBokehSupported = QCamera3Bokeh::isSupported(cameraId);
     mBokeh = NULL;
     mFwkControlMode = ANDROID_CONTROL_MODE_AUTO;
@@ -923,6 +945,10 @@ QCamera3HardwareInterface::~QCamera3HardwareInterface()
     pthread_mutex_destroy(&mMutex);
     pthread_mutex_destroy(&mRemosaicLock);
     pthread_mutex_destroy(&mRecoveryLock);
+    free(mQuadraRawBuf);
+    mQuadraRawBuf = NULL;
+    pthread_cond_destroy(&mQuadraRawCond);
+    pthread_mutex_destroy(&mQuadraRawLock);
 
     if (mStreamList.streamList.streams != NULL) {
         free(mStreamList.streamList.streams);
@@ -1616,7 +1642,14 @@ int QCamera3HardwareInterface::validateStreamDimensions(uint32_t cameraId,
                 if ((int32_t)rotatedWidth  <= gCamCapability[cameraId]->quadra_cfa_dim[0].width &&
                     (int32_t)rotatedHeight <= gCamCapability[cameraId]->quadra_cfa_dim[0].height) {
                     sizeFound = true;
-                    if (newStream->stream_type == CAMERA3_STREAM_INPUT) {
+                    if (gCamCapability[cameraId]->is_quadracfa_insensor &&
+                            newStream->stream_type == CAMERA3_STREAM_OUTPUT &&
+                            newStream->format == ANDROID_SCALER_AVAILABLE_FORMATS_RAW16 &&
+                            qcfaRawAdvertised(cameraId)) {
+                        LOGI("RAW16 stream configured with quadracfa size");
+                        status->bQuadraSizeConfigured = true;
+                        status->bQuadraRawStream = true;
+                    } else if (newStream->stream_type == CAMERA3_STREAM_INPUT) {
                         status->quadraCfaStage = QCFA_RAW_REPROCESS;
                     } else if (newStream->stream_type == CAMERA3_STREAM_OUTPUT) {
                         status->quadraCfaStage = QCFA_RAW_OUTPUT;
@@ -2819,6 +2852,7 @@ int QCamera3HardwareInterface::configureStreamsPerfLocked(
     m_bTnrEnabled = false;
     m_bQuadraSizeConfigured = streamStatus.bQuadraSizeConfigured;
     mQuadraCfaStage = streamStatus.quadraCfaStage;
+    mQuadraRawStream = streamStatus.bQuadraRawStream;
     bool isZsl = streamStatus.isZsl;
     uint32_t videoWidth = streamStatus.videoWidth;
     uint32_t videoHeight = streamStatus.videoHeight;
@@ -3387,6 +3421,10 @@ int QCamera3HardwareInterface::configureStreamsPerfLocked(
                     mStreamConfigInfo[index].postprocess_mask[stream_index] =
                             CAM_QCOM_FEATURE_NONE;
                     isRawStreamRequested = true;
+                    if (isQuadraRawStreamDim(newStream->width, newStream->height)) {
+                        mStreamConfigInfo[index].stream_sizes[stream_index] =
+                                gCamCapability[mCameraId]->raw_dim[0];
+                    }
                 } else {
                     mStreamConfigInfo[index].type[stream_index] = CAM_STREAM_TYPE_DEPTH;
                     mStreamConfigInfo[index].postprocess_mask[stream_index] =
@@ -3626,13 +3664,16 @@ int QCamera3HardwareInterface::configureStreamsPerfLocked(
                             this, newStream,
                             mStreamConfigInfo[index].postprocess_mask[stream_index],
                             mMetadataChannel,
-                            (mQuadraCfaStage == QCFA_INACTIVE) &&
+                            (mQuadraCfaStage == QCFA_INACTIVE || m_bInSensorQCFA) &&
                             (newStream->format == HAL_PIXEL_FORMAT_RAW16),
                             bufferCount);
                     if (mRawChannel == NULL) {
                         LOGE("allocation of raw channel failed");
                         pthread_mutex_unlock(&mMutex);
                         return -ENOMEM;
+                    }
+                    if (isQuadraRawStreamDim(newStream->width, newStream->height)) {
+                        mRawChannel->setBackendDim(gCamCapability[mCameraId]->raw_dim[0]);
                     }
                     newStream->max_buffers = mRawChannel->getNumBuffers();
                     newStream->priv = (QCamera3ProcessingChannel*)mRawChannel;
@@ -6206,6 +6247,18 @@ bool QCamera3HardwareInterface::IsQCFASelected(camera3_capture_request *request)
      * requests on a YUV stream above the binned size would each wait for one
      * and stall the session. Those use the binned mode, upscaled. JPEG
      * requests are stills; a request without settings keeps the last intent. */
+    if (mQuadraRawStream) {
+        for (size_t i = 0; i < request->num_output_buffers; i++) {
+            const camera3_stream_t *st = request->output_buffers[i].stream;
+            if (st->format == HAL_PIXEL_FORMAT_RAW16 &&
+                    isQuadraRawStreamDim(st->width, st->height)) {
+                if (mBokeh != NULL) {
+                    mBokeh->stop();
+                }
+                return reserveVfesForRemosaic(true);
+            }
+        }
+    }
     uint8_t captureIntent = mCaptureIntent;
     camera_metadata_ro_entry_t intentEntry;
     if (request->settings != NULL &&
@@ -6895,7 +6948,7 @@ int32_t QCamera3HardwareInterface::switchStreamConfigInternal(__unused uint32_t 
                             mCameraHandle->ops, raw_dim, &gCamCapability[mCameraId]->padding_info,
                             this, CAM_QCOM_FEATURE_NONE,m_bInSensorQCFA);
 
-    if (mEnableRawDump && m_bInSensorQCFA){
+    if (rawDumpWanted() && m_bInSensorQCFA){
       cam_feature_mask_t RawDumpFeatureMask = CAM_QCOM_FEATURE_NONE;
       setPAAFSupport(RawDumpFeatureMask, CAM_STREAM_TYPE_RAW,
              gCamCapability[mCameraId]->color_arrangement);
@@ -6908,7 +6961,7 @@ int32_t QCamera3HardwareInterface::switchStreamConfigInternal(__unused uint32_t 
     cam_stream_size_info_t stream_sz_info;
     memset(&stream_sz_info, 0, sizeof(cam_stream_size_info_t));
     stream_sz_info.num_streams = 1;
-    if(m_bInSensorQCFA && mEnableRawDump)
+    if(m_bInSensorQCFA && rawDumpWanted())
       stream_sz_info.num_streams = 2;
     stream_sz_info.stream_sizes[0] = raw_dim;
 
@@ -6919,7 +6972,7 @@ int32_t QCamera3HardwareInterface::switchStreamConfigInternal(__unused uint32_t 
 
     stream_sz_info.postprocess_mask[0] = CAM_QCOM_FEATURE_NONE;
 
-    if(m_bInSensorQCFA && mEnableRawDump)
+    if(m_bInSensorQCFA && rawDumpWanted())
     {
       stream_sz_info.stream_sizes[1] = raw_dim;
       stream_sz_info.type[1] = CAM_STREAM_TYPE_RAW;
@@ -6942,7 +6995,7 @@ int32_t QCamera3HardwareInterface::switchStreamConfigInternal(__unused uint32_t 
         LOGE("setBundleInfo failed %d", rc);
         return rc;
     }
-    if (mEnableRawDump && m_bInSensorQCFA) {
+    if (rawDumpWanted() && m_bInSensorQCFA) {
       mRawDumpChannel->initialize(IS_TYPE_NONE);
       mRawDumpChannel->start();
     }
@@ -7037,6 +7090,20 @@ int32_t QCamera3HardwareInterface::captureQuadraCfaFrameInternal(camera3_capture
     _orchestrationDb.generateStoreInternalFrameNumber(internalFrameNumber);
     request->frame_number = internalFrameNumber;
 
+    pthread_mutex_lock(&mQuadraRawLock);
+    mQuadraRawValid = false;
+    mQuadraRawWanted = false;
+    if (mQuadraRawStream && m_bInSensorQCFA) {
+        for (size_t i = 0; i < request->num_output_buffers; i++) {
+            const camera3_stream_t *st = request->output_buffers[i].stream;
+            if (st->format == HAL_PIXEL_FORMAT_RAW16 &&
+                    isQuadraRawStreamDim(st->width, st->height)) {
+                mQuadraRawWanted = true;
+            }
+        }
+    }
+    pthread_mutex_unlock(&mQuadraRawLock);
+
     /* 1. config streams internally and stream on */
     rc = switchStreamConfigInternal(request->frame_number);
     if (rc != NO_ERROR) {
@@ -7055,12 +7122,12 @@ int32_t QCamera3HardwareInterface::captureQuadraCfaFrameInternal(camera3_capture
     cam_stream_ID_t streamsArray;
     memset(&streamsArray, 0, sizeof(cam_stream_ID_t));
     streamsArray.num_streams = 1;
-    if(m_bInSensorQCFA && mEnableRawDump)
+    if(m_bInSensorQCFA && rawDumpWanted())
       streamsArray.num_streams = 2;
     streamsArray.stream_request[0].streamID =
         mQCFACaptureChannel->getStreamID(mQCFACaptureChannel->getStreamTypeMask());
     streamsArray.stream_request[0].buf_index = CAM_FREERUN_IDX;
-    if(m_bInSensorQCFA && mEnableRawDump){
+    if(m_bInSensorQCFA && rawDumpWanted()){
        streamsArray.stream_request[1].streamID =
                mRawDumpChannel->getStreamID(mRawDumpChannel->getStreamTypeMask());
        streamsArray.stream_request[1].buf_index = CAM_FREERUN_IDX;
@@ -7074,6 +7141,9 @@ int32_t QCamera3HardwareInterface::captureQuadraCfaFrameInternal(camera3_capture
     /* 3. wait for raw capture done */
     mQCFACaptureChannel->waitCaptureDone();
     LOGH("quadra cfa raw capture done.");
+    if (!waitQuadraRaw(3000)) {
+        LOGE("full-size RAW frame did not arrive");
+    }
 
 
     /* 4. stop streams and restore fwk stream configuration */
@@ -7548,13 +7618,31 @@ int QCamera3HardwareInterface::processCaptureRequest(
             const camera3_stream_buffer_t& output = request->output_buffers[i];
             if ((request->input_buffer == NULL)
                 && ((output.stream->format == HAL_PIXEL_FORMAT_BLOB)
-                ||(output.stream->format == HAL_PIXEL_FORMAT_YCbCr_420_888))){
+                ||(output.stream->format == HAL_PIXEL_FORMAT_YCbCr_420_888)
+                || (mQuadraRawStream && output.stream->format == HAL_PIXEL_FORMAT_RAW16 &&
+                    isQuadraRawStreamDim(output.stream->width, output.stream->height)))){
                 if (IsQCFASelected(request)) {
                     LOGI("quadra cfa size request on blob stream");
                     m_bQuadraCfaRequest = true;
                     m_bPreSnapQuadraCfaRequest = true;
                     /* this will trigger internal stream reconfig and block until get raw output */
                     captureQuadraCfaFrameInternal(request);
+                    bool onlyQuadraRaw = true;
+                    for (size_t k = 0; k < request->num_output_buffers; k++) {
+                        const camera3_stream_t *st = request->output_buffers[k].stream;
+                        if (!(st->format == HAL_PIXEL_FORMAT_RAW16 &&
+                                isQuadraRawStreamDim(st->width, st->height))) {
+                            onlyQuadraRaw = false;
+                        }
+                    }
+                    if (onlyQuadraRaw) {
+                        deleteQCFACaptureChannel();
+                        reserveVfesForRemosaic(false);
+                        m_bQuadraCfaRequest = false;
+                        m_bPreSnapQuadraCfaRequest = false;
+                        mState = CONFIGURED;
+                        break;
+                    }
                    //reset state to configured so that channel get initialized and streamed on again
                     mState = CONFIGURED;
                    //enable quadra mode for YUV channel
@@ -13165,6 +13253,12 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
                         gCamCapability[cameraId]->raw_dim[i],
                         ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT);
             }
+            if (scalar_formats[j] == ANDROID_SCALER_AVAILABLE_FORMATS_RAW16 &&
+                    qcfaRawAdvertised(cameraId)) {
+                addStreamConfig(available_stream_configs, scalar_formats[j],
+                        gCamCapability[cameraId]->quadra_cfa_dim[0],
+                        ANDROID_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT);
+            }
             break;
         case HAL_PIXEL_FORMAT_Y16:
         case HAL_PIXEL_FORMAT_Y8:
@@ -13231,6 +13325,13 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
                 available_min_durations.add(gCamCapability[cameraId]->raw_dim[i].width);
                 available_min_durations.add(gCamCapability[cameraId]->raw_dim[i].height);
                 available_min_durations.add(gCamCapability[cameraId]->raw_min_duration[i]);
+            }
+            if (scalar_formats[j] == ANDROID_SCALER_AVAILABLE_FORMATS_RAW16 &&
+                    qcfaRawAdvertised(cameraId)) {
+                available_min_durations.add(scalar_formats[j]);
+                available_min_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].width);
+                available_min_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].height);
+                available_min_durations.add((int64_t)(NSEC_PER_SEC / 30));
             }
             break;
         default:
@@ -13990,6 +14091,12 @@ int QCamera3HardwareInterface::initStaticMetadata(uint32_t cameraId)
                 available_stall_durations.add(gCamCapability[cameraId]->raw_dim[i].width);
                 available_stall_durations.add(gCamCapability[cameraId]->raw_dim[i].height);
                 available_stall_durations.add(gCamCapability[cameraId]->raw16_stall_durations[i]);
+            }
+            if (qcfaRawAdvertised(cameraId)) {
+                available_stall_durations.add(stall_formats[j]);
+                available_stall_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].width);
+                available_stall_durations.add(gCamCapability[cameraId]->quadra_cfa_dim[0].height);
+                available_stall_durations.add((int64_t)1000000000);
             }
         }
     }
@@ -19375,6 +19482,104 @@ void QCamera3HardwareInterface::zsl_channel_cb(mm_camera_super_buf_t *recvd_fram
     if (halObj && halObj->mZSLChannel) {
         halObj->mZSLChannel->ZSLChannelCb(recvd_frame);
     }
+}
+
+bool QCamera3HardwareInterface::isQuadraRawStreamDim(uint32_t width, uint32_t height)
+{
+    if (!mQuadraRawStream) {
+        return false;
+    }
+    cam_dimension_t dim = {(int32_t)width, (int32_t)height};
+    return isQuadraSizedDimension(dim);
+}
+
+bool QCamera3HardwareInterface::quadraRawWanted()
+{
+    pthread_mutex_lock(&mQuadraRawLock);
+    bool wanted = mQuadraRawWanted;
+    pthread_mutex_unlock(&mQuadraRawLock);
+    return wanted;
+}
+
+void QCamera3HardwareInterface::storeQuadraRaw(const uint8_t *src, size_t len,
+        uint32_t strideBytes, const cam_dimension_t &dim)
+{
+    pthread_mutex_lock(&mQuadraRawLock);
+    if (mQuadraRawWanted) {
+        if (mQuadraRawCap < len) {
+            free(mQuadraRawBuf);
+            mQuadraRawBuf = (uint8_t *)malloc(len);
+            mQuadraRawCap = mQuadraRawBuf != NULL ? len : 0;
+        }
+        if (mQuadraRawBuf != NULL) {
+            memcpy(mQuadraRawBuf, src, len);
+            mQuadraRawLen = len;
+            mQuadraRawStride = strideBytes;
+            mQuadraRawDim = dim;
+            mQuadraRawValid = true;
+            mQuadraRawWanted = false;
+            LOGH("stored full-size RAW %dx%d stride %u len %zu", dim.width, dim.height,
+                    strideBytes, len);
+        }
+        pthread_cond_broadcast(&mQuadraRawCond);
+    }
+    pthread_mutex_unlock(&mQuadraRawLock);
+}
+
+bool QCamera3HardwareInterface::waitQuadraRaw(int timeoutMs)
+{
+    bool ok = true;
+    pthread_mutex_lock(&mQuadraRawLock);
+    if (mQuadraRawWanted) {
+        struct timespec ts;
+        clock_gettime(CLOCK_REALTIME, &ts);
+        ts.tv_sec += timeoutMs / 1000;
+        ts.tv_nsec += (long)(timeoutMs % 1000) * 1000000L;
+        if (ts.tv_nsec >= 1000000000L) {
+            ts.tv_sec++;
+            ts.tv_nsec -= 1000000000L;
+        }
+        while (mQuadraRawWanted) {
+            if (pthread_cond_timedwait(&mQuadraRawCond, &mQuadraRawLock, &ts) != 0) {
+                break;
+            }
+        }
+        ok = !mQuadraRawWanted;
+        mQuadraRawWanted = false;
+    }
+    pthread_mutex_unlock(&mQuadraRawLock);
+    return ok;
+}
+
+bool QCamera3HardwareInterface::copyQuadraRaw16(uint16_t *dst, size_t dstBytes,
+        uint32_t dstStridePx, uint32_t width, uint32_t height)
+{
+    bool ok = false;
+    pthread_mutex_lock(&mQuadraRawLock);
+    if (mQuadraRawValid && mQuadraRawBuf != NULL &&
+            (uint32_t)mQuadraRawDim.width == width && (uint32_t)mQuadraRawDim.height == height &&
+            dstBytes >= (size_t)dstStridePx * height * 2 &&
+            mQuadraRawLen >= (size_t)mQuadraRawStride * height) {
+        for (uint32_t y = 0; y < height; y++) {
+            const uint8_t *row = mQuadraRawBuf + (size_t)y * mQuadraRawStride;
+            uint16_t *out = dst + (size_t)y * dstStridePx;
+            for (uint32_t x = 0; x + 3 < width; x += 4) {
+                const uint8_t *g = row + (x / 4) * 5;
+                uint8_t lo = g[4];
+                out[x] = (uint16_t)((g[0] << 2) | (lo & 3));
+                out[x + 1] = (uint16_t)((g[1] << 2) | ((lo >> 2) & 3));
+                out[x + 2] = (uint16_t)((g[2] << 2) | ((lo >> 4) & 3));
+                out[x + 3] = (uint16_t)((g[3] << 2) | ((lo >> 6) & 3));
+            }
+        }
+        mQuadraRawValid = false;
+        ok = true;
+    } else {
+        LOGE("no full-size RAW to copy: valid %d dim %dx%d want %ux%u dst %zu",
+                mQuadraRawValid, mQuadraRawDim.width, mQuadraRawDim.height, width, height, dstBytes);
+    }
+    pthread_mutex_unlock(&mQuadraRawLock);
+    return ok;
 }
 
 bool QCamera3HardwareInterface::isQuadraSizedDimension(cam_dimension_t &dim)

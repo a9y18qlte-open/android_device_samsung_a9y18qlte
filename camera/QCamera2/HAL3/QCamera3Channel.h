@@ -519,10 +519,12 @@ public:
 
     virtual reprocess_type_t getReprocessType();
     virtual int32_t start();
+    void setBackendDim(const cam_dimension_t &dim) { mBackendDim = dim; mQuadraRaw = true; }
 
 private:
     bool mRawDump;
     bool mIsRaw16;
+    bool mQuadraRaw;
 
     void dumpRawSnapshot(mm_camera_buf_def_t *frame);
     void convertLegacyToRaw16(mm_camera_buf_def_t *frame);
