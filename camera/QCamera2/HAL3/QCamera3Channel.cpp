@@ -2779,7 +2779,8 @@ QCamera3RawChannel::QCamera3RawChannel(uint32_t cam_handle,
                                 cb_routine, cb_buffer_err, paddingInfo, userData, stream,
                                 CAM_STREAM_TYPE_RAW, postprocess_mask,
                                 metadataChannel, numBuffers),
-                        mIsRaw16(raw_16)
+                        mIsRaw16(raw_16),
+                        mQuadraRaw(false)
 {
     char prop[PROPERTY_VALUE_MAX];
     property_get("persist.vendor.camera.raw.debug.dump", prop, "0");
@@ -2817,7 +2818,19 @@ void QCamera3RawChannel::streamCbRoutine(
     if (mRawDump)
         dumpRawSnapshot(super_frame->bufs[0]);
 
-    if (mIsRaw16) {
+    if (mQuadraRaw) {
+        QCamera3HardwareInterface *hal = (QCamera3HardwareInterface *)mUserData;
+        uint32_t w = (uint32_t)mCamera3Stream->width;
+        uint32_t h = (uint32_t)mCamera3Stream->height;
+        uint32_t stridePx = (w + 15U) & ~15U;
+        ssize_t cap = mMemory.getSize(super_frame->bufs[0]->buf_idx);
+        if (cap > 0 && hal->copyQuadraRaw16((uint16_t *)super_frame->bufs[0]->buffer,
+                (size_t)cap, stridePx, w, h)) {
+            mMemory.cleanInvalidateCache(super_frame->bufs[0]->buf_idx);
+        } else {
+            LOGE("full-size RAW copy failed, capacity %zd", cap);
+        }
+    } else if (mIsRaw16) {
         cam_format_t streamFormat = getStreamDefaultFormat(CAM_STREAM_TYPE_RAW,
                 mCamera3Stream->width, mCamera3Stream->height);
         if (streamFormat >= CAM_FORMAT_BAYER_MIPI_RAW_10BPP_GBRG &&
@@ -3120,6 +3133,25 @@ void QCamera3RawDumpChannel::streamCbRoutine(mm_camera_super_buf_t *super_frame,
 
     if (mRawDump)
         dumpRawSnapshot(super_frame->bufs[0]);
+
+    QCamera3HardwareInterface *hal = (QCamera3HardwareInterface *)mUserData;
+    if (hal != NULL && hal->quadraRawWanted()) {
+        QCamera3Stream *st = getStreamByIndex(0);
+        if (st != NULL) {
+            cam_dimension_t dim;
+            memset(&dim, 0, sizeof(dim));
+            st->getFrameDimension(dim);
+            cam_frame_len_offset_t offset;
+            memset(&offset, 0, sizeof(offset));
+            st->getFrameOffset(offset);
+            uint32_t stride = (uint32_t)offset.mp[0].stride_in_bytes;
+            if (stride == 0) {
+                stride = (((uint32_t)dim.width + 3U) / 4U) * 5U;
+            }
+            hal->storeQuadraRaw((const uint8_t *)super_frame->bufs[0]->buffer,
+                    offset.frame_len, stride, dim);
+        }
+    }
 
     bufDone(super_frame);
     free(super_frame);
