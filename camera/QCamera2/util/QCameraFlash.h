@@ -48,6 +48,8 @@ namespace qcamera {
 #define QCAMERA_TORCH_STRENGTH_MAX_LEVEL     5
 #define QCAMERA_TORCH_STRENGTH_DEFAULT_LEVEL 3
 
+#define QCAMERA_LOGICAL_BACK_CAMERA_ID 20
+
 class QCameraFlash {
 public:
     static QCameraFlash& getInstance();
@@ -60,6 +62,7 @@ public:
     int32_t deinitFlash(const int camera_id);
     int32_t reserveFlashForCamera(const int camera_id);
     int32_t releaseFlashFromCamera(const int camera_id);
+    void notifyTorchStatus(const int camera_id, const int status);
 
 private:
     QCameraFlash();
