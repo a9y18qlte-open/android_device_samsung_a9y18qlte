@@ -399,12 +399,68 @@ blob_fixups: blob_fixups_user_type = {
             0x11e54, '01808052',
         )]),
     # Android 13's BoringSSL renamed the lh_* hash table functions to
-    # OPENSSL_lh_*; liberis_shim provides the old names.
+    # OPENSSL_lh_*; liberis_shim provides the old names. BoringSSL's X509 also
+    # no longer points to its X509_CINF: the fields are in the X509 itself.
+    # openssl_x509_load() read x509->cert_info->version, ->key, ->validity and
+    # ->signature through pointers and crashed eris (SIGSEGV at address 0x2, the
+    # version) on the first certificate it loaded. Use the offsets of
+    # X509_get_version() (a byte at +0), X509_get_X509_PUBKEY() (+0x80),
+    # X509_get0_notBefore() (+0x40), X509_get0_notAfter() (+0x58) and
+    # X509_get0_tbs_sigalg() (+0x20) instead; the calls to ASN1_INTEGER_get()
+    # for the version become nop.
     'system/lib64/liberis_strongswan.so': blob_fixup()
         .add_needed('liberis_shim.so')
         .call(patch_bytes, [
             (0x8f188, '000140f9', 0x8f188, 'e00308aa'),
             (0x86724, '000140f9', 0x86724, 'e00308aa'),
+            (
+                0x8e5ec, '080040f9000140f93bcb0094',
+                0x8e5ec, '08004039e00308aa1f2003d5',
+            ),
+            (
+                0x8e600, '080140f9000140f936cb0094',
+                0x8e600, '08014039e00308aa1f2003d5',
+            ),
+            (
+                0x8e61c, '080140f9',
+                0x8e61c, '08014039',
+            ),
+            (
+                0x8e624, '000140f9',
+                0x8e624, 'e00308aa',
+            ),
+            (
+                0x8e62c, '2dcb0094',
+                0x8e62c, '1f2003d5',
+            ),
+            (
+                0x8e6dc, '080140f9',
+                0x8e6dc, '08010291',
+            ),
+            (
+                0x8e6e8, '041940f9',
+                0x8e6e8, 'e40308aa',
+            ),
+            (
+                0x8e774, '080140f9001940f9',
+                0x8e774, '08010291e00308aa',
+            ),
+            (
+                0x8e828, '080140f9081140f9000140f9',
+                0x8e828, '080101911f2003d5e00308aa',
+            ),
+            (
+                0x8e840, '080140f9081140f9000540f9',
+                0x8e840, '086101911f2003d5e00308aa',
+            ),
+            (
+                0x8e888, '080140f9',
+                0x8e888, '08810091',
+            ),
+            (
+                0x8e894, '000940f9',
+                0x8e894, 'e00308aa',
+            ),
         ]),
     # Q blob importing strdup8to16(), removed from libcutils in Android 11.
     # libcutils_shim provides it.
