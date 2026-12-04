@@ -72,7 +72,6 @@ volatile uint32_t gKpiDebugLevel = 1;
 /* SEC: Samsung Camera opens its logical back camera (seamless zoom) by id 20:
  * the ultra wide, main and telephoto cameras behind one device, which it
  * conflicts with (QCamera3LogicalDevice). */
-#define QCAMERA_LOGICAL_BACK_CAMERA_ID 20
 static const char *const kLogicalBackConflicts[] = {"0", "2", "3"};
 static inline int mapLogicalCameraId(int camera_id)
 {
@@ -763,8 +762,7 @@ int QCamera2Factory::setTorchModeStrength(const char* camera_id, bool on,
         if (retVal == 0) {
             retVal = flash.setFlashMode(cameraIdInt, on);
             if ((retVal == 0) && (mCallbacks != NULL)) {
-                mCallbacks->torch_mode_status_change(mCallbacks,
-                        camera_id,
+                flash.notifyTorchStatus(cameraIdInt,
                         TORCH_MODE_STATUS_AVAILABLE_ON);
             } else if (retVal == -EALREADY) {
                 // Flash is already on, so treat this as a success.
@@ -778,8 +776,7 @@ int QCamera2Factory::setTorchModeStrength(const char* camera_id, bool on,
         if (retVal == 0) {
             retVal = flash.deinitFlash(cameraIdInt);
             if ((retVal == 0) && (mCallbacks != NULL)) {
-                mCallbacks->torch_mode_status_change(mCallbacks,
-                        camera_id,
+                flash.notifyTorchStatus(cameraIdInt,
                         TORCH_MODE_STATUS_AVAILABLE_OFF);
             }
         } else if (retVal == -EALREADY) {

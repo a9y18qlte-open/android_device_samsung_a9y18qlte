@@ -419,12 +419,7 @@ int32_t QCameraFlash::reserveFlashForCamera(const int camera_id)
                     "because no flash exists for camera id: %d",
                     camera_id);
         } else {
-            char cameraIdStr[STRING_LENGTH_OF_64_BIT_NUMBER];
-            snprintf(cameraIdStr, STRING_LENGTH_OF_64_BIT_NUMBER,
-                    "%d", camera_id);
-            m_callbacks->torch_mode_status_change(m_callbacks,
-                    cameraIdStr,
-                    TORCH_MODE_STATUS_NOT_AVAILABLE);
+            notifyTorchStatus(camera_id, TORCH_MODE_STATUS_NOT_AVAILABLE);
         }
     }
 
@@ -474,16 +469,44 @@ int32_t QCameraFlash::releaseFlashFromCamera(const int camera_id)
                     "because no flash exists for camera id: %d",
                     camera_id);
         } else {
-            char cameraIdStr[STRING_LENGTH_OF_64_BIT_NUMBER];
-            snprintf(cameraIdStr, STRING_LENGTH_OF_64_BIT_NUMBER,
-                    "%d", camera_id);
-            m_callbacks->torch_mode_status_change(m_callbacks,
-                    cameraIdStr,
-                    TORCH_MODE_STATUS_AVAILABLE_OFF);
+            notifyTorchStatus(camera_id, TORCH_MODE_STATUS_AVAILABLE_OFF);
         }
     }
 
     return retVal;
+}
+
+/*===========================================================================
+ * FUNCTION   : notifyTorchStatus
+ *
+ * DESCRIPTION: Report the torch status of a camera to the framework. The
+ *              main camera's status is also reported for the logical back
+ *              camera, which shares its flash.
+ *
+ * PARAMETERS :
+ *   @camera_id : Camera id of the flash.
+ *   @status    : torch_mode_status_t value
+ *
+ * RETURN     : None
+ *==========================================================================*/
+void QCameraFlash::notifyTorchStatus(const int camera_id, const int status)
+{
+    if (m_callbacks == NULL ||
+            m_callbacks->torch_mode_status_change == NULL) {
+        return;
+    }
+
+    char cameraIdStr[STRING_LENGTH_OF_64_BIT_NUMBER];
+    snprintf(cameraIdStr, STRING_LENGTH_OF_64_BIT_NUMBER, "%d", camera_id);
+    m_callbacks->torch_mode_status_change(m_callbacks, cameraIdStr,
+            static_cast<torch_mode_status_t>(status));
+
+    if (camera_id == 0) {
+        snprintf(cameraIdStr, STRING_LENGTH_OF_64_BIT_NUMBER, "%d",
+                QCAMERA_LOGICAL_BACK_CAMERA_ID);
+        m_callbacks->torch_mode_status_change(m_callbacks, cameraIdStr,
+                static_cast<torch_mode_status_t>(status));
+    }
 }
 
 }; // namespace qcamera
