@@ -740,6 +740,9 @@ int QCamera2Factory::setTorchModeStrength(const char* camera_id, bool on,
     QCameraFlash& flash = QCameraFlash::getInstance();
 
     cameraIdLong = strtol(camera_id, &endPointer, 10);
+    if (errno == 0 && endPointer != camera_id && *endPointer == '\0') {
+        cameraIdLong = mapLogicalCameraId(static_cast<int>(cameraIdLong));
+    }
 
     if ((errno == ERANGE) ||
             (cameraIdLong < 0) ||
