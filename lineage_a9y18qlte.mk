@@ -12,13 +12,15 @@ TARGET_BOOT_ANIMATION_RES := 1080
 
 TARGET_EXCLUDES_AUDIOFX := true
 
+# Axion
+TARGET_DISABLE_EPPE := true
+AXION_CAMERA_REAR_INFO := 24,10,8,5
+AXION_CAMERA_FRONT_INFO := 24
+AXION_MAINTAINER := a9y18qlte-open
+AXION_PROCESSOR := Snapdragon_660
+
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 $(call inherit-product, $(LOCAL_PATH)/device.mk)
-
-# In-line GApps integration
-ifeq ($(WITH_GAPPS),true)
-$(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
-endif
 
 PRODUCT_BRAND := samsung
 PRODUCT_DEVICE := a9y18qlte
