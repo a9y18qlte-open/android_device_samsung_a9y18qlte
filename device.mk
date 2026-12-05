@@ -7,9 +7,21 @@
 BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 
 # Overlays
-DEVICE_PACKAGE_OVERLAYS += \
-    $(LOCAL_PATH)/overlay \
-    $(LOCAL_PATH)/overlay-lineage
+DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
+
+PRODUCT_PACKAGES += \
+    ApertureResDevice \
+    BluetoothResDevice \
+    DialerResDevice \
+    FrameworksResDevice \
+    Launcher3ResDevice \
+    LineageSDKResDevice \
+    LineageSettingsProviderResDevice \
+    SettingsResDevice \
+    SettingsProviderResDevice \
+    SystemUIResDevice \
+    TelephonyResDevice \
+    WifiResDevice
 
 # Dalvik heap
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
@@ -421,7 +433,6 @@ PRODUCT_PACKAGES += \
     wificond \
     wpa_supplicant \
     wpa_supplicant.conf \
-    WifiOverlay \
     firmware_WCNSS_qcom_cfg.ini_symlink
     
 PRODUCT_COPY_FILES += \
