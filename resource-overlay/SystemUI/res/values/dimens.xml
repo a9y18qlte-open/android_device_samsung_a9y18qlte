@@ -4,16 +4,18 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- Default padding for status bar to avoid rounded corners (stock value: 8.0dp) -->
+    <!-- the padding on the start of the statusbar -->
     <dimen name="status_bar_padding_start">8dp</dimen>
+
+    <!-- the padding on the end of the statusbar -->
     <dimen name="status_bar_padding_end">8dp</dimen>
 
-    <!-- Additional system icon padding matching stock SystemUI -->
-    <dimen name="status_bar_system_icon_padding_end">1dp</dimen>
-
-    <!-- Content padding for rounded corners in SystemUI -->
     <dimen name="rounded_corner_content_padding">8dp</dimen>
 
+    <!-- Blur radius behind Notification Shade -->
     <dimen name="max_shade_window_blur_radius">17dp</dimen>
+
+    <!-- Location on the screen of the center of the physical power button. This is a reasonable
+    default that should be overridden by device-specific overlays. -->
     <dimen name="physical_power_button_center_screen_location_y">843px</dimen>
 </resources>
