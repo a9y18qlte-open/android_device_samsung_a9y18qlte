@@ -14,8 +14,6 @@ PRODUCT_PACKAGES += \
     BluetoothResA9y18qlte \
     FrameworksResA9y18qlte \
     Launcher3ResA9y18qlte \
-    LineageSDKResA9y18qlte \
-    LineageSettingsProviderResA9y18qlte \
     SettingsProviderResA9y18qlte \
     SettingsResA9y18qlte \
     SystemUIResA9y18qlte \
@@ -401,7 +399,7 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
     hardware/google/pixel \
-    hardware/lineage/interfaces/power-libperfmgr \
+    hardware/voltage/interfaces/power-libperfmgr \
     hardware/samsung \
     hardware/qcom-caf/common/libqti-perfd-client \
     vendor/qcom/opensource/usb/etc \
@@ -414,10 +412,6 @@ PRODUCT_PACKAGES += \
 # SP-NDK
 PRODUCT_PACKAGES += \
     libvulkan
-
-# Updater
-PRODUCT_SYSTEM_EXT_PROPERTIES += \
-    lineage.updater.uri=https://raw.githubusercontent.com/a9y18qlte-open/OTA/main/lineage-23.2/{device}.json
 
 
 # Whitelisted app
