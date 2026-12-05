@@ -4,14 +4,17 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- Radius of the stock display corners (5.0mm = 26dp) -->
+    <!-- Default radius of the software rounded corners. -->
     <dimen name="rounded_corner_radius">26dp</dimen>
+
+    <!-- Radius of the software rounded corners at the top of the display in its natural
+        orientation. If zero, the value of rounded_corner_radius is used. -->
     <dimen name="rounded_corner_radius_top">26dp</dimen>
+
+    <!-- Radius of the software rounded corners at the bottom of the display in its natural
+        orientation. If zero, the value of rounded_corner_radius is used. -->
     <dimen name="rounded_corner_radius_bottom">26dp</dimen>
 
-    <!-- Content padding for rounded corners (8dp matching stock padding) -->
+    <!-- Default paddings for content around the corners. -->
     <dimen name="rounded_corner_content_padding">8dp</dimen>
-
-    <item name="config_wallpaperMinScale" format="float" type="dimen">1</item>
-    <item name="config_wallpaperMaxScale" format="float" type="dimen">1</item>
 </resources>

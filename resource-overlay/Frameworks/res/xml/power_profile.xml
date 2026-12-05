@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
 <device name="Android">
     <item name="none">0</item>
     <item name="ambient.on">22</item>
     <item name="screen.on.display0">62</item>
     <item name="screen.full.display0">301</item>
+
     <item name="bluetooth.active">34</item>
     <item name="bluetooth.on">1</item>
     <item name="wifi.on">2.4</item>
@@ -14,16 +19,19 @@
     <item name="camera.flashlight">163</item>
     <item name="camera.avg">518</item>
     <item name="gps.on">77</item>
+
     <item name="radio.active">116</item>
     <item name="radio.scanning">90</item>
     <array name="radio.on">
         <value>2.8</value>
         <value>2.8</value>
     </array>
+
     <item name="modem.controller.idle">0</item>
     <item name="modem.controller.rx">0</item>
     <item name="modem.controller.tx">0</item>
     <item name="modem.controller.voltage">0</item>
+
     <array name="cpu.clusters.cores">
         <value>4</value>
         <value>4</value>
@@ -62,13 +70,17 @@
         <value>314</value>
         <value>385</value>
     </array>
+
     <item name="cpu.suspend">5.2</item>
     <item name="cpu.idle">13</item>
+
     <item name="battery.capacity">3720</item>
     <item name="battery.typical.capacity">3800</item>
+
     <item name="bluetooth.controller.idle">0</item>
     <item name="bluetooth.controller.rx">0</item>
     <item name="bluetooth.controller.tx">0</item>
+
     <item name="wifi.controller.idle">0</item>
     <item name="wifi.controller.rx">0</item>
     <item name="wifi.controller.tx">0</item>
