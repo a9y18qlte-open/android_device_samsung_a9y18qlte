@@ -3,7 +3,7 @@
 		"repository": "LineageOS/android_hardware_samsung",
 		"target_path": "hardware/samsung",
 		"remote": "github",
-		"revision": "lineage-22.2"
+		"revision": "lineage-23.2"
 	},
 	{
 		"repository": "a9y18qlte-open/android_kernel_samsung_a9y18qlte",
