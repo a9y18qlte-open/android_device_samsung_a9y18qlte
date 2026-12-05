@@ -3,3 +3,6 @@ ro.bpf.kver_override=5.10.239
 
 # LMKD
 ro.lmk.use_new_strategy=true
+
+# Lunaris
+ro.lunaris.maintainer=a9y18qlte-open
