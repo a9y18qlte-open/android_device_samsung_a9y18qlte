@@ -4,6 +4,6 @@
 //
 
 runtime_resource_overlay {
-    name: "LineageSettingsProviderResDevice",
+    name: "LineageSettingsProviderResA9y18qlte",
     vendor: true,
 }

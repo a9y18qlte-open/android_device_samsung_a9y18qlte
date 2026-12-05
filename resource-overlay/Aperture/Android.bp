@@ -4,6 +4,6 @@
 //
 
 runtime_resource_overlay {
-    name: "ApertureResDevice",
+    name: "ApertureResA9y18qlte",
     vendor: true,
 }

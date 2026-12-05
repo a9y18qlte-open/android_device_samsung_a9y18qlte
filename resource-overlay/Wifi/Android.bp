@@ -4,6 +4,6 @@
 //
 
 runtime_resource_overlay {
-    name: "WifiResDevice",
+    name: "WifiResA9y18qlte",
     vendor: true,
 }
