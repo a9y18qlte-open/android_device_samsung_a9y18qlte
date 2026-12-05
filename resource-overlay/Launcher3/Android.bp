@@ -4,6 +4,6 @@
 //
 
 runtime_resource_overlay {
-    name: "Launcher3ResDevice",
+    name: "Launcher3ResA9y18qlte",
     vendor: true,
 }

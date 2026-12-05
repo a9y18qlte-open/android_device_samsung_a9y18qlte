@@ -4,6 +4,6 @@
 //
 
 runtime_resource_overlay {
-    name: "SystemUIResDevice",
+    name: "SystemUIResA9y18qlte",
     vendor: true,
 }

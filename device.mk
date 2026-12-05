@@ -10,17 +10,17 @@ BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 PRODUCT_PACKAGES += \
-    ApertureResDevice \
-    BluetoothResDevice \
-    FrameworksResDevice \
-    Launcher3ResDevice \
-    LineageSDKResDevice \
-    LineageSettingsProviderResDevice \
-    SettingsResDevice \
-    SettingsProviderResDevice \
-    SystemUIResDevice \
-    TelephonyResDevice \
-    WifiResDevice
+    ApertureResA9y18qlte \
+    BluetoothResA9y18qlte \
+    FrameworksResA9y18qlte \
+    Launcher3ResA9y18qlte \
+    LineageSDKResA9y18qlte \
+    LineageSettingsProviderResA9y18qlte \
+    SettingsProviderResA9y18qlte \
+    SettingsResA9y18qlte \
+    SystemUIResA9y18qlte \
+    TelephonyResA9y18qlte \
+    WifiResA9y18qlte
 
 # Dalvik heap
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
