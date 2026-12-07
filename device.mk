@@ -39,30 +39,14 @@ PRODUCT_AAPT_PREF_CONFIG := xxxhdpi
 PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 
 
-# Audio
+# Audio (Phase 3 generic audio; Q6 audio + TFA9872 is Phase 4)
 PRODUCT_PACKAGES += \
     android.hardware.audio.service \
-    android.hardware.audio@6.0-impl.a9y18qlte \
-    audio.primary.sdm660-a9y18qlte \
+    android.hardware.audio@6.0-impl \
+    audio.primary.default \
     audio.r_submix.default \
     audio.usb.default \
-    libaudio-resampler \
-    libqcompostprocbundle \
-    libqcomvisualizer \
-    libqcomvoiceprocessing \
-    libvolumelistener \
-    libsamsungSoundbooster_plus \
-    SoundBoosterStage
-
-$(call soong_config_set,samsungAudioVars,soundbooster_dsp_library,//vendor/samsung/a9y18qlte:lib_SoundBooster_ver950)
-
-PRODUCT_VENDOR_PROPERTIES += \
-    ro.hardware.audio.primary=sdm660-a9y18qlte
-
-# Dolby Atmos
-# Settings for the stock libswdap effect.
-PRODUCT_PACKAGES += \
-    SamsungDAP
+    libaudio-resampler
 
 PRODUCT_PACKAGES += \
     libstagefright_omx_vendor \
@@ -138,9 +122,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     audio.bluetooth.default \
     android.hardware.bluetooth.audio-impl:32 \
-    libsndmonitor \
-    libhdmiedid \
-    libhfp \
     vendor.qti.hardware.bluetooth_audio@2.0.vendor \
     vendor.qti.hardware.btconfigstore@1.0 \
     vendor.qti.hardware.btconfigstore@1.0.vendor
@@ -199,24 +180,13 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/media/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
     $(LOCAL_PATH)/configs/media/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml
 
-# OMX
-PRODUCT_PACKAGES += \
-    libc2dcolorconvert \
-    libmm-omxcore \
-    libOmxCore \
-    libOmxVdec \
-    libOmxVenc \
-    libstagefrighthw
+# OMX (Phase 4: C2 V4L2 on Venus instead of downstream OMX)
 
 # Media DRM
 PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey
 
-# Memory
-# The QTI memtrack reads the per-process KGSL nodes in
-# /sys/class/kgsl/kgsl/proc/<pid>/, as the stock memtrack.sdm660 did.
-PRODUCT_PACKAGES += \
-    vendor.qti.hardware.memtrack-service
+# Memory (no KGSL on freedreno)
 
 # Net
 PRODUCT_PACKAGES += \
@@ -373,10 +343,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/ims/epdg/epdg_apns_conf.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/epdg_apns_conf.xml
 
-# IPA (IP accelerator)
-PRODUCT_PACKAGES += \
-    ipacm \
-    IPACM_cfg.xml
+# IPA (IP accelerator - Phase 4)
 
 
 
@@ -404,8 +371,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/lineage/interfaces/power-libperfmgr \
     hardware/samsung \
     hardware/qcom-caf/common/libqti-perfd-client \
-    vendor/qcom/opensource/usb/etc \
-    $(LOCAL_PATH)/camera
+    vendor/qcom/opensource/usb/etc
 
 # Doze
 PRODUCT_PACKAGES += \
@@ -547,10 +513,7 @@ PRODUCT_PACKAGES += \
     libpower.vendor \
     libsqlite.vendor
 
-# Sound trigger (Open-source QTI ST-HAL)
-PRODUCT_PACKAGES += \
-    android.hardware.soundtrigger@2.2-impl \
-    sound_trigger.primary.sdm660
+# Sound trigger (Phase 4)
 
 # Thermal
 PRODUCT_PACKAGES += \
@@ -561,37 +524,20 @@ PRODUCT_PACKAGES += \
     android.hardware.light-service.samsung \
     android.hardware.vibrator-service.samsung
 
-# Fingerprint
-PRODUCT_PACKAGES += \
-    android.hardware.biometrics.fingerprint-service.samsung-a9y18qlte \
-    libfp_sensortest_shim
+# Fingerprint (Phase 4: blocked by qseecom)
 
 # USB
 # USB-C port and role control through /sys/class/typec (S2MM005 CCIC).
 PRODUCT_PACKAGES += \
     android.hardware.usb-service.samsung
 
-# Camera
-PRODUCT_PACKAGES += \
-    android.hardware.camera.provider-service_32.a9y18qlte \
-    camera.sdm660 \
-    libmmcamera_interface \
-    libmmjpeg_interface \
-    libqomx_core \
-    libshim_vdis_ion
-
-# Camera extensions (bokeh, rendered by the camera HAL)
-PRODUCT_PACKAGES += \
-    androidx.camera.extensions.impl.a9y18qlte \
-    camera_extensions_a9y18qlte.xml
+# Camera (Phase 4: libcamera)
 
 # Flashlight brightness
 PRODUCT_PACKAGES += \
     FlashControl
 
-# LiveDisplay
-PRODUCT_PACKAGES += \
-    vendor.lineage.livedisplay-service.samsung-qcom
+# LiveDisplay (disabled on drm_hwcomposer)
 
 # RIL
 PRODUCT_PACKAGES += \
@@ -604,10 +550,16 @@ PRODUCT_PACKAGES += \
 
 # Graphics (Mesa freedreno + drm_hwcomposer + minigbm)
 PRODUCT_PACKAGES += \
-    android.hardware.graphics.composer3-service.drm \
-    android.hardware.graphics.allocator-V2-service-minigbm_msm \
-    android.hardware.graphics.mapper@4.0-impl-minigbm_msm \
+    android.hardware.composer.hwc3-service.drm \
+    android.hardware.graphics.allocator@4.0-service.minigbm_msm \
+    android.hardware.graphics.mapper@4.0-impl.minigbm_msm \
     gralloc.minigbm_msm
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/prebuilt/mesa/libEGL_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libEGL_mesa.so \
+    $(LOCAL_PATH)/prebuilt/mesa/libGLESv1_CM_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libGLESv1_CM_mesa.so \
+    $(LOCAL_PATH)/prebuilt/mesa/libGLESv2_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libGLESv2_mesa.so \
+    $(LOCAL_PATH)/prebuilt/mesa/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libgallium_dri.so
 
 # AOSP libraries and modules
 # Source builds of generic AOSP code the stock Android 10 vendor shipped. Every

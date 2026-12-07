@@ -7,13 +7,11 @@ DEVICE_PATH := device/samsung/a9y18qlte
 VENDOR_SECURITY_PATCH := 2022-06-01
 BUILD_TOP := $(shell pwd)
 BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 TARGET_BOOT_ANIMATION_RES := 1080
 
 # Audio
-BOARD_SUPPORTS_OPENSOURCE_STHAL := true
-BOARD_SUPPORTS_SOUND_TRIGGER := true
 BOARD_USES_ALSA_AUDIO := true
-USE_CUSTOM_AUDIO_POLICY := 1
 
 # Firmware
 TARGET_NO_BOOTLOADER := true
@@ -57,11 +55,13 @@ BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset 
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --second_offset $(BOARD_KERNEL_SECOND_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION) --pagesize $(BOARD_KERNEL_PAGESIZE)
 
-# Kernel config
-TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.fragment
-TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte-ack
+# Prebuilt 6.18 ACK kernel & modules (keep 4.19 TARGET_KERNEL_SOURCE for generated_kernel_includes)
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz-dtb
+TARGET_FORCE_PREBUILT_KERNEL := true
+TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte
+TARGET_KERNEL_CONFIG := vendor/sdm660-perf_defconfig vendor/a9y18qlte.config
+BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(DEVICE_PATH)/prebuilt/modules/*.ko)
 TARGET_KERNEL_VERSION := 6.18
-TARGET_KERNEL_CLANG_COMPILE := true
 
 # Partitions
 BOARD_SUPPRESS_SECURE_ERASE := true
