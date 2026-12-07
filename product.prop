@@ -1,5 +1,5 @@
-# eBPF
-ro.bpf.kver_override=5.10.239
+# ART UFFD GC
+ro.dalvik.vm.enable_uffd_gc=true
 
 # LMKD
 ro.lmk.use_new_strategy=true

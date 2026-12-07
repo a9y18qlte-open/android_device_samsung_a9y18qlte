@@ -60,11 +60,8 @@ vendor.audio.feature.audiozoom.enable=false
 
 # Graphics
 ro.surface_flinger.supports_background_blur=1
-debug.sf.enable_hwc_vds=1
 debug.sf.latch_unsignaled=1
 debug.sf.auto_latch_unsignaled=0
-debug.gralloc.enable_fb_ubwc=1
-vendor.display.disable_skip_validate=1
 
 # Telephony
 ro.telephony.default_network=10,10
@@ -83,9 +80,7 @@ ro.vendor.sensors.facing=false
 ro.vendor.sensors.cmc=false
 ro.vendor.sdk.sensors.gestures=false
 
-# Gatekeeper & Keystore
-ro.hardware.gatekeeper=mdfpp
-ro.hardware.keystore=mdfpp
+# Gatekeeper & Keystore (software)
 
 # Bluetooth
 vendor.bluetooth.soc=cherokee
@@ -106,8 +101,10 @@ persist.ril.config.dualims=DSDS_DI
 ro.vendor.extension_library=libqti-perfd-client.so
 
 # Graphics
-ro.hardware.egl=adreno
-ro.hardware.vulkan=adreno
+ro.hardware.egl=mesa
+ro.hardware.vulkan=freedreno
+ro.hardware.hwcomposer=drm
+ro.hardware.gralloc=minigbm_msm
 
 # Power
 vendor.powerhal.disp.idle_support=false

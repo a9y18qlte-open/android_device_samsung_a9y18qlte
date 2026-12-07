@@ -432,21 +432,11 @@ PRODUCT_COPY_FILES += \
 # Wifi
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
-    libcld80211 \
-    libwifi-hal-qcom \
     libwpa_client \
     hostapd \
     wificond \
     wpa_supplicant \
-    wpa_supplicant.conf \
-    firmware_WCNSS_qcom_cfg.ini_symlink
-    
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/WCNSS_qcom_cfg.ini \
-    $(LOCAL_PATH)/configs/wifi/fstman.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/fstman.ini \
-    $(LOCAL_PATH)/configs/wifi/indoorchannel.info:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/indoorchannel.info \
-    $(LOCAL_PATH)/configs/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
-    $(LOCAL_PATH)/configs/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf
+    wpa_supplicant.conf
 
 # HIDL
 # Android 10 vendor blobs still link libhidltransport/libhwbinder, which
@@ -455,16 +445,10 @@ PRODUCT_PACKAGES += \
     libhidltransport.vendor \
     libhwbinder.vendor
 
-# Keymaster / gatekeeper
+# Keymaster / gatekeeper (software for Phase 3; qseecom is Phase 4)
 PRODUCT_PACKAGES += \
-    android.hardware.gatekeeper@1.0-impl \
-    android.hardware.gatekeeper@1.0-service \
-    android.hardware.keymaster@3.0-impl \
-    android.hardware.keymaster@3.0-service
-
-PRODUCT_PACKAGES += \
-    gatekeeper.mdfpp \
-    keystore.mdfpp
+    android.hardware.gatekeeper-service.nonsecure \
+    android.hardware.security.keymint-service.nonsecure
 
 # VNDK compat
 # Android 12 no longer ships HIDL interface libraries in the VNDK; the Android 10
@@ -618,14 +602,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.samsung
 
-# Graphics
+# Graphics (Mesa freedreno + drm_hwcomposer + minigbm)
 PRODUCT_PACKAGES += \
-    android.hardware.graphics.composer@2.1-service \
-    android.hardware.graphics.mapper@3.0-impl-qti-display \
-    android.hardware.graphics.mapper@4.0-impl-qti-display \
-    gralloc.sdm660 \
-    hwcomposer.qcom \
-    vendor.qti.hardware.display.allocator-service
+    android.hardware.graphics.composer3-service.drm \
+    android.hardware.graphics.allocator-V2-service-minigbm_msm \
+    android.hardware.graphics.mapper@4.0-impl-minigbm_msm \
+    gralloc.minigbm_msm
 
 # AOSP libraries and modules
 # Source builds of generic AOSP code the stock Android 10 vendor shipped. Every
