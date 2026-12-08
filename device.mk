@@ -655,3 +655,8 @@ PRODUCT_PACKAGES += \
 
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
+
+# The system partition is 4.43 GB and full Pixel GMS fills it. Skip dexpreopt
+# for KeyChain (a 5 MB odex) so the image fits without trimming any app.
+PRODUCT_DEX_PREOPT_MODULE_CONFIGS += \
+    KeyChain=disable
