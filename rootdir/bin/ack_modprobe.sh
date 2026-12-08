@@ -1,6 +1,7 @@
 #!/vendor/bin/sh
 D=/vendor/lib/modules
 for m in \
+  zsmalloc.ko zram.ko \
   clk-cpu-osm-sdm660.ko cpufreq-dt.ko qcom-cpufreq-osm-sdm660.ko \
   mdt_loader.ko ubwc_config.ko \
   drm_display_helper.ko drm_dp_aux_bus.ko drm_exec.ko drm_gpuvm.ko gpu-sched.ko \
@@ -18,3 +19,12 @@ for m in \
 do
     /vendor/bin/insmod "$D/$m" 2>/dev/null
 done
+
+# zram swap: fstab swapon_all runs before these modules are loaded
+if [ -e /sys/block/zram0/disksize ]; then
+    echo lz4 > /sys/block/zram0/comp_algorithm
+    echo 2147483648 > /sys/block/zram0/disksize
+    /system/bin/mkswap /dev/block/zram0 >/dev/null 2>&1
+    /system/bin/swapon -p 32758 /dev/block/zram0
+    echo 100 > /proc/sys/vm/swappiness
+fi

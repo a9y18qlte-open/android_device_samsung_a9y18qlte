@@ -18,8 +18,9 @@ on boot
     setprop vendor.hwc.drm.device /dev/dri/card1
     setprop sys.usb.controller a800000.usb
     # Stop 4.4 /dev/ion-dependent or absent QTI daemons that crash-loop on 6.18
-    stop vendor.adsprpcd
-    stop vendor.adsprpcd_audiopd
+    # FastRPC daemons spin in nanosleep against the upstream fastrpc driver
+    stop adsprpcd
+    stop adsprpcd_root
     stop vendor.cdsprpcd
     stop display-color-hal-1-0
     stop qdutils_disp-1-0
@@ -31,6 +32,8 @@ on boot
 
 # Mainline SDM660 numbering: cpu0,5-7 Silver, cpu1-4 Gold
 on property:sys.boot_completed=1
+    # init.qcom.post_boot.sh starts cdsprpcd again
+    stop vendor.cdsprpcd
     write /dev/cpuset/surfaceflinger/cpus 1-4
     write /dev/cpuset/background/cpus 0,5
     write /dev/cpuset/system-background/cpus 0,5-7
