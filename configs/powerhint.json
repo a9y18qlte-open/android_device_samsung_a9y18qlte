@@ -62,7 +62,7 @@
         "/sys/class/devfreq/5000000.gpu/max_freq"
       ],
       "Values": [
-        "588000000",
+        "647000000",
         "465000000",
         "370000000"
       ],
@@ -75,11 +75,12 @@
         "/sys/class/devfreq/5000000.gpu/min_freq"
       ],
       "Values": [
+        "647000000",
         "588000000",
         "465000000",
         "370000000",
         "266000000",
-        "19200000"
+        "160000000"
       ],
       "DefaultIndex": 4,
       "ResetOnInit": true
@@ -148,12 +149,6 @@
     }
   ],
   "Actions": [
-    {
-      "PowerHint": "INTERACTION",
-      "Node": "GPUMinFreq",
-      "Duration": 0,
-      "Value": "588000000"
-    },
     {
       "PowerHint": "INTERACTION",
       "Node": "CPULittleClusterMinFreq",

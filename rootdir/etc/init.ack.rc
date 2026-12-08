@@ -1,8 +1,5 @@
 on early-init
-    # Adreno A512 / freedreno: disable UBWC (MDP5 has no UBWC modifiers) and the 2D blitter (corrupts glyph atlas updates)
-    export FD_MESA_DEBUG noubwc,noblit
     setprop sys.use_memfd true
-    setprop vendor.minigbm.debug nocompression
 
 on fs
     exec - root root -- /vendor/bin/ack_modprobe.sh
@@ -18,7 +15,6 @@ on fs
 
 on boot
     setprop sys.use_memfd true
-    setprop vendor.minigbm.debug nocompression
     setprop vendor.hwc.drm.device /dev/dri/card1
     setprop sys.usb.controller a800000.usb
     # Stop 4.4 /dev/ion-dependent or absent QTI daemons that crash-loop on 6.18

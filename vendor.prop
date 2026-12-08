@@ -106,9 +106,7 @@ ro.hardware.vulkan=freedreno
 ro.hardware.hwcomposer=drm
 ro.hardware.gralloc=minigbm_msm
 vendor.hwc.drm.device=/dev/dri/card1
-vendor.minigbm.debug=nocompression
 debug.sf.disable_backpressure=1
-ro.surface_flinger.supports_background_blur=0
 sys.use_memfd=true
 
 # Power
