@@ -283,7 +283,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
-# Cgroups / task profiles (use AOSP defaults on 6.18; no schedtune)
+# Task profiles (SurfaceFlinger on the Gold cluster; no schedtune on 6.18)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
 # Public Libraries
 PRODUCT_COPY_FILES += \

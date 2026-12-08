@@ -32,3 +32,10 @@ on boot
     stop vendor.per_proxy
     stop vendor.qseecomd
     stop vendor.qrtr-ns
+
+# Mainline SDM660 numbering: cpu0,5-7 Silver, cpu1-4 Gold
+on property:sys.boot_completed=1
+    write /dev/cpuset/surfaceflinger/cpus 1-4
+    write /dev/cpuset/background/cpus 0,5
+    write /dev/cpuset/system-background/cpus 0,5-7
+    write /dev/cpuset/restricted/cpus 0,5-7
