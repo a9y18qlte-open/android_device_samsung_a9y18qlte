@@ -73,6 +73,9 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67129344
 # The SM-A9200 partitions are smaller than the SM-A920F ones: 4756340736 and
 # 796917760. Build to the smaller sizes so that one zip flashes on both.
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 4429185024
+# Default mke2fs sizing reserves 270k inodes (66 MB of tables) for 7.7k files;
+# full Pixel GMS needs that space to fit.
+BOARD_SYSTEMIMAGE_EXTFS_INODE_COUNT := 10000
 BOARD_CACHEIMAGE_PARTITION_SIZE := 520093696
 BOARD_VENDORIMAGE_PARTITION_SIZE := 788529152
 BOARD_FLASH_BLOCK_SIZE := 131072
