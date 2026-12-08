@@ -1,6 +1,6 @@
 on early-init
-    # Adreno A512 / freedreno: disable UBWC (MDP5 has no UBWC modifiers) and GMEM/LRZ/reordering workarounds
-    export FD_MESA_DEBUG noubwc,sysmem,nolrz,inorder
+    # Adreno A512 / freedreno: disable UBWC (MDP5 has no UBWC modifiers) and the 2D blitter (corrupts glyph atlas updates)
+    export FD_MESA_DEBUG noubwc,noblit
     setprop sys.use_memfd true
     setprop vendor.minigbm.debug nocompression
 
