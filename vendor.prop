@@ -60,7 +60,7 @@ vendor.audio.feature.audiozoom.enable=false
 
 # Graphics
 ro.surface_flinger.supports_background_blur=1
-debug.sf.latch_unsignaled=1
+debug.sf.latch_unsignaled=0
 debug.sf.auto_latch_unsignaled=0
 
 # Telephony
@@ -106,7 +106,8 @@ ro.hardware.vulkan=freedreno
 ro.hardware.hwcomposer=drm
 ro.hardware.gralloc=minigbm_msm
 vendor.hwc.drm.device=/dev/dri/card1
-debug.sf.disable_backpressure=1
+debug.sf.disable_backpressure=0
+ro.surface_flinger.min_acquired_buffers=2
 sys.use_memfd=true
 
 # Power
