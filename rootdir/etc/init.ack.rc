@@ -12,6 +12,9 @@ on fs
     chown system graphics /sys/class/backlight/c994000.dsi.0/bl_power
     chmod 0664 /sys/class/backlight/c994000.dsi.0/bl_power
     setprop vendor.hwc.drm.device /dev/dri/card1
+    # timed_output compat nodes from regulator-haptic.ko (vibrator HAL runs as system)
+    chown system system /sys/devices/virtual/timed_output/vibrator/enable
+    chown system system /sys/devices/virtual/timed_output/vibrator/intensity
 
 on boot
     setprop sys.use_memfd true
