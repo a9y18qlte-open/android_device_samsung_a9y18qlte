@@ -1,0 +1,34 @@
+on early-init
+    # Adreno A512 / freedreno: disable UBWC (MDP5 has no UBWC modifiers) and GMEM/LRZ/reordering workarounds
+    export FD_MESA_DEBUG noubwc,sysmem,nolrz,inorder
+    setprop sys.use_memfd true
+    setprop vendor.minigbm.debug nocompression
+
+on fs
+    exec - root root -- /vendor/bin/ack_modprobe.sh
+    # simpledrm claims card0 before msm.ko probes card1
+    symlink /dev/dri/card1 /dev/dri/card0
+    chown root graphics /dev/dri/card1
+    chmod 0666 /dev/dri/card1
+    chown system graphics /sys/class/backlight/c994000.dsi.0/brightness
+    chmod 0664 /sys/class/backlight/c994000.dsi.0/brightness
+    chown system graphics /sys/class/backlight/c994000.dsi.0/bl_power
+    chmod 0664 /sys/class/backlight/c994000.dsi.0/bl_power
+    setprop vendor.hwc.drm.device /dev/dri/card1
+
+on boot
+    setprop sys.use_memfd true
+    setprop vendor.minigbm.debug nocompression
+    setprop vendor.hwc.drm.device /dev/dri/card1
+    setprop sys.usb.controller a800000.usb
+    # Stop 4.4 /dev/ion-dependent or absent QTI daemons that crash-loop on 6.18
+    stop vendor.adsprpcd
+    stop vendor.adsprpcd_audiopd
+    stop vendor.cdsprpcd
+    stop display-color-hal-1-0
+    stop qdutils_disp-1-0
+    stop tui_comm-1-0
+    stop vendor.per_mgr
+    stop vendor.per_proxy
+    stop vendor.qseecomd
+    stop vendor.qrtr-ns

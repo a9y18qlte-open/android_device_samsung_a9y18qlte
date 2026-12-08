@@ -283,10 +283,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
-# Cgroups / task profiles (schedtune on top of the AOSP defaults)
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
-    $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+# Cgroups / task profiles (use AOSP defaults on 6.18; no schedtune)
 
 # Public Libraries
 PRODUCT_COPY_FILES += \
@@ -544,10 +541,6 @@ PRODUCT_PACKAGES += \
     libvkmanager_vendor \
     secril_config_svc
 
-# Touch
-PRODUCT_PACKAGES += \
-    vendor.lineage.touch-service.samsung
-
 # Graphics (Mesa freedreno + drm_hwcomposer + minigbm)
 PRODUCT_PACKAGES += \
     android.hardware.composer.hwc3-service.drm \
@@ -559,7 +552,13 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/mesa/libEGL_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libEGL_mesa.so \
     $(LOCAL_PATH)/prebuilt/mesa/libGLESv1_CM_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libGLESv1_CM_mesa.so \
     $(LOCAL_PATH)/prebuilt/mesa/libGLESv2_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libGLESv2_mesa.so \
-    $(LOCAL_PATH)/prebuilt/mesa/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libgallium_dri.so
+    $(LOCAL_PATH)/prebuilt/mesa/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libgallium_dri.so \
+    $(LOCAL_PATH)/prebuilt/mesa/arm/libEGL_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib/egl/libEGL_mesa.so \
+    $(LOCAL_PATH)/prebuilt/mesa/arm/libGLESv1_CM_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib/egl/libGLESv1_CM_mesa.so \
+    $(LOCAL_PATH)/prebuilt/mesa/arm/libGLESv2_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib/egl/libGLESv2_mesa.so \
+    $(LOCAL_PATH)/prebuilt/mesa/arm/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib/libgallium_dri.so \
+    $(LOCAL_PATH)/rootdir/etc/init.ack.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.ack.rc \
+    $(LOCAL_PATH)/rootdir/bin/ack_modprobe.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_modprobe.sh
 
 # AOSP libraries and modules
 # Source builds of generic AOSP code the stock Android 10 vendor shipped. Every

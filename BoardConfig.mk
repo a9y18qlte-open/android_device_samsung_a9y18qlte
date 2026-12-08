@@ -50,7 +50,7 @@ BOARD_RAMDISK_OFFSET := 0x02000000
 BOARD_RAMDISK_USE_LZ4 := true
 BOARD_KERNEL_SECOND_OFFSET := 0x00F00000
 BOARD_KERNEL_TAGS_OFFSET := 0x01E00000
-BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom androidboot.bootdevice=1da4000.ufshc firmware_class.path=/vendor/firmware_mnt/image
+BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom androidboot.bootdevice=1da4000.ufshc firmware_class.path=/vendor/firmware clk_ignore_unused pd_ignore_unused fw_devlink.sync_state=strict cpuidle.off=1 arm_smmu.disable_bypass=0
 BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --second_offset $(BOARD_KERNEL_SECOND_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION) --pagesize $(BOARD_KERNEL_PAGESIZE)
@@ -190,10 +190,8 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/public
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
-# WiFi
-BOARD_HAS_QCOM_WLAN := true
+# WiFi (ath10k_snoc over generic NL80211 libwifi-hal; do not set BOARD_HAS_QCOM_WLAN/qcwcn)
 BOARD_HOSTAPD_DRIVER := NL80211
-BOARD_WLAN_DEVICE := qcwcn
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 

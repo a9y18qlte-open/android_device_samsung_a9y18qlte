@@ -1,0 +1,20 @@
+#!/vendor/bin/sh
+D=/vendor/lib/modules
+for m in \
+  clk-cpu-osm-sdm660.ko cpufreq-dt.ko qcom-cpufreq-osm-sdm660.ko \
+  mdt_loader.ko ubwc_config.ko \
+  drm_display_helper.ko drm_dp_aux_bus.ko drm_exec.ko drm_gpuvm.ko gpu-sched.ko \
+  msm.ko panel-samsung-s6e3fa7-ams628rf01.ko \
+  bam_dma.ko i2c-qup.ko i2c-algo-bit.ko i2c-gpio.ko gpio-pca953x.ko \
+  s2dos03-regulator.ko zinitix.ko regulator-haptic.ko \
+  sm5705_fuel_gauge.ko sm5705_charger.ko \
+  qcom_pil_info.ko qcom_common.ko qcom_q6v5.ko \
+  qrtr.ko qrtr-smd.ko qmi_helpers.ko qcom_sns_reg.ko \
+  qcom_q6v5_pas.ko qcom_q6v5_mss.ko fastrpc.ko \
+  libarc4.ko rfkill.ko cfg80211.ko mac80211.ko ath.ko ath10k_core.ko ath10k_snoc.ko \
+  pwrseq-core.ko bluetooth.ko btbcm.ko btqca.ko hci_uart.ko \
+  nfc.ko nci.ko nxp-nci.ko nxp-nci_i2c.ko \
+  venus-core.ko venus-dec.ko venus-enc.ko
+do
+    /vendor/bin/insmod "$D/$m" 2>/dev/null
+done

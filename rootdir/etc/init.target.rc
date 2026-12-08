@@ -66,8 +66,8 @@ on init
     chmod 0664 /dev/cpuset/surfaceflinger/cgroup.procs
 
 on fs
-    wait /dev/block/platform/soc/${ro.boot.bootdevice}
-    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    wait /dev/block/platform/soc@0/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc@0/${ro.boot.bootdevice} /dev/block/bootdevice
     mount_all /vendor/etc/fstab.qcom
     mount tmpfs tmpfs /metadata size=10m
     wait /dev/block/bootdevice/by-name/omr
@@ -118,9 +118,9 @@ on fs
     mount vfat /dev/block/bootdevice/by-name/modem /vendor/firmware-modem ro context=u:object_r:firmware_file:s0,shortname=lower,uid=0,gid=1000,dmask=227,fmask=337
 
 on post-fs
-    start vendor.qseecomd
-    exec - system system -- /vendor/bin/init.qti.qseecomd.sh
-    write /dev/ipa 1
+#    start vendor.qseecomd
+#    exec - system system -- /vendor/bin/init.qti.qseecomd.sh
+#    write /dev/ipa 1
 
 on init
     write /sys/module/qpnp_rtc/parameters/poweron_alarm 1

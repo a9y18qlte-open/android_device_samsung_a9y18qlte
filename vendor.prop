@@ -105,6 +105,11 @@ ro.hardware.egl=mesa
 ro.hardware.vulkan=freedreno
 ro.hardware.hwcomposer=drm
 ro.hardware.gralloc=minigbm_msm
+vendor.hwc.drm.device=/dev/dri/card1
+vendor.minigbm.debug=nocompression
+debug.sf.disable_backpressure=1
+ro.surface_flinger.supports_background_blur=0
+sys.use_memfd=true
 
 # Power
 vendor.powerhal.disp.idle_support=false
@@ -128,7 +133,7 @@ persist.sys.fuse.passthrough.enable=true
 # USB
 persist.vendor.usb.config.extra=none
 sys.usb.mtp.batchcancel=1
-vendor.usb.controller=a800000.dwc3
+vendor.usb.controller=a800000.usb
 vendor.usb.device=a800000.ssusb
 vendor.usb.diag.func.name=diag
 vendor.usb.dpl.inst.name=dpl
