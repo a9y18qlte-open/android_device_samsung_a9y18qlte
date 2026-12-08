@@ -405,9 +405,7 @@ PRODUCT_SOONG_NAMESPACES += \
     vendor/qcom/opensource/usb/etc \
     $(LOCAL_PATH)/camera
 
-# Doze
-PRODUCT_PACKAGES += \
-    SamsungDoze
+# Doze (SamsungDoze needs lineage-sdk, which PixelOS's frameworks/base cannot link)
 
 # SP-NDK
 PRODUCT_PACKAGES += \

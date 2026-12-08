@@ -6,12 +6,6 @@
 		"revision": "lineage-24.0"
 	},
 	{
-		"repository": "LineageOS/android_lineage-sdk",
-		"target_path": "lineage-sdk",
-		"remote": "github",
-		"revision": "lineage-24.0"
-	},
-	{
 		"repository": "a9y18qlte-open/android_kernel_samsung_a9y18qlte",
 		"target_path": "kernel/samsung/a9y18qlte",
 		"remote": "github",
