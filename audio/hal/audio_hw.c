@@ -50,6 +50,8 @@
 #include <system/audio.h>
 #include <tinyalsa/asoundlib.h>
 
+#include "voice_acdb.h"
+
 #define CARD_ID "A92018"
 #ifndef MIXER_XML_PATH
 #define MIXER_XML_PATH "/vendor/etc/mixer_paths_mainline.xml"
@@ -192,19 +194,29 @@ static void select_devices(struct mainline_audio_device *adev)
     }
 
     if (adev->mode == AUDIO_MODE_IN_CALL) {
+        uint32_t tx_acdb_id = 4, rx_acdb_id = 7;
+
         if (out & AUDIO_DEVICE_OUT_EARPIECE)
             audio_route_apply_path(adev->ar, "voice-earpiece");
-        if (headphones)
+        if (headphones) {
             audio_route_apply_path(adev->ar, "voice-headphones");
+            tx_acdb_id = 8;
+            rx_acdb_id = 10;
+        }
         if ((out & AUDIO_DEVICE_OUT_SPEAKER) ||
             !(out & (AUDIO_DEVICE_OUT_EARPIECE | AUDIO_DEVICE_OUT_WIRED_HEADSET |
-                     AUDIO_DEVICE_OUT_WIRED_HEADPHONE)))
+                     AUDIO_DEVICE_OUT_WIRED_HEADPHONE))) {
             audio_route_apply_path(adev->ar, "voice-speaker");
+            tx_acdb_id = 11;
+            rx_acdb_id = 15;
+        }
 
         if (headphones || in == AUDIO_DEVICE_IN_WIRED_HEADSET)
             audio_route_apply_path(adev->ar, "voice-headset-mic");
         else
             audio_route_apply_path(adev->ar, "voice-main-mic");
+
+        voice_acdb_send_cal(tx_acdb_id, rx_acdb_id, adev->voice_rx != NULL);
     }
 
     audio_route_update_mixer(adev->ar);
@@ -744,7 +756,7 @@ static int adev_init_check(const struct audio_hw_device *dev)
 
 static int adev_set_voice_volume(struct audio_hw_device *dev, float volume)
 {
-    return -ENOSYS;
+    return voice_acdb_set_volume(volume);
 }
 
 static int adev_set_master_volume(struct audio_hw_device *dev, float volume)
@@ -975,6 +987,8 @@ static int adev_open(const hw_module_t *module, const char *name, hw_device_t **
         adev_close(&adev->device.common);
         return -ENODEV;
     }
+
+    voice_acdb_init();
 
     pthread_mutex_lock(&adev->lock);
     select_devices(adev);

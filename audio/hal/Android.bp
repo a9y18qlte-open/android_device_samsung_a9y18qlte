@@ -9,7 +9,10 @@ cc_library_shared {
     name: "audio.primary.mainline",
     relative_install_path: "hw",
     vendor: true,
-    srcs: ["audio_hw.c"],
+    srcs: [
+        "audio_hw.c",
+        "voice_acdb.c",
+    ],
     header_libs: ["libhardware_headers"],
     shared_libs: [
         "libaudioroute",
