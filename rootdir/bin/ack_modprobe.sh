@@ -1,7 +1,7 @@
 #!/vendor/bin/sh
 D=/vendor/lib/modules
 for m in \
-  zsmalloc.ko zram.ko \
+  system_heap.ko zsmalloc.ko zram.ko \
   clk-cpu-osm-sdm660.ko cpufreq-dt.ko qcom-cpufreq-osm-sdm660.ko \
   mdt_loader.ko ubwc_config.ko \
   drm_display_helper.ko drm_dp_aux_bus.ko drm_exec.ko drm_gpuvm.ko gpu-sched.ko \
