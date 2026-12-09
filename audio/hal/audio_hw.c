@@ -59,7 +59,7 @@
 #define PCM_CAPTURE 1
 
 #define SAMPLE_RATE 48000
-#define PLAYBACK_PERIOD_SIZE 480 /* 10 ms */
+#define PLAYBACK_PERIOD_SIZE 960 /* 20 ms */
 #define PLAYBACK_PERIOD_COUNT 4
 #define CAPTURE_PERIOD_SIZE 960 /* 20 ms */
 #define CAPTURE_PERIOD_COUNT 4
@@ -113,7 +113,7 @@ static const struct pcm_config playback_config = {
     .period_size = PLAYBACK_PERIOD_SIZE,
     .period_count = PLAYBACK_PERIOD_COUNT,
     .format = PCM_FORMAT_S16_LE,
-    .start_threshold = PLAYBACK_PERIOD_SIZE,
+    .start_threshold = PLAYBACK_PERIOD_SIZE * 2,
     .avail_min = PLAYBACK_PERIOD_SIZE,
 };
 
@@ -268,9 +268,10 @@ static int out_set_parameters(struct audio_stream *stream, const char *kvpairs)
     if (str_parms_get_str(parms, AUDIO_PARAMETER_STREAM_ROUTING, value, sizeof(value)) >= 0) {
         audio_devices_t devices = (audio_devices_t)atoi(value);
 
-        if (devices != AUDIO_DEVICE_NONE) {
+        if (devices != AUDIO_DEVICE_NONE && devices != out->devices) {
             pthread_mutex_lock(&adev->lock);
             pthread_mutex_lock(&out->lock);
+            do_out_standby(out);
             out->devices = devices;
             adev->out_devices = devices;
             select_devices(adev);
@@ -318,10 +319,12 @@ static ssize_t out_write(struct audio_stream_out *stream, const void *buffer, si
     }
 
     ret = pcm_write(out->pcm, buffer, bytes);
-    if (ret == 0)
+    if (ret == 0) {
         out->frames_written += bytes / frame_size;
-    else
+    } else {
         ALOGW("pcm_write: %s", pcm_get_error(out->pcm));
+        do_out_standby(out);
+    }
 
 exit:
     pthread_mutex_unlock(&out->lock);
@@ -450,7 +453,8 @@ static int in_set_parameters(struct audio_stream *stream, const char *kvpairs)
     if (str_parms_get_str(parms, AUDIO_PARAMETER_STREAM_ROUTING, value, sizeof(value)) >= 0) {
         audio_devices_t device = (audio_devices_t)atoi(value);
 
-        if (device != AUDIO_DEVICE_NONE) {
+        if (device != AUDIO_DEVICE_NONE && device != in->device) {
+            do_in_standby(in);
             in->device = device;
             adev->in_device = device;
             select_devices(adev);
