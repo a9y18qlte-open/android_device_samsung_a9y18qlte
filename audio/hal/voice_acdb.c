@@ -47,6 +47,7 @@ struct q6voice_cal_topo_uapi {
 #define Q6VOICE_IOCTL_SET_VOL_STEP	_IOW(Q6VOICE_IOCTL_MAGIC, 2, uint32_t)
 #define Q6VOICE_IOCTL_APPLY_CAL		_IO(Q6VOICE_IOCTL_MAGIC, 3)
 #define Q6VOICE_IOCTL_SET_TOPO		_IOW(Q6VOICE_IOCTL_MAGIC, 4, struct q6voice_cal_topo_uapi)
+#define Q6VOICE_IOCTL_SET_TX_MUTE	_IOW(Q6VOICE_IOCTL_MAGIC, 5, uint32_t)
 
 /* libaudcal.so ioctl command IDs (per-vocoder calibration) */
 #define ACDB_CMD_INITIALIZE_V2				0x0001138C
@@ -439,6 +440,23 @@ int voice_acdb_set_volume(float volume)
 			ret = -errno;
 		else
 			ALOGI("%s: volume=%.2f -> step=%u", __func__, volume, step);
+	}
+	pthread_mutex_unlock(&g_acdb_lock);
+	return ret;
+}
+
+int voice_acdb_set_mic_mute(bool mute)
+{
+	uint32_t val = mute ? 1 : 0;
+
+	pthread_mutex_lock(&g_acdb_lock);
+	int fd = ensure_cal_fd();
+	int ret = 0;
+	if (fd >= 0) {
+		if (ioctl(fd, Q6VOICE_IOCTL_SET_TX_MUTE, &val) < 0)
+			ret = -errno;
+		else
+			ALOGI("%s: tx_mute=%u", __func__, val);
 	}
 	pthread_mutex_unlock(&g_acdb_lock);
 	return ret;

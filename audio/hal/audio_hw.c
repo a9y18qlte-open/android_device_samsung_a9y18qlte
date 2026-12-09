@@ -802,6 +802,7 @@ static int adev_set_mic_mute(struct audio_hw_device *dev, bool state)
 
     pthread_mutex_lock(&adev->lock);
     adev->mic_mute = state;
+    voice_acdb_set_mic_mute(state);
     pthread_mutex_unlock(&adev->lock);
     return 0;
 }
