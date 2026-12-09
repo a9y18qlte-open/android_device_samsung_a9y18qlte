@@ -107,7 +107,7 @@ ro.hardware.hwcomposer=drm
 ro.hardware.gralloc=minigbm_msm
 vendor.hwc.drm.device=/dev/dri/card1
 debug.sf.disable_backpressure=0
-ro.surface_flinger.min_acquired_buffers=2
+ro.surface_flinger.min_acquired_buffers=3
 sys.use_memfd=true
 
 # Power
