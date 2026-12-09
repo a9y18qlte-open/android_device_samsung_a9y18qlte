@@ -560,7 +560,16 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/mesa/arm/libGLESv2_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib/egl/libGLESv2_mesa.so \
     $(LOCAL_PATH)/prebuilt/mesa/arm/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib/libgallium_dri.so \
     $(LOCAL_PATH)/rootdir/etc/init.ack.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.ack.rc \
-    $(LOCAL_PATH)/rootdir/bin/ack_modprobe.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_modprobe.sh
+    $(LOCAL_PATH)/rootdir/bin/ack_modprobe.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_modprobe.sh \
+    $(LOCAL_PATH)/rootdir/bin/ack_qrtr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_qrtr.sh
+
+# Linux QRTR userspace (musl builds of pd-mapper, rmtfs, diag-router, tqftpserv;
+# prebuilt/ is gitignored, copied from the test rootfs)
+PRODUCT_COPY_FILES += \
+    $(foreach f,$(wildcard $(LOCAL_PATH)/prebuilt/ack-qrtr/bin/*), \
+        $(f):$(TARGET_COPY_OUT_VENDOR)/ack-qrtr/bin/$(notdir $(f))) \
+    $(foreach f,$(wildcard $(LOCAL_PATH)/prebuilt/ack-qrtr/lib/*), \
+        $(f):$(TARGET_COPY_OUT_VENDOR)/ack-qrtr/lib/$(notdir $(f)))
 
 # AOSP libraries and modules
 # Source builds of generic AOSP code the stock Android 10 vendor shipped. Every

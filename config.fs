@@ -216,3 +216,15 @@ mode: 0771
 user: AID_SYSTEM
 group: AID_SYSTEM
 caps: 0
+
+[vendor/ack-qrtr/bin/*]
+mode: 0755
+user: AID_ROOT
+group: AID_SHELL
+caps: 0
+
+[vendor/ack-qrtr/lib/ld-musl-aarch64.so.1]
+mode: 0755
+user: AID_ROOT
+group: AID_SHELL
+caps: 0

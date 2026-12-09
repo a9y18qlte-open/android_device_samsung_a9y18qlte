@@ -31,7 +31,21 @@ on boot
     stop vendor.per_mgr
     stop vendor.per_proxy
     stop vendor.qseecomd
+    # QTI QRTR daemons: replaced by the Linux userspace in ack_qrtr
     stop vendor.qrtr-ns
+    stop vendor.pd_mapper
+    stop vendor.rmt_storage
+    stop rmt_storage
+    stop vendor.tftp_server
+    start vendor.ack_qrtr
+
+service vendor.ack_qrtr /vendor/bin/ack_qrtr.sh
+    class main
+    user root
+    group root
+    seclabel u:r:init:s0
+    oneshot
+    disabled
 
 # Mainline SDM660 numbering: cpu0,5-7 Silver, cpu1-4 Gold
 on property:sys.boot_completed=1
