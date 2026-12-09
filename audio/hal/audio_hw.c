@@ -57,12 +57,16 @@
 
 #define PCM_PLAYBACK 0
 #define PCM_CAPTURE 1
+#define PCM_VOICE 2
 
 #define SAMPLE_RATE 48000
 #define PLAYBACK_PERIOD_SIZE 960 /* 20 ms */
 #define PLAYBACK_PERIOD_COUNT 4
 #define CAPTURE_PERIOD_SIZE 960 /* 20 ms */
 #define CAPTURE_PERIOD_COUNT 4
+#define VOICE_SAMPLE_RATE 8000
+#define VOICE_PERIOD_SIZE 1024
+#define VOICE_PERIOD_COUNT 2
 
 #define PCM_OPEN_RETRIES 10
 #define PCM_OPEN_WAIT_MS 20
@@ -80,6 +84,8 @@ struct mainline_audio_device {
     bool mic_mute;
     struct mainline_stream_out *output;
     struct mainline_stream_in *input;
+    struct pcm *voice_rx;
+    struct pcm *voice_tx;
 };
 
 struct mainline_stream_out {
@@ -122,6 +128,14 @@ static const struct pcm_config capture_config = {
     .rate = SAMPLE_RATE,
     .period_size = CAPTURE_PERIOD_SIZE,
     .period_count = CAPTURE_PERIOD_COUNT,
+    .format = PCM_FORMAT_S16_LE,
+};
+
+static const struct pcm_config voice_config = {
+    .channels = 1,
+    .rate = VOICE_SAMPLE_RATE,
+    .period_size = VOICE_PERIOD_SIZE,
+    .period_count = VOICE_PERIOD_COUNT,
     .format = PCM_FORMAT_S16_LE,
 };
 
@@ -175,8 +189,24 @@ static void select_devices(struct mainline_audio_device *adev)
             audio_route_apply_path(adev->ar, "main-mic");
     }
 
+    if (adev->mode == AUDIO_MODE_IN_CALL) {
+        if (out & AUDIO_DEVICE_OUT_EARPIECE)
+            audio_route_apply_path(adev->ar, "voice-earpiece");
+        if (headphones)
+            audio_route_apply_path(adev->ar, "voice-headphones");
+        if ((out & AUDIO_DEVICE_OUT_SPEAKER) ||
+            !(out & (AUDIO_DEVICE_OUT_EARPIECE | AUDIO_DEVICE_OUT_WIRED_HEADSET |
+                     AUDIO_DEVICE_OUT_WIRED_HEADPHONE)))
+            audio_route_apply_path(adev->ar, "voice-speaker");
+
+        if (headphones || in == AUDIO_DEVICE_IN_WIRED_HEADSET)
+            audio_route_apply_path(adev->ar, "voice-headset-mic");
+        else
+            audio_route_apply_path(adev->ar, "voice-main-mic");
+    }
+
     audio_route_update_mixer(adev->ar);
-    ALOGV("%s: out %#x in %#x", __func__, out, adev->input ? in : 0);
+    ALOGV("%s: out %#x in %#x mode %d", __func__, out, adev->input ? in : 0, adev->mode);
 }
 
 static struct pcm *open_pcm(int card, unsigned int device, unsigned int flags,
@@ -192,6 +222,38 @@ static struct pcm *open_pcm(int card, unsigned int device, unsigned int flags,
         usleep(PCM_OPEN_WAIT_MS * 1000);
     }
     return NULL;
+}
+
+static void stop_voice_call(struct mainline_audio_device *adev)
+{
+    if (adev->voice_tx) {
+        pcm_close(adev->voice_tx);
+        adev->voice_tx = NULL;
+    }
+    if (adev->voice_rx) {
+        pcm_close(adev->voice_rx);
+        adev->voice_rx = NULL;
+    }
+}
+
+static void start_voice_call(struct mainline_audio_device *adev)
+{
+    struct pcm_config cfg = voice_config;
+
+    if (adev->voice_rx || adev->voice_tx)
+        return;
+
+    adev->voice_rx = open_pcm(adev->card, PCM_VOICE, PCM_OUT, &cfg);
+    if (!adev->voice_rx) {
+        ALOGW("%s: failed to open VoiceMMode1 RX", __func__);
+        return;
+    }
+    adev->voice_tx = open_pcm(adev->card, PCM_VOICE, PCM_IN, &cfg);
+    if (!adev->voice_tx) {
+        ALOGW("%s: failed to open VoiceMMode1 TX", __func__);
+        pcm_close(adev->voice_rx);
+        adev->voice_rx = NULL;
+    }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -272,9 +334,13 @@ static int out_set_parameters(struct audio_stream *stream, const char *kvpairs)
             pthread_mutex_lock(&adev->lock);
             pthread_mutex_lock(&out->lock);
             do_out_standby(out);
+            if (adev->mode == AUDIO_MODE_IN_CALL)
+                stop_voice_call(adev);
             out->devices = devices;
             adev->out_devices = devices;
             select_devices(adev);
+            if (adev->mode == AUDIO_MODE_IN_CALL)
+                start_voice_call(adev);
             pthread_mutex_unlock(&out->lock);
             pthread_mutex_unlock(&adev->lock);
         }
@@ -669,7 +735,14 @@ static int adev_set_mode(struct audio_hw_device *dev, audio_mode_t mode)
     struct mainline_audio_device *adev = (struct mainline_audio_device *)dev;
 
     pthread_mutex_lock(&adev->lock);
-    adev->mode = mode;
+    if (adev->mode != mode) {
+        if (adev->mode == AUDIO_MODE_IN_CALL)
+            stop_voice_call(adev);
+        adev->mode = mode;
+        select_devices(adev);
+        if (mode == AUDIO_MODE_IN_CALL)
+            start_voice_call(adev);
+    }
     pthread_mutex_unlock(&adev->lock);
     return 0;
 }
@@ -795,6 +868,7 @@ static int adev_close(hw_device_t *device)
 
     if (adev->ar)
         audio_route_free(adev->ar);
+    stop_voice_call(adev);
     if (adev->mixer)
         mixer_close(adev->mixer);
     pthread_mutex_destroy(&adev->lock);
