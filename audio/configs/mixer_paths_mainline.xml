@@ -58,9 +58,11 @@
         <ctl name="MultiMedia2 Mixer INT3_MI2S_TX" value="1" />
         <ctl name="Digital CIC1 MUX" value="DMIC" />
         <ctl name="Digital DEC1 MUX" value="DMIC2" />
+        <ctl name="Digital TX1 Digital Volume" value="102" />
         <!-- Secondary mic (DMIC3) on the second channel for stereo capture -->
         <ctl name="Digital CIC2 MUX" value="DMIC" />
         <ctl name="Digital DEC2 MUX" value="DMIC3" />
+        <ctl name="Digital TX2 Digital Volume" value="102" />
     </path>
 
     <path name="headset-mic">
