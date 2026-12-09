@@ -93,6 +93,7 @@ PRODUCT_PACKAGES += \
 
 # RIL / IMS
 PRODUCT_PACKAGES += \
+    libmdmdetect \
     libsec-ril-shim \
     libsec-ril-dsds-shim \
     qosd \
