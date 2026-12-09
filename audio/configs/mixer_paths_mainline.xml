@@ -93,7 +93,6 @@
         <ctl name="INT0_MI2S_RX Voice Mixer CS-Voice" value="1" />
         <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
-        <ctl name="Digital RX1 Digital Volume" value="95" />
         <ctl name="EAR_S" value="Switch" />
     </path>
 
@@ -103,8 +102,6 @@
         <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
         <ctl name="Digital RX2 MIX1 INP1" value="RX2" />
-        <ctl name="Digital RX1 Digital Volume" value="94" />
-        <ctl name="Digital RX2 Digital Volume" value="94" />
         <ctl name="HPHL" value="Switch" />
         <ctl name="HPHR" value="Switch" />
     </path>
