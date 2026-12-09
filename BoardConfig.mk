@@ -55,13 +55,14 @@ BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset 
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --second_offset $(BOARD_KERNEL_SECOND_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION) --pagesize $(BOARD_KERNEL_PAGESIZE)
 
-# Prebuilt 6.18 ACK kernel & modules (keep 4.19 TARGET_KERNEL_SOURCE for generated_kernel_includes)
-TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz-dtb
-TARGET_FORCE_PREBUILT_KERNEL := true
-TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte
-TARGET_KERNEL_CONFIG := vendor/sdm660-perf_defconfig vendor/a9y18qlte.config
-BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(DEVICE_PATH)/prebuilt/modules/*.ko)
+# Kernel (inline 6.18 ACK build)
+TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte-ack
+TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.fragment
 TARGET_KERNEL_VERSION := 6.18
+TARGET_KERNEL_CLANG_COMPILE := true
+TARGET_KERNEL_LLVM_BINUTILS := true
+TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1 LLVM_IAS=1
+TARGET_KERNEL_APPEND_DTB := true
 
 # Partitions
 BOARD_SUPPRESS_SECURE_ERASE := true
