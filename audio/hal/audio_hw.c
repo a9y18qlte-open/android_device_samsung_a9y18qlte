@@ -137,6 +137,8 @@ static const struct pcm_config voice_config = {
     .period_size = VOICE_PERIOD_SIZE,
     .period_count = VOICE_PERIOD_COUNT,
     .format = PCM_FORMAT_S16_LE,
+    .start_threshold = 1,
+    .stop_threshold = INT32_MAX,
 };
 
 /* Find the card by its ALSA id so that a USB card enumerated first does not win. */
@@ -236,24 +238,59 @@ static void stop_voice_call(struct mainline_audio_device *adev)
     }
 }
 
+static unsigned int select_voice_pcm(void)
+{
+    int override = property_get_int32("persist.vendor.audio.voice_pcm", 0);
+    if (override > 0)
+        return (unsigned int)override;
+
+    char slot[PROPERTY_VALUE_MAX];
+    property_get("vendor.calls.ims_slotid", slot, "-1");
+    if (!strcmp(slot, "1"))
+        return 4; /* VoiceMMode2 */
+    if (!strcmp(slot, "0"))
+        return PCM_VOICE; /* VoiceMMode1 */
+
+    property_get("vendor.calls.slotid", slot, "-1");
+    if (!strcmp(slot, "1"))
+        return 4;
+    if (!strcmp(slot, "0"))
+        return PCM_VOICE;
+
+    char sim[PROPERTY_VALUE_MAX];
+    property_get("gsm.sim.state", sim, "");
+    if (!strncmp(sim, "ABSENT,", 7) || !strncmp(sim, "NOT_READY,", 10))
+        return 4;
+
+    return PCM_VOICE;
+}
+
 static void start_voice_call(struct mainline_audio_device *adev)
 {
     struct pcm_config cfg = voice_config;
+    unsigned int voice_pcm = select_voice_pcm();
 
     if (adev->voice_rx || adev->voice_tx)
         return;
 
-    adev->voice_rx = open_pcm(adev->card, PCM_VOICE, PCM_OUT, &cfg);
+    adev->voice_rx = open_pcm(adev->card, voice_pcm, PCM_OUT, &cfg);
     if (!adev->voice_rx) {
-        ALOGW("%s: failed to open VoiceMMode1 RX", __func__);
+        ALOGW("%s: failed to open voice PCM %u RX", __func__, voice_pcm);
         return;
     }
-    adev->voice_tx = open_pcm(adev->card, PCM_VOICE, PCM_IN, &cfg);
+    adev->voice_tx = open_pcm(adev->card, voice_pcm, PCM_IN, &cfg);
     if (!adev->voice_tx) {
-        ALOGW("%s: failed to open VoiceMMode1 TX", __func__);
+        ALOGW("%s: failed to open voice PCM %u TX", __func__, voice_pcm);
         pcm_close(adev->voice_rx);
         adev->voice_rx = NULL;
+        return;
     }
+
+    if (pcm_prepare(adev->voice_rx) < 0)
+        ALOGW("%s: voice PCM %u RX prepare failed: %s", __func__, voice_pcm, pcm_get_error(adev->voice_rx));
+    if (pcm_prepare(adev->voice_tx) < 0)
+        ALOGW("%s: voice PCM %u TX prepare failed: %s", __func__, voice_pcm, pcm_get_error(adev->voice_tx));
+    ALOGI("%s: voice PCM %u RX/TX prepared", __func__, voice_pcm);
 }
 
 /* ---------------------------------------------------------------------- */

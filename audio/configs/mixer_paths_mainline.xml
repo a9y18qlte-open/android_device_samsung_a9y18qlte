@@ -18,6 +18,12 @@
     <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode1" value="0" />
     <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode1" value="0" />
     <ctl name="VoiceMMode1 Capture Mixer INT3_MI2S_TX" value="0" />
+    <ctl name="TERT_MI2S_RX Voice Mixer CS-Voice" value="0" />
+    <ctl name="INT0_MI2S_RX Voice Mixer CS-Voice" value="0" />
+    <ctl name="CS-Voice Capture Mixer INT3_MI2S_TX" value="0" />
+    <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode2" value="0" />
+    <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="0" />
+    <ctl name="VoiceMMode2 Capture Mixer INT3_MI2S_TX" value="0" />
 
     <ctl name="RDAC2 MUX" value="RX2" />
     <ctl name="Digital RX1 MIX1 INP1" value="ZERO" />
@@ -75,27 +81,38 @@
         <ctl name="ADC2 MUX" value="INP2" />
     </path>
 
-    <!-- Cellular voice call paths (VoiceMMode1 on PCM 2) -->
+    <!-- Cellular voice call paths (VoiceMMode1 on PCM 2, CS-Voice on PCM 3) -->
     <path name="voice-speaker">
         <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode1" value="1" />
+        <ctl name="TERT_MI2S_RX Voice Mixer CS-Voice" value="1" />
+        <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode2" value="1" />
     </path>
 
     <path name="voice-earpiece">
         <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode1" value="1" />
+        <ctl name="INT0_MI2S_RX Voice Mixer CS-Voice" value="1" />
+        <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
+        <ctl name="Digital RX1 Digital Volume" value="95" />
         <ctl name="EAR_S" value="Switch" />
     </path>
 
     <path name="voice-headphones">
         <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode1" value="1" />
+        <ctl name="INT0_MI2S_RX Voice Mixer CS-Voice" value="1" />
+        <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
         <ctl name="Digital RX2 MIX1 INP1" value="RX2" />
+        <ctl name="Digital RX1 Digital Volume" value="94" />
+        <ctl name="Digital RX2 Digital Volume" value="94" />
         <ctl name="HPHL" value="Switch" />
         <ctl name="HPHR" value="Switch" />
     </path>
 
     <path name="voice-main-mic">
         <ctl name="VoiceMMode1 Capture Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="CS-Voice Capture Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="VoiceMMode2 Capture Mixer INT3_MI2S_TX" value="1" />
         <ctl name="Digital CIC1 MUX" value="DMIC" />
         <ctl name="Digital DEC1 MUX" value="DMIC2" />
         <ctl name="Digital TX1 Digital Volume" value="110" />
@@ -106,6 +123,8 @@
 
     <path name="voice-headset-mic">
         <ctl name="VoiceMMode1 Capture Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="CS-Voice Capture Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="VoiceMMode2 Capture Mixer INT3_MI2S_TX" value="1" />
         <ctl name="Digital CIC1 MUX" value="AMIC" />
         <ctl name="Digital DEC1 MUX" value="ADC2" />
         <ctl name="ADC2 MUX" value="INP2" />
