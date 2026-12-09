@@ -12,6 +12,12 @@ for m in \
   qcom_pil_info.ko qcom_common.ko qcom_q6v5.ko \
   qrtr.ko qrtr-smd.ko qmi_helpers.ko qcom_sns_reg.ko \
   qcom_q6v5_pas.ko qcom_q6v5_mss.ko fastrpc.ko \
+  qcom_pdr_msg.ko pdr_interface.ko apr.ko \
+  pinctrl-lpass-lpi.ko pinctrl-sdm660-lpass-lpi.ko \
+  snd-soc-qcom-common.ko snd-q6dsp-common.ko q6core.ko q6afe.ko q6afe-clocks.ko \
+  q6afe-dai.ko q6adm.ko q6routing.ko q6asm.ko q6asm-dai.ko \
+  snd-soc-msm8916-analog.ko snd-soc-msm8916-digital.ko snd-soc-tfa9872.ko \
+  qcom-vadc-common.ko qcom-spmi-adc5.ko snd-soc-sdm660-int.ko \
   libarc4.ko rfkill.ko cfg80211.ko mac80211.ko ath.ko ath10k_core.ko ath10k_snoc.ko \
   pwrseq-core.ko bluetooth.ko btbcm.ko btqca.ko hci_uart.ko \
   nfc.ko nci.ko nxp-nci.ko nxp-nci_i2c.ko \

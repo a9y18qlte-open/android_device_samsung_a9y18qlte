@@ -1,0 +1,25 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Primary audio HAL for the 6.18 ACK kernel (upstream QDSP6 ASoC card).
+// Selected with ro.hardware.audio.primary=mainline.
+cc_library_shared {
+    name: "audio.primary.mainline",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["audio_hw.c"],
+    header_libs: ["libhardware_headers"],
+    shared_libs: [
+        "libaudioroute",
+        "libcutils",
+        "liblog",
+        "libtinyalsa",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+    ],
+}

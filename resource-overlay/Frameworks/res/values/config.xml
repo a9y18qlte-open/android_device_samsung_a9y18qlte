@@ -900,6 +900,10 @@
     <!-- Flag indicating if the speed up audio on mt call code should be executed -->
     <bool name="config_speed_up_audio_on_mt_calls">true</bool>
 
+    <!-- 6.18 ACK: the ASoC "Headset Jack" input device reports SW_HEADPHONE_INSERT and
+         SW_MICROPHONE_INSERT; there is no h2w switch class -->
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+
     <!-- Flag indicating whether the current device allows stk sms send service via framework.
          If true,this means that the device supports sending of stk triggered sms via the telephony.
          This can be overridden to false for devices which can't send stk sms message via
