@@ -501,6 +501,7 @@ static ssize_t in_read(struct audio_stream_in *stream, void *buffer, size_t byte
             memset(buffer, 0, bytes);
     } else {
         ALOGW("pcm_read: %s", pcm_get_error(in->pcm));
+        do_in_standby(in);
     }
 
 exit:
