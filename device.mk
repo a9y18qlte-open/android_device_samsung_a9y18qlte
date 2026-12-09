@@ -66,7 +66,8 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/configs/audio_policy_engine_product_strategies.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_policy_engine_product_strategies.xml \
     $(LOCAL_PATH)/audio/configs/audio_policy_engine_stream_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_engine_stream_volumes.xml \
     $(LOCAL_PATH)/audio/configs/audio_policy_engine_stream_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_policy_engine_stream_volumes.xml \
-    $(LOCAL_PATH)/audio/configs/mixer_paths_mainline.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths_mainline.xml
+    $(LOCAL_PATH)/audio/configs/mixer_paths_mainline.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths_mainline.xml \
+    $(LOCAL_PATH)/audio/firmware/tfa9872_tfadsp.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/tfa9872_tfadsp.bin
     
 
 PRODUCT_COPY_FILES += \
