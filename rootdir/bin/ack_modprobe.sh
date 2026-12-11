@@ -3,7 +3,7 @@ D=/vendor/lib/modules
 for m in \
   system_heap.ko zsmalloc.ko zram.ko \
   clk-cpu-osm-sdm660.ko cpufreq-dt.ko qcom-cpufreq-osm-sdm660.ko \
-  mdt_loader.ko ubwc_config.ko \
+  mdt_loader.ko ubwc_config.ko qcom_boot_adsp.ko \
   drm_display_helper.ko drm_dp_aux_bus.ko drm_exec.ko drm_gpuvm.ko gpu-sched.ko \
   msm.ko panel-samsung-s6e3fa7-ams628rf01.ko \
   bam_dma.ko i2c-qup.ko i2c-algo-bit.ko i2c-gpio.ko gpio-pca953x.ko \
