@@ -27,7 +27,8 @@ for m in \
   pn547.ko \
   venus-core.ko venus-dec.ko venus-enc.ko
 do
-    /vendor/bin/insmod "$D/$m" 2>/dev/null
+    o=$(grep "^options ${m%.ko} " $D/modules.options 2>/dev/null | cut -d" " -f3-)
+    /vendor/bin/insmod "$D/$m" $o 2>/dev/null
 done
 
 # zram swap: fstab swapon_all runs before these modules are loaded

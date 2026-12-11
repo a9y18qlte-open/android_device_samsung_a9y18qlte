@@ -1,0 +1,3 @@
+# Module options read by ack_modprobe.sh: "options <module> <params>"
+# DPU display driver with SmartDMA virtual planes instead of mdp5
+options msm prefer_mdp5=0 dpu_use_virtual_planes=1

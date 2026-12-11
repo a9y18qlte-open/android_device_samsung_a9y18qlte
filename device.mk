@@ -555,6 +555,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/mesa/arm/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib/libgallium_dri.so \
     $(LOCAL_PATH)/rootdir/etc/init.ack.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.ack.rc \
     $(LOCAL_PATH)/rootdir/bin/ack_modprobe.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_modprobe.sh \
+    $(LOCAL_PATH)/rootdir/etc/ack_modules.options:$(TARGET_COPY_OUT_VENDOR)/lib/modules/modules.options \
     $(LOCAL_PATH)/rootdir/bin/ack_qrtr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_qrtr.sh
 
 # Linux QRTR userspace (musl builds of pd-mapper, rmtfs, diag-router, tqftpserv;
