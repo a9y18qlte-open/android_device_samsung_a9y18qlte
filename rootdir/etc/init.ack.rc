@@ -16,6 +16,11 @@ on fs
     chown system system /sys/devices/virtual/timed_output/vibrator/enable
     chown system system /sys/devices/virtual/timed_output/vibrator/intensity
 
+# Modem and WLAN firmware take ~15 s to come up: start them before the
+# framework, or the Wi-Fi HAL gives up before wlan0 exists
+on post-fs-data
+    start vendor.ack_qrtr
+
 on boot
     setprop sys.use_memfd true
     setprop vendor.hwc.drm.device /dev/dri/card1
@@ -37,7 +42,6 @@ on boot
     stop vendor.rmt_storage
     stop rmt_storage
     stop vendor.tftp_server
-    start vendor.ack_qrtr
 
 service vendor.ack_qrtr /vendor/bin/ack_qrtr.sh
     class main

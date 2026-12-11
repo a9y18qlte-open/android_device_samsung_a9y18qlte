@@ -39,12 +39,26 @@ for r in /sys/class/remoteproc/remoteproc*; do
     [ "$(cat "$r/state" 2>/dev/null)" = "running" ] || echo start > "$r/state"
 done
 
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-    [ -d /sys/class/net/wlan0 ] && break
+# The WLAN user PD comes up ~15 s after the modem, so wait well past that
+i=0
+while [ ! -d /sys/class/net/wlan0 ] && [ $i -lt 60 ]; do
     sleep 1
+    i=$((i + 1))
 done
 if [ -d /sys/class/net/wlan0 ] && [ -r /mnt/vendor/efs/wifi/.mac.info ]; then
     ip link set wlan0 address "$(cat /mnt/vendor/efs/wifi/.mac.info)" 2>/dev/null
+fi
+
+# The Wi-Fi HAL gives up after three driver-ready waits during boot. If
+# wlan0 arrived after them, Wi-Fi stays off although wifi_on is still 1:
+# turn it back on once the framework is up.
+if [ -d /sys/class/net/wlan0 ]; then
+    while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done
+    sleep 3
+    if [ "$(/system/bin/settings get global wifi_on)" = 1 ] &&
+        ! /system/bin/cmd wifi status 2>/dev/null | grep -q "Wifi is enabled"; then
+        /system/bin/cmd wifi set-wifi-enabled enabled
+    fi
 fi
 
 wait
