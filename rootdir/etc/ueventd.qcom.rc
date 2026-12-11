@@ -246,6 +246,26 @@ firmware_directories /vendor/firmware_mnt/image/  /vendor/firmware-modem/image/
 
 # sensors
 /dev/sensors              0660   system     system
+/dev/iio:device*          0660   system     system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer/enable                    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer0/enable                   0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_accel_x_en      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_accel_y_en      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_accel_z_en      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_anglvel_x_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_anglvel_y_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_anglvel_z_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_magn_x_en       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_magn_y_en       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_magn_z_en       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_pressure_en     0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_proximity_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_timestamp_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_accel_sampling_frequency      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_anglvel_sampling_frequency    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_magn_sampling_frequency       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_pressure_sampling_frequency   0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_proximity_sampling_frequency  0660  system  system
 /sys/devices/i2c-12/12-*  pollrate_ms 0664 system system
 /sys/devices/f9925000.i2c/i2c-0/0-*                 enable         0660    input    system
 /sys/devices/f9925000.i2c/i2c-0/0-*                 poll_delay     0660    input    system

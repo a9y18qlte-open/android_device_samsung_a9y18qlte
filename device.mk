@@ -346,8 +346,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl.samsung \
     android.hardware.sensors@1.0-service.a9y18qlte \
+    firmware_qcom_sensors_sns_reg_symlink \
     libsensorndkbridge \
-    libshim_sensorndkbridge
+    libshim_sensorndkbridge \
+    sensors.iio
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf

@@ -21,6 +21,8 @@ allow system_server sysfs_rtc:file r_file_perms;
 # Sensors
 allow hal_sensors_default sysfs_sensors:dir r_dir_perms;
 allow hal_sensors_default sysfs_sensors:file r_file_perms;
+allow hal_sensors_default iio_device:chr_file rw_file_perms;
+allow hal_sensors_default sysfs:file rw_file_perms;
 r_dir_file(sensors, app_efs_file)
 allow sensors app_efs_file:file { write setattr };
 allow sensors efs_file:dir getattr;

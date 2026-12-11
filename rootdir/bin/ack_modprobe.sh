@@ -11,6 +11,10 @@ for m in \
   sm5705_fuel_gauge.ko sm5705_charger.ko \
   qcom_pil_info.ko qcom_common.ko qcom_q6v5.ko \
   qrtr.ko qrtr-smd.ko qmi_helpers.ko qcom_sns_reg.ko \
+  kfifo_buf.ko sns_smgr.ko qcom_smgr.ko \
+  qcom_smgr_accel.ko qcom_smgr_gyro.ko qcom_smgr_mag.ko \
+  qcom_smgr_prox.ko qcom_smgr_pressure.ko \
+  sensors_class.ko a96t3x6.ko \
   qcom_q6v5_pas.ko qcom_q6v5_mss.ko ipa-legacy.ko rmnet.ko fastrpc.ko \
   qcom_pdr_msg.ko pdr_interface.ko apr.ko \
   pinctrl-lpass-lpi.ko pinctrl-sdm660-lpass-lpi.ko \
