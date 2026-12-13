@@ -61,19 +61,13 @@ vendor.audio.feature.audiozoom.enable=false
 # Graphics
 ro.surface_flinger.supports_background_blur=1
 debug.sf.enable_hwc_vds=1
-debug.sf.latch_unsignaled=1
 debug.sf.auto_latch_unsignaled=0
-debug.gralloc.enable_fb_ubwc=1
 vendor.display.disable_skip_validate=1
 
 # Telephony
 ro.telephony.default_network=10,10
 persist.radio.multisim.config=dsds
 ro.vendor.multisim.simslotcount=2
-
-# Set csc support in OMX
-# If not set or set to 0, OMX will only use BT.601 colorspace.
-ro.vendor.cscsupported=1
 
 # FRP
 ro.frp.pst=
