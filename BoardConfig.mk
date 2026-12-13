@@ -8,7 +8,6 @@ VENDOR_SECURITY_PATCH := 2022-06-01
 BUILD_TOP := $(shell pwd)
 BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
-TARGET_BOOT_ANIMATION_RES := 1080
 
 # Audio
 BOARD_USES_ALSA_AUDIO := true
@@ -19,7 +18,6 @@ TARGET_NO_RADIOIMAGE := true
 
 # Platform
 TARGET_BOARD_PLATFORM := sdm660
-TARGET_BOARD_PLATFORM_GPU := qcom-adreno512
 
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := sdm660
@@ -59,13 +57,11 @@ BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION) --pagesize
 TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte-ack
 TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.fragment
 TARGET_KERNEL_VERSION := 6.18
-TARGET_KERNEL_CLANG_COMPILE := true
 TARGET_KERNEL_LLVM_BINUTILS := true
 TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1 LLVM_IAS=1
 TARGET_KERNEL_APPEND_DTB := true
 
 # Partitions
-BOARD_SUPPRESS_SECURE_ERASE := true
 TARGET_COPY_OUT_PRODUCT := system/product
 TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
@@ -92,46 +88,22 @@ BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 
-# ANT+
-BOARD_ANT_WIRELESS_DEVICE := "vfs-prerelease"
-
-# Bluetooth
-BOARD_HAVE_BLUETOOTH := true
-
-# Dexpreopt
-ifeq ($(HOST_OS),linux)
-  ifneq ($(TARGET_BUILD_VARIANT),eng)
-    ifeq ($(WITH_DEXPREOPT),)
-      WITH_DEXPREOPT := true
-    endif
-  endif
-endif
-WITH_DEXPREOPT_BOOT_IMG_ONLY ?= true
-
 # FM
 BOARD_HAVE_QCOM_FM := true
-BOARD_HAS_QCA_FM_SOC := cherokee
-
-# Media
-TARGET_USES_MEDIA_EXTENSIONS := true
 
 # Qualcomm
 BOARD_USES_QCOM_HARDWARE := true
-BOARD_USES_QC_TIME_SERVICES := true
 # sdm660 on a 4.19 kernel: take audio, display and media from the sdm660 HAL
 # variant (4.19 vidc and ion ABIs) instead of the 4.4-era msm8998 one.
 TARGET_ENFORCES_QSSI := true
 
 # Recovery
-BOARD_HAS_DOWNLOAD_MODE := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 
 # Treble
 BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
-PRODUCT_FULL_TREBLE_OVERRIDE := true
 BOARD_SHIPPING_API_LEVEL := 26
-BOARD_VNDK_VERSION := current
 
 # Vendor / ODM
 TARGET_COPY_OUT_VENDOR := vendor
@@ -140,7 +112,6 @@ TARGET_COPY_OUT_ODM := vendor/odm
 # Graphics
 BOARD_USES_DRM_HWCOMPOSER := true
 BOARD_GPU_DRIVERS := freedreno
-TARGET_USES_HWC2 := true
 
 # HIDL manifests
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/manifest.xml
@@ -156,7 +127,6 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
 
 # Init
 $(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):libinit_a9y18qlte)
-TARGET_RECOVERY_DEVICE_MODULES := libinit_a9y18qlte
 
 # OTA
 TARGET_OTA_ASSERT_DEVICE := a9y18qlte,a9y18qltechn,a9y18qltekx
@@ -167,17 +137,8 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
 
-# Protobuf
-PROTOBUF_SUPPORTED := true
-
-# RIL
-TARGET_PROVIDES_QTI_TELEPHONY_JAR := true
-
 # Root
 BOARD_ROOT_EXTRA_FOLDERS := config omr efs
-
-# Seccomp
-BOARD_SECCOMP_POLICY := $(DEVICE_PATH)/seccomp_policy
 
 # SELinux
 include device/qcom/sepolicy-legacy-um/SEPolicy.mk
@@ -191,7 +152,6 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 BOARD_HOSTAPD_DRIVER := NL80211
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 WPA_SUPPLICANT_VERSION := VER_0_8_X
-
 
 # Inherit from the proprietary version
 -include vendor/samsung/a9y18qlte/BoardConfigVendor.mk

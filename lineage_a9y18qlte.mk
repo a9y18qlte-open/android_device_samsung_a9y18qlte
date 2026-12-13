@@ -8,8 +8,6 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/product_launched_with_o_mr1.mk)
 
-TARGET_BOOT_ANIMATION_RES := 1080
-
 TARGET_EXCLUDES_AUDIOFX := true
 
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
@@ -27,7 +25,6 @@ PRODUCT_NAME := lineage_a9y18qlte
 PRODUCT_MODEL := SM-A920F
 
 TARGET_VENDOR := samsung
-TARGET_VENDOR_PRODUCT_NAME := a9y18qlte
 PRODUCT_GMS_CLIENTID_BASE := android-samsung
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
