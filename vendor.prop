@@ -69,10 +69,6 @@ ro.telephony.default_network=10,10
 persist.radio.multisim.config=dsds
 ro.vendor.multisim.simslotcount=2
 
-# Set csc support in OMX
-# If not set or set to 0, OMX will only use BT.601 colorspace.
-ro.vendor.cscsupported=1
-
 # FRP
 ro.frp.pst=
 
