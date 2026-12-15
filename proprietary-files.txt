@@ -876,7 +876,6 @@ vendor/lib64/hw/power.qcom.so
 
 # QMI
 vendor/bin/irsc_util
-vendor/bin/pd-mapper
 vendor/lib/libdiag.so
 vendor/lib64/libdiag.so
 vendor/lib64/libdsutils.so
@@ -933,7 +932,6 @@ vendor/lib64/liboemaids_vendor.so
 vendor/lib64/libpdmapper.so
 vendor/lib64/libpdnotifier.so
 vendor/lib64/libqcmaputils.so
-vendor/lib64/libqrtr.so
 vendor/lib64/libqsocket.so
 vendor/lib64/libreference-ril.so
 vendor/lib64/libril.so
