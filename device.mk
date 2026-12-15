@@ -20,6 +20,7 @@ PRODUCT_PACKAGES += \
     SettingsResA9y18qlte \
     SystemUIResA9y18qlte \
     TelephonyResA9y18qlte \
+    UpdaterResA9y18qlte \
     WifiResA9y18qlte
 
 # Dalvik heap
@@ -411,11 +412,6 @@ PRODUCT_PACKAGES += \
 # SP-NDK
 PRODUCT_PACKAGES += \
     libvulkan
-
-# Updater
-PRODUCT_SYSTEM_EXT_PROPERTIES += \
-    lineage.updater.uri=https://raw.githubusercontent.com/a9y18qlte-open/OTA/main/lineage-24.0/{device}.json
-
 
 # Whitelisted app
 PRODUCT_COPY_FILES += \

@@ -10,6 +10,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/product_launched_with_o_mr1.mk
 
 TARGET_EXCLUDES_AUDIOFX := true
 
+# crDroid
+TARGET_FACE_UNLOCK_SUPPORTED := true
+
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 $(call inherit-product, $(LOCAL_PATH)/device.mk)
 
