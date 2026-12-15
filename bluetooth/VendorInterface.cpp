@@ -10,6 +10,7 @@
 #include "BluetoothAddress.h"
 
 #include <android-base/logging.h>
+#include <log/log.h>
 
 #include <cerrno>
 #include <cstring>

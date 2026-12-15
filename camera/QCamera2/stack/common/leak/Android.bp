@@ -12,7 +12,6 @@ cc_library_shared {
         "camera_common_headers",
         "qcamera_mm_camera_interface_headers",
         "libutils_headers",
-        "generated_kernel_headers",
     ],
 
     shared_libs: [
