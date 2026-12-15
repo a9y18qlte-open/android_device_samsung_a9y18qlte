@@ -133,8 +133,6 @@ PRODUCT_PACKAGES += \
 # Bluetooth
 PRODUCT_PACKAGES += \
     android.hardware.bluetooth-service.a9y18qlte \
-    firmware_qca_crbtfw21.tlv_symlink \
-    firmware_qca_crnv21.bin_symlink \
     audio.bluetooth.default \
     android.hardware.bluetooth.audio-impl:32 \
     vendor.qti.hardware.bluetooth_audio@2.0.vendor \
