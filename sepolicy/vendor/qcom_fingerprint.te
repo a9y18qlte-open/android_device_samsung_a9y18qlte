@@ -1,0 +1,9 @@
+type qcom_fingerprint_device, dev_type;
+type sysfs_et516, fs_type, sysfs_type;
+
+allow hal_fingerprint_default qcom_fingerprint_device:chr_file { getattr open read write ioctl };
+allowxperm hal_fingerprint_default qcom_fingerprint_device:chr_file ioctl { 0x6600 0x6601 };
+r_dir_file(hal_fingerprint_default, sysfs_et516)
+allow vendor_init sysfs_et516:file setattr;
+r_dir_file(hal_fingerprint_default, firmware_file)
+allow hal_fingerprint_default firmware_file:system firmware_load;

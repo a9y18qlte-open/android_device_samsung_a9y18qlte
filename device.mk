@@ -405,10 +405,14 @@ PRODUCT_PACKAGES += \
     libhidltransport.vendor \
     libhwbinder.vendor
 
-# Keymaster / gatekeeper (software for Phase 3; qseecom is Phase 4)
+# Samsung hardware credentials
 PRODUCT_PACKAGES += \
-    android.hardware.gatekeeper-service.nonsecure \
-    android.hardware.security.keymint-service.nonsecure
+    android.hardware.gatekeeper@1.0-impl \
+    android.hardware.gatekeeper@1.0-service \
+    android.hardware.keymaster@3.0-impl \
+    android.hardware.keymaster@3.0-service \
+    gatekeeper.mdfpp \
+    keystore.mdfpp
 
 # VNDK compat
 # Android 12 no longer ships HIDL interface libraries in the VNDK; the Android 10
@@ -517,7 +521,11 @@ PRODUCT_PACKAGES += \
     android.hardware.light-service.samsung \
     android.hardware.vibrator-service.samsung
 
-# Fingerprint (Phase 4: blocked by qseecom)
+# Fingerprint
+PRODUCT_PACKAGES += \
+    android.hardware.biometrics.fingerprint-service.samsung-a9y18qlte \
+    libQSEEComFingerprint \
+    libfp_sensortest_shim
 
 # USB
 # USB-C port and role control through /sys/class/typec (S2MM005 CCIC).

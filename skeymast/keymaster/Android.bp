@@ -25,7 +25,6 @@ cc_library_shared {
     shared_libs: [
         "liblog",
         "libcrypto",
-        "libQSEEComAPI",
     ],
 
     header_libs: ["libhardware_headers"],

@@ -3,105 +3,109 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// OSS QSEECom client for the Samsung skeymast trusted app. Open starts the TA
-// with a 2*region shared buffer; transact encodes KM_INDATA into [u64 len][DER],
-// sends it over QSEECom and decodes KM_OUTDATA from the response.
+#include "km_transport.h"
+#include "qcom_skeymast.h"
+
+#include <android/log.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 
 #define LOG_TAG "km_tz_oss"
 
-#include "km_transport.h"
+struct skeymast_frame {
+    uint64_t length;
+    uint8_t der[QCOM_SKEYMAST_FRAME_SIZE - sizeof(uint64_t)];
+};
 
-#include <log/log.h>
-#include <stdlib.h>
-#include <string.h>
-
-#include "QSEEComAPI.h"
-
-#define KM_TA_PATH "/vendor/firmware_mnt/image/"
-#define KM_TA_NAME "skeymast"
-
-// Stock keymaster region (0x19080): big enough for attest_key's ~11 KB /efs/DAK
-// injection. Shared by both HALs; the TA reads the length prefix, not the size.
-#define KM_REGION      0x19080u
-#define KM_BUF_PAYLOAD (KM_REGION - 8u)
-
-static struct QSEECom_handle *g_handle = NULL;
-
-// Reference count on the TA session. The skeymast TA loses its configured state
-// (OS version/patchlevel set via cmd 0x0f) the moment QSEECom unloads it, so the
-// keymaster device must keep ONE session open for its whole lifetime -- otherwise
-// configure runs at device creation, the TA unloads, and every later op fails
-// KEYMINT_NOT_CONFIGURED (-64). km_open() takes a persistent ref; per-op
-// open/close only balance against it so the TA stays loaded. Gatekeeper takes no
-// persistent ref, so its ops still load+unload per call, unchanged.
-static int g_refs = 0;
-
-// Scratch buffers must be our OWN memory, not the ION buffer: QSEECom_send_cmd
-// copies the request in and the response back out; pointing inside ION skips the
-// copy-back and reads a stale response. 64-byte aligned, [u64 len][DER] layout.
-static uint8_t g_inbuf[KM_REGION + 64] __attribute__((aligned(64)));
-static uint8_t g_outbuf[KM_REGION + 64] __attribute__((aligned(64)));
-
-static inline uint8_t *buf_payload(uint8_t *b) { return b + 8; }
-static inline void buf_set_len(uint8_t *b, uint32_t n) { *(uint64_t *)b = n; }
-static inline uint32_t buf_get_len(const uint8_t *b) { return (uint32_t)(*(const uint64_t *)b); }
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static unsigned int references;
+static int device_fd = -1;
+static struct skeymast_frame request;
+static struct skeymast_frame response;
 
 int km_tz_open(void) {
-    if (g_handle != NULL) { g_refs++; return 0; }
-    uint32_t region = KM_REGION;  // *2: one region in, one out (as stock)
-    int rc = QSEECom_start_app(&g_handle, KM_TA_PATH, KM_TA_NAME, region * 2);
-    if (rc != 0 || g_handle == NULL) {
-        ALOGE("QSEECom_start_app(%s) failed: %d", KM_TA_NAME, rc);
-        g_handle = NULL;
-        return -1;
+    int ret = 0;
+
+    pthread_mutex_lock(&lock);
+    if (device_fd < 0) {
+        device_fd = open("/dev/qcom_skeymast", O_RDWR | O_CLOEXEC);
+        if (device_fd < 0) {
+            __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "open skeymast: %s", strerror(errno));
+            ret = -1;
+            goto done;
+        }
     }
-    g_refs = 1;
-    return 0;
+    references++;
+
+done:
+    pthread_mutex_unlock(&lock);
+    return ret;
 }
 
 int km_tz_close(void) {
-    if (g_handle == NULL) return 0;
-    if (g_refs > 1) { g_refs--; return 0; }  // still pinned; keep the TA loaded
-    int rc = QSEECom_shutdown_app(&g_handle);
-    if (rc != 0) ALOGE("QSEECom_shutdown_app failed: %d", rc);
-    g_handle = NULL;
-    g_refs = 0;
-    return rc;
+    int ret = 0;
+
+    pthread_mutex_lock(&lock);
+    if (references && --references == 0) {
+        ret = close(device_fd);
+        device_fd = -1;
+    }
+    pthread_mutex_unlock(&lock);
+
+    return ret;
 }
 
 int km_tz_transact(const km_indata *in, km_outdata *out) {
-    if (in == NULL || out == NULL) return -1;
-    if (g_handle == NULL) return KM_ERR_NOT_CONNECTED;  // KM connection-not-open, as stock
+    struct qcom_skeymast_exchange exchange = {
+        .request = (uintptr_t)&request,
+        .response = (uintptr_t)&response,
+        .response_size = sizeof(response),
+    };
+    uint32_t der_length;
+    int ret;
 
-    uint32_t region = KM_REGION;
-    uint8_t *inbuf = g_inbuf;
-    uint8_t *outbuf = g_outbuf;
+    if (!in || !out) return -1;
 
-    uint32_t der_len = 0;
-    if (km_indata_encode(in, buf_payload(inbuf), KM_BUF_PAYLOAD, &der_len) != 0) {
-        ALOGE("km_indata_encode failed");
-        return KM_ERR_INVALID_PARAM;
-    }
-    buf_set_len(inbuf, der_len);
-    buf_set_len(outbuf, 0);  // stock zeroes the out length before each cmd
-
-    // Stock sends the full region as both request and response length.
-    QSEECom_set_bandwidth(g_handle, 1);
-    int rc = QSEECom_send_cmd(g_handle, inbuf, region, outbuf, region);
-    QSEECom_set_bandwidth(g_handle, 0);
-    if (rc != 0) {
-        ALOGE("QSEECom_send_cmd failed: %d", rc);
-        return KM_ERR_INVALID_PARAM;
+    pthread_mutex_lock(&lock);
+    if (device_fd < 0) {
+        ret = KM_ERR_NOT_CONNECTED;
+        goto done;
     }
 
-    uint32_t resp_len = buf_get_len(outbuf);
-    if (resp_len == 0 || resp_len > KM_BUF_PAYLOAD) {
-        ALOGE("bad response len %u", resp_len);
-        return KM_ERR_COMM_FAILED;
+    if (km_indata_encode(in, request.der, sizeof(request.der), &der_length) != 0) {
+        ret = KM_ERR_INVALID_PARAM;
+        goto done;
     }
-    if (km_outdata_decode(buf_payload(outbuf), resp_len, out) != 0) {
-        ALOGE("km_outdata_decode failed (len=%u)", resp_len);
-        return KM_ERR_COMM_FAILED;
+
+    request.length = der_length;
+    exchange.request_size = sizeof(request.length) + der_length;
+    int received = ioctl(device_fd, QCOM_SKEYMAST_EXCHANGE, &exchange);
+    if (received < 0) {
+        __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "skeymast exchange: %s", strerror(errno));
+        ret = KM_ERR_COMM_FAILED;
+        goto done;
     }
-    return 0;
+
+    if (!response.length || response.length > sizeof(response.der) ||
+        (size_t)received != sizeof(response.length) + response.length) {
+        ret = KM_ERR_COMM_FAILED;
+        goto done;
+    }
+
+    ret = km_outdata_decode(response.der, response.length, out);
+    if (ret) {
+        km_outdata_release(out);
+        ret = KM_ERR_COMM_FAILED;
+    }
+
+done:
+    memset_explicit(&request, 0, sizeof(request));
+    memset_explicit(&response, 0, sizeof(response));
+    pthread_mutex_unlock(&lock);
+    return ret;
 }

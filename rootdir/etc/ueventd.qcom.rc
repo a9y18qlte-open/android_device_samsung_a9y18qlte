@@ -135,6 +135,7 @@ firmware_directories /vendor/firmware_mnt/image/  /vendor/firmware-modem/image/
 /dev/media*               0660   system     camera
 /dev/v4l-subdev*          0660   system     camera
 /dev/qseecom              0660   system     drmrpc
+/dev/qcom_skeymast        0660   system     system
 /dev/qce                  0660   system     drmrpc
 /dev/smcinvoke            0660   system     drmrpc
 /dev/qsee_ipc_irq_spss    0660   system     drmrpc
@@ -338,6 +339,8 @@ firmware_directories /vendor/firmware_mnt/image/  /vendor/firmware-modem/image/
 /dev/ramdump*             0640   system     system
 
 # Fingerprint device
+/dev/esfp0                0660   system     system
+/dev/qcom_fingerprint     0660   system     system
 /dev/qbt*                 0660   system     system
 /sys/class/fts/touch_aoi aoi_set 0660 root system
 /sys/class/fts/touch_aoi power_set 0660 root system

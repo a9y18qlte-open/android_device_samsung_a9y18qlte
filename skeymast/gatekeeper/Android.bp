@@ -6,8 +6,8 @@
 // OSS MDFPP gatekeeper module for a9y18qlte (talks to skeymast TA).
 //
 // Replaces Samsung's gatekeeper.mdfpp.so under the same name, selected by
-// ro.hardware.gatekeeper=mdfpp. libQSEEComAPI is the stock vendor prebuilt
-// (closed); the shared transport/codec lives in libskeymast_common.
+// ro.hardware.gatekeeper=mdfpp. The shared transport and codec are in
+// libskeymast_common.
 //
 // Links the current platform BoringSSL (CBB/CBS) built in tree, so it needs
 // none of the libcrypto-v33 pin the stock blob did.
@@ -25,7 +25,6 @@ cc_library_shared {
     shared_libs: [
         "liblog",
         "libcrypto",
-        "libQSEEComAPI",
     ],
 
     header_libs: ["libhardware_headers"],

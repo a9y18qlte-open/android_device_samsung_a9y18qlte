@@ -370,6 +370,8 @@ blob_fixups: blob_fixups_user_type = {
         .remove_needed('libqfp_sensortest.so')
         .remove_needed('libsynaFpSensorTestNwd.so')
         .add_needed('libfp_sensortest_shim.so'),
+    'vendor/lib64/libbauthtzcommon.so': blob_fixup()
+        .replace_needed('libQSEEComAPI.so', 'libQSEEComFingerprint.so'),
     'vendor/lib64/libsensorlistener.so': blob_fixup()
         .add_needed('libshim_sensorndkbridge.so'),
     # libvdis_core allocates with the ION ABI of the 4.4 kernel, which 4.19

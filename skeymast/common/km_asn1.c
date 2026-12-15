@@ -155,8 +155,7 @@ int km_outdata_decode(const uint8_t *der, uint32_t der_len, km_outdata *out) {
             dup_octet(&inner, &out->bin1, &out->bin1_len))
             return -1;
     }
-    // [4] par: SET OF params into out->params; byte values point into `der`
-    // (caller keeps it alive). [5] log is ignored.
+    // [4] par is a SET OF params. [5] log is ignored.
     if (!CBS_get_optional_asn1(&seq, &child, &present, EXP(4))) return -1;
     if (present) {
         CBS setof;
@@ -172,10 +171,12 @@ int km_outdata_decode(const uint8_t *der, uint32_t der_len, km_outdata *out) {
             pp->tag = (uint32_t)tag;
             uint32_t ty = KM_TAG_TYPE(pp->tag);
             if (ty == KM_TYPE_BYTES || ty == KM_TYPE_BIGNUM) {
-                if (!CBS_get_asn1(&pseq, &v, EXP(1)) || !CBS_get_asn1(&v, &pvi, CBS_ASN1_OCTETSTRING))
+                uint8_t *bytes = NULL;
+                if (!CBS_get_asn1(&pseq, &v, EXP(1)) ||
+                    !CBS_get_asn1(&v, &pvi, CBS_ASN1_OCTETSTRING) ||
+                    dup_octet(&pvi, &bytes, &pp->b.len))
                     return -1;
-                pp->b.data = pvi.data;
-                pp->b.len = (uint32_t)pvi.len;
+                pp->b.data = bytes;
             } else {
                 int64_t iv;
                 if (!CBS_get_asn1(&pseq, &v, EXP(0)) || !CBS_get_asn1(&v, &pvi, CBS_ASN1_INTEGER) ||
@@ -194,4 +195,7 @@ void km_outdata_release(km_outdata *out) {
     free(out->bin1);
     out->bin0 = out->bin1 = NULL;
     out->bin0_len = out->bin1_len = 0;
+    for (uint32_t i = 0; i < out->n_params; i++)
+        free((void *)out->params[i].b.data);
+    out->n_params = 0;
 }

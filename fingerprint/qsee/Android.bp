@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+
+cc_library_shared {
+    name: "libQSEEComFingerprint",
+    srcs: ["fingerprint_qsee.c"],
+    cflags: ["-fvisibility=hidden", "-Wall", "-Wextra", "-Werror"],
+    compile_multilib: "64",
+    vendor: true,
+}

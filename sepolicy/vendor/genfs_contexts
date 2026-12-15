@@ -109,3 +109,6 @@ genfscon sysfs /devices/platform/soc/soc:i2c@28/i2c-28/28-0033/wakeup           
 
 # Vibrator intensity, read/written by the vibrator HAL.
 genfscon sysfs /devices/virtual/timed_output/vibrator/intensity                                u:object_r:sysfs_vibrator:s0
+
+# ET516 identity attributes used by the Samsung fingerprint HAL.
+genfscon sysfs /devices/platform/fingerprint/fingerprint/fingerprint u:object_r:sysfs_et516:s0

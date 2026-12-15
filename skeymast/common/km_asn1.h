@@ -106,7 +106,6 @@ typedef struct {
     uint32_t bin0_len;
     uint8_t *bin1;
     uint32_t bin1_len;
-    // par [4]: byte values point into the caller's DER buffer; keep it alive.
     km_param params[KM_MAX_PARAMS];
     uint32_t n_params;
 } km_outdata;

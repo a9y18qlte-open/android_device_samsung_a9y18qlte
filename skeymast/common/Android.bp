@@ -20,7 +20,6 @@ cc_library_static {
     shared_libs: [
         "liblog",
         "libcrypto",
-        "libQSEEComAPI",
     ],
 
     local_include_dirs: ["include"],

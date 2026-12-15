@@ -27,6 +27,8 @@
 
 # Samsung fingerprint sensor node. See samsung_devices.te.
 /dev/esfp0                                                          u:object_r:sec_fingerprint_device:s0
+/dev/qcom_fingerprint                                               u:object_r:qcom_fingerprint_device:s0
+/dev/qcom_skeymast                                                  u:object_r:qcom_skeymast_device:s0
 
 # Graphics allocator passthrough HAL. Mapped into every drawing process, so on
 # the generic vendor_file type it denied six domains at once. See

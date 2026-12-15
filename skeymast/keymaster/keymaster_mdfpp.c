@@ -218,6 +218,10 @@ static keymaster_error_t km_generate_key(const keymaster2_device_t *dev __unused
                                          keymaster_key_blob_t *key_blob,
                                          keymaster_key_characteristics_t *characteristics) {
     if (params == NULL || key_blob == NULL) return KM_ERROR_UNEXPECTED_NULL_POINTER;
+    for (size_t i = 0; i < params->length; i++) {
+        if (params->params[i].tag == KM_TAG_ROLLBACK_RESISTANCE)
+            return KM_ERROR_ROLLBACK_RESISTANCE_UNAVAILABLE;
+    }
     km_param p[KM_MAX_PARAMS];
     uint32_t n = to_km_params(params, p, KM_MAX_PARAMS);
     n = inject_ts(p, n, KM_MAX_PARAMS, KM_TAG_CREATION_DATETIME_T);
