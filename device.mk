@@ -3,7 +3,34 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Set boot SPL
+DEVICE_PATH := device/samsung/a9y18qlte
+
+# SoC & mainline/common HAL selection (keep Samsung/A9 custom HALs where used)
+TARGET_QCOM_SOC := sdm660
+
+TARGET_AUDIO_HAL := none
+TARGET_AUDIO_EFFECT_HAL := none
+TARGET_AUDIO_POLICY := none
+TARGET_BLUETOOTH_HAL := none
+TARGET_CAMERA_PROVIDER_HAL := none
+TARGET_HEALTH_HAL := none
+TARGET_LIGHT_HAL := none
+TARGET_POWER_HAL := perfmgr-lineage
+TARGET_SENSORS_HAL := none
+TARGET_SUPPORTS_HARDWARE_BACKED_SECURITY := true
+TARGET_USB_HAL := none
+TARGET_USB_GADGET_HAL :=
+TARGET_USB_INIT_SCRIPT := mainline
+TARGET_VIBRATOR_HAL := none
+TARGET_USES_POWEROFF_ALARM := false
+
+# Override libinit with Samsung bootloader SKU/model property loader
+$(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):libinit_a9y18qlte)
+
+# Inherit from mainline/qcom-common
+$(call inherit-product, device/mainline/qcom-common/mainline_qcom-common.mk)
+
+# Boot SPL
 BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 
 # Overlays
@@ -25,37 +52,26 @@ PRODUCT_PACKAGES += \
 # Dalvik heap
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
-ENABLE_VENDOR_RIL_SERVICE := true
-
 # Boot animation
 TARGET_SCREEN_HEIGHT := 2220
 TARGET_SCREEN_WIDTH := 1080
 
 # Screen density
-# Device uses high-density artwork where available
 PRODUCT_AAPT_CONFIG := xlarge
 PRODUCT_AAPT_PREF_CONFIG := xxxhdpi
-# A list of dpis to select prebuilt apk, in precedence order.
 PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 
-
-# Audio: upstream QDSP6 card (TFA9872 speaker, PM660L codec) through a
-# tinyalsa/audio_route primary HAL
+# Audio: upstream QDSP6 card (TFA9872 speaker, PM660L codec) via audio.primary.mainline
 PRODUCT_PACKAGES += \
     android.hardware.audio.service \
     android.hardware.audio@6.0-impl \
+    android.hardware.audio.effect@6.0-impl \
     audio.primary.mainline \
     audio.r_submix.default \
     audio.usb.default \
-    libaudio-resampler
-
-PRODUCT_PACKAGES += \
+    libaudio-resampler \
     libstagefright_omx_vendor \
     libstagefright_soft_ac4dec
-
-# IMS
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/ims_samsung.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/ims_samsung.rc
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/configs/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
@@ -68,7 +84,6 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/configs/audio_policy_engine_stream_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_policy_engine_stream_volumes.xml \
     $(LOCAL_PATH)/audio/configs/mixer_paths_mainline.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths_mainline.xml \
     $(LOCAL_PATH)/audio/firmware/tfa9872_tfadsp.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/tfa9872_tfadsp.bin
-    
 
 PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/a2dp_in_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_in_audio_policy_configuration.xml \
@@ -99,7 +114,14 @@ PRODUCT_PACKAGES += \
     qosd \
     SamsungImsHelper \
     SamsungImsPhonePermissions \
-    libsecims_shim
+    libsecims_shim \
+    libvkmanager_vendor \
+    secril_config_svc
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/ims_samsung.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/ims_samsung.rc \
+    $(LOCAL_PATH)/ims/csc/customer.xml:$(TARGET_COPY_OUT_SYSTEM)/csc/customer.xml \
+    $(LOCAL_PATH)/ims/epdg/epdg_apns_conf.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/epdg_apns_conf.xml
 
 # VoWiFi
 PRODUCT_PACKAGES += \
@@ -127,9 +149,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.sf.lcd_density=420
 
+# Firmware symlinks (mainline remoteproc paths -> apnhlos / modem / sensors)
+PRODUCT_PACKAGES += \
+    firmware_ap_symlink \
+    firmware_modem_symlink
+
 # FM
-# The WCN3990 does FM over the Bluetooth HCI (vendor.qti.hardware.fm@1.0), not
-# V4L2, so the CAF FM2 app: its JNI drives the stock fm_helium.so.
 PRODUCT_PACKAGES += \
     FM2 \
     libqcomfm_jni \
@@ -148,20 +173,19 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/gps/lowi.conf:$(TARGET_COPY_OUT_VENDOR)/etc/lowi.conf \
     $(LOCAL_PATH)/configs/gps/sap.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sap.conf
 
-# ION
-$(call soong_config_set_bool,libion,legacy_impl,true)
-
-# IRQ
+# IRQ & IRSC
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/msm_irqbalance.conf:$(TARGET_COPY_OUT_VENDOR)/etc/msm_irqbalance.conf
-
-# IRSC
-PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/msm_irqbalance.conf:$(TARGET_COPY_OUT_VENDOR)/etc/msm_irqbalance.conf \
     $(LOCAL_PATH)/configs/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config
 
-# Use Havoc-style ODM layout during bring-up.
-# Runtime /odm paths are satisfied via root symlinks into /vendor/odm,
-# which avoids the separate-odm symlink loop seen in earlier builds.
+# Kernel & modprobe
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+PRODUCT_PACKAGES += \
+    modules.load.normal
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/modprobe/modules.blocklist:$(TARGET_COPY_OUT_VENDOR)/lib/modules/modules.blocklist
 
 # Keylayout
 PRODUCT_COPY_FILES += \
@@ -173,48 +197,26 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/media/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
     $(LOCAL_PATH)/configs/media/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml
 
-# OMX (Phase 4: C2 V4L2 on Venus instead of downstream OMX)
-
-# Media DRM
-PRODUCT_PACKAGES += \
-    android.hardware.drm-service.clearkey
-
-# Memory (no KGSL on freedreno)
-
 # Net
 PRODUCT_PACKAGES += \
     netutils-wrapper-1.0
 
-# NFC
+# NFC & eSE
 PRODUCT_PACKAGES += \
     android.hardware.nfc@1.2-service \
     nfc_nci_nxp \
-    Tag
+    Tag \
+    android.hardware.secure_element@1.1-service
 
-# NFC configurations and multi-variant RF routing. Samsung's libnfc-nxp.conf
-# carries its libnfc-nxp_RF.conf appended, because the open source HAL reads
-# the RF settings from the main config only. libnfc-nci.conf is the framework's
-# own; libnfc-nci-nfc_ese.conf is loaded on SM-A9200, whose sku is nfc_ese.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/nfc/libnfc-nci.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci.conf \
     $(LOCAL_PATH)/configs/nfc/libnfc-nci-nfc_ese.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci-nfc_ese.conf \
     $(LOCAL_PATH)/configs/nfc/libnfc-nxp.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp.conf \
     $(LOCAL_PATH)/configs/nfc/libnfc-nxp_chn.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp_chn.conf \
-    $(LOCAL_PATH)/configs/nfc/libnfc-nxp_kor.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp_kor.conf
-
-# SKU-specific permissions (SM-A9200 with eSE)
-PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/nfc/libnfc-nxp_kor.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp_kor.conf \
+    $(LOCAL_PATH)/configs/ese/libese-nxp.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libese-nxp.conf \
     frameworks/native/data/etc/android.hardware.nfc.ese.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/sku_nfc_ese/android.hardware.nfc.ese.xml \
     frameworks/native/data/etc/android.hardware.se.omapi.ese.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/sku_nfc_ese/android.hardware.se.omapi.ese.xml
-
-# Secure element. Only the SM-A9200 has one, but the service has to be up
-# before the framework enumerates its readers, and only that model declares
-# the OMAPI feature, so leave the start to init and the gating to the sku.
-PRODUCT_PACKAGES += \
-    android.hardware.secure_element@1.1-service
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/ese/libese-nxp.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libese-nxp.conf
 
 # Permissions
 PRODUCT_COPY_FILES += \
@@ -245,104 +247,44 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.ims.xml:system/etc/permissions/android.hardware.telephony.ims.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
     frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
-    frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute-0.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.level-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level-0.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.version-1_1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version-1_1.xml \
     frameworks/native/data/etc/android.hardware.wifi.direct.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.direct.xml \
     frameworks/native/data/etc/android.hardware.wifi.passpoint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.passpoint.xml \
-    frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml \
-    frameworks/native/data/etc/android.software.ipsec_tunnels.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.ipsec_tunnels.xml \
-    frameworks/native/data/etc/android.software.midi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.midi.xml \
     frameworks/native/data/etc/android.software.opengles.deqp.level-2020-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.opengles.deqp.level-2020-03-01.xml \
     frameworks/native/data/etc/android.software.sip.voip.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.sip.voip.xml \
-    frameworks/native/data/etc/android.software.vulkan.deqp.level-2020-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.vulkan.deqp.level-2020-03-01.xml \
     frameworks/native/data/etc/com.android.nfc_extras.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/com.android.nfc_extras.xml \
     frameworks/native/data/etc/com.nxp.mifare.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/com.nxp.mifare.xml \
     frameworks/native/data/etc/handheld_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/handheld_core_hardware.xml
 
-# Mount points
+# Mount points (dsp/firmware_mnt/firmware-modem handled by mainline/qcom-common)
 PRODUCT_PACKAGES += \
-    vendor_bt_firmware_mountpoint \
-    vendor_dsp_mountpoint \
-    vendor_firmware_mnt_mountpoint \
-    vendor_firmware-modem_mountpoint
+    vendor_bt_firmware_mountpoint
 
-# Power
+# Power & Task profiles
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.lineage-libperfmgr \
     libqti-perfd-client
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
-
-# Task profiles (SurfaceFlinger on the Gold cluster; no schedtune on 6.18)
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
-
-# Public Libraries
-PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json \
     $(LOCAL_PATH)/configs/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt
 
-# Ramdisk
+# Rootdir & Recovery
 PRODUCT_PACKAGES += \
-    fstab.qcom \
-    init.class_main.sh \
-    init.crda.sh \
-    init.mdm.sh \
-    init.qcom.class_core.sh \
-    init.qcom.coex.sh \
-    init.qcom.crashdata.sh \
-    init.qcom.early_boot.sh \
-    init.qcom.efs.sync.sh \
-    init.qcom.post_boot.sh \
-    init.qcom.sdio.sh \
-    init.qcom.sensors.sh \
-    init.qcom.sh \
-    init.qcom.usb.sh \
-    init.qti.can.sh \
-    init.qti.fm.sh \
-    init.qti.ims.sh \
-    init.qti.qseecomd.sh \
-    qca6234-service.sh \
+    fstab.a9y18qlte \
+    fstab.a9y18qlte.ramdisk \
     init.a9y18qlte.rc \
     init.carrier.rc \
-    init.msm.usb.configfs.rc \
-    init.qcom.factory.rc \
-    init.qcom.rc \
-    init.qcom.usb.rc \
+    init.recovery.a9y18qlte.rc \
     init.samsung.bsp.rc \
     init.samsung.rc \
-    init.target.rc
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom \
-    $(LOCAL_PATH)/rootdir/etc/ueventd.qcom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
+    ueventd.a9y18qlte.rc
 
 # RFS
 $(call soong_config_set,rfs,mpss_firmware_symlink_target,firmware_modem)
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
-# imsservice takes its per-carrier IMS switches only from a CSC customer.xml.
-# Generated from Samsung's own switch table (imsservice res/raw/imsswitch.json)
-# by vendor/samsung/a9y18qlte/tools/imsservice, so it does not depend on the
-# phone's stock CSC.
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/ims/csc/customer.xml:$(TARGET_COPY_OUT_SYSTEM)/csc/customer.xml
-
-# EpdgService's per-carrier ePDG data, from Samsung's S26 by
-# vendor/samsung/a9y18qlte/tools/epdg.
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/ims/epdg/epdg_apns_conf.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/epdg_apns_conf.xml
-
-# IPA (IP accelerator - Phase 4)
-
-
-
-# Seccomp
+# Seccomp (mediaextractor.policy & mediaswcodec.policy come from mainline/common)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/seccomp_policy/mediacodec.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediacodec.policy \
-    $(LOCAL_PATH)/seccomp_policy/mediaextractor.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediaextractor.policy \
     $(LOCAL_PATH)/seccomp_policy/mediaextractor_sec.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediaextractor_sec.policy
 
 # Sensors
@@ -357,18 +299,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
-# Soong
+# Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
-    hardware/google/interfaces \
-    hardware/google/pixel/power-libperfmgr \
-    hardware/lineage/interfaces/power-libperfmgr \
     hardware/samsung \
-    hardware/qcom-caf/common/libqti-perfd-client \
-    vendor/qcom/opensource/usb/etc
+    hardware/qcom-caf/common/libqti-perfd-client
 
-# Doze
+# Doze & Flashlight
 PRODUCT_PACKAGES += \
+    FlashControl \
     SamsungDoze
 
 # SP-NDK
@@ -379,18 +318,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
     lineage.updater.uri=https://raw.githubusercontent.com/a9y18qlte-open/OTA/main/lineage-24.0/{device}.json
 
-
 # Whitelisted app
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/privapp-permissions-com.sec.imsservice.xml:system/etc/permissions/privapp-permissions-com.sec.imsservice.xml \
-    $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/privapp-permissions-qti.xml
-
-# Google hotword enrollment
-PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/privapp-permissions-qti.xml \
     $(LOCAL_PATH)/configs/privapp-permissions-hotword.xml:system/etc/permissions/privapp-permissions-hotword.xml
 
-# Wifi
+# Wifi (ath10k_snoc)
 PRODUCT_PACKAGES += \
+    a9y18qlte_wlan_mac \
     android.hardware.wifi-service \
     libwpa_client \
     hostapd \
@@ -399,13 +335,14 @@ PRODUCT_PACKAGES += \
     wpa_supplicant.conf
 
 # HIDL
-# Android 10 vendor blobs still link libhidltransport/libhwbinder, which
-# Android 12 merged into libhidlbase; ship the vendor compat copies.
 PRODUCT_PACKAGES += \
     libhidltransport.vendor \
-    libhwbinder.vendor
+    libhwbinder.vendor \
+    libhidltransport \
+    libhwbinder \
+    android.hardware.radio@1.0
 
-# Samsung hardware credentials
+# Samsung hardware credentials (OSS skeymast on /dev/qcom_skeymast)
 PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-impl \
     android.hardware.gatekeeper@1.0-service \
@@ -415,9 +352,6 @@ PRODUCT_PACKAGES += \
     keystore.mdfpp
 
 # VNDK compat
-# Android 12 no longer ships HIDL interface libraries in the VNDK; the Android 10
-# vendor blobs (health, audio, BT, GNSS, RIL, camera, ...) link them, so install
-# vendor variants. Without these the stock HAL services fail to link at boot.
 PRODUCT_PACKAGES += \
     android.hardware.camera.provider@2.5.vendor \
     android.hardware.drm@1.1.vendor \
@@ -465,42 +399,9 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.camera.device@1.0.vendor \
     vendor.qti.hardware.capabilityconfigstore@1.0.vendor \
     vendor.qti.hardware.fstman@1.0.vendor \
-    vendor.qti.hardware.perf@2.0.vendor
-
-PRODUCT_PACKAGES += \
+    vendor.qti.hardware.perf@2.0.vendor \
     libprotobuf-cpp-full-vendorcompat \
-    libprotobuf-cpp-lite-vendorcompat
-
-# 19.1 bring-up: adb without authorization, so boot loops can be debugged after
-
-# Health / audio effects
-PRODUCT_PACKAGES += \
-    android.hardware.audio.effect@6.0-impl \
-    android.hardware.health-service.samsung \
-    android.hardware.health-service.samsung-recovery \
-    vendor.lineage.health-service.default
-
-# fastbootd
-PRODUCT_PACKAGES += \
-    android.hardware.fastboot-service.example_recovery \
-    fastbootd
-
-$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/batt_slate_mode)
-$(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
-$(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
-$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
-$(call soong_config_set,lineage_health,fast_charge_node,/sys/class/sec/switch/afc_disable)
-$(call soong_config_set,lineage_health,fast_charge_value_none,1)
-$(call soong_config_set,lineage_health,fast_charge_value_fast_charge,0)
-
-# Samsung system blobs (multiclientd) still link libhidltransport/libhwbinder.
-PRODUCT_PACKAGES += libhidltransport libhwbinder
-
-# Samsung IMS system blobs link android.hardware.radio@1.0.
-PRODUCT_PACKAGES += android.hardware.radio@1.0
-
-# VNDK compat
-PRODUCT_PACKAGES += \
+    libprotobuf-cpp-lite-vendorcompat \
     android.frameworks.sensorservice@1.0.vendor \
     libcutils_shim \
     libcutils_shim.vendor \
@@ -510,79 +411,34 @@ PRODUCT_PACKAGES += \
     libpower.vendor \
     libsqlite.vendor
 
-# Sound trigger (Phase 4)
-
-# Thermal
+# Health & Fastbootd
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.qti
+    android.hardware.health-service.samsung \
+    android.hardware.health-service.samsung-recovery \
+    vendor.lineage.health-service.default \
+    android.hardware.fastboot-service.example_recovery
 
-# Lights / vibrator
+$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/batt_slate_mode)
+$(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
+$(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+$(call soong_config_set,lineage_health,fast_charge_node,/sys/class/sec/switch/afc_disable)
+$(call soong_config_set,lineage_health,fast_charge_value_none,1)
+$(call soong_config_set,lineage_health,fast_charge_value_fast_charge,0)
+
+# Thermal / Lights / Vibrator / Fingerprint / USB
 PRODUCT_PACKAGES += \
+    android.hardware.thermal-service.qti \
     android.hardware.light-service.samsung \
-    android.hardware.vibrator-service.samsung
-
-# Fingerprint
-PRODUCT_PACKAGES += \
+    android.hardware.vibrator-service.samsung \
     android.hardware.biometrics.fingerprint-service.samsung-a9y18qlte \
     libQSEEComFingerprint \
-    libfp_sensortest_shim
-
-# USB
-# USB-C port and role control through /sys/class/typec (S2MM005 CCIC).
-PRODUCT_PACKAGES += \
+    libfp_sensortest_shim \
     android.hardware.usb-service.samsung
 
-# Camera (Phase 4: libcamera)
-
-# Flashlight brightness
+# Generic AOSP libraries/tools expected by Android 10 vendor blobs
 PRODUCT_PACKAGES += \
-    FlashControl
-
-# LiveDisplay (disabled on drm_hwcomposer)
-
-# RIL
-PRODUCT_PACKAGES += \
-    libvkmanager_vendor \
-    secril_config_svc
-
-# Graphics (Mesa freedreno + drm_hwcomposer + minigbm)
-PRODUCT_PACKAGES += \
-    android.hardware.composer.hwc3-service.drm \
-    android.hardware.graphics.allocator@4.0-service.minigbm_msm \
-    android.hardware.graphics.mapper@4.0-impl.minigbm_msm \
-    gralloc.minigbm_msm
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/prebuilt/mesa/libEGL_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libEGL_mesa.so \
-    $(LOCAL_PATH)/prebuilt/mesa/libGLESv1_CM_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libGLESv1_CM_mesa.so \
-    $(LOCAL_PATH)/prebuilt/mesa/libGLESv2_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libGLESv2_mesa.so \
-    $(LOCAL_PATH)/prebuilt/mesa/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libgallium_dri.so \
-    $(LOCAL_PATH)/prebuilt/mesa/arm/libEGL_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib/egl/libEGL_mesa.so \
-    $(LOCAL_PATH)/prebuilt/mesa/arm/libGLESv1_CM_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib/egl/libGLESv1_CM_mesa.so \
-    $(LOCAL_PATH)/prebuilt/mesa/arm/libGLESv2_mesa.so:$(TARGET_COPY_OUT_VENDOR)/lib/egl/libGLESv2_mesa.so \
-    $(LOCAL_PATH)/prebuilt/mesa/arm/libgallium_dri.so:$(TARGET_COPY_OUT_VENDOR)/lib/libgallium_dri.so \
-    $(LOCAL_PATH)/rootdir/etc/init.ack.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.ack.rc \
-    $(LOCAL_PATH)/rootdir/bin/ack_modprobe.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_modprobe.sh \
-    $(LOCAL_PATH)/rootdir/etc/ack_modules.options:$(TARGET_COPY_OUT_VENDOR)/lib/modules/modules.options \
-    $(LOCAL_PATH)/rootdir/bin/ack_qrtr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/ack_qrtr.sh
-
-# Linux QRTR userspace (musl builds of pd-mapper, rmtfs, diag-router, tqftpserv;
-# prebuilt/ is gitignored, copied from the test rootfs)
-PRODUCT_COPY_FILES += \
-    $(foreach f,$(wildcard $(LOCAL_PATH)/prebuilt/ack-qrtr/bin/*), \
-        $(f):$(TARGET_COPY_OUT_VENDOR)/ack-qrtr/bin/$(notdir $(f))) \
-    $(foreach f,$(wildcard $(LOCAL_PATH)/prebuilt/ack-qrtr/lib/*), \
-        $(f):$(TARGET_COPY_OUT_VENDOR)/ack-qrtr/lib/$(notdir $(f)))
-
-# AOSP libraries and modules
-# Source builds of generic AOSP code the stock Android 10 vendor shipped. Every
-# blob linking one of them still finds all the symbols it imports.
-PRODUCT_PACKAGES += \
-    audio.primary.default \
-    audio.r_submix.default \
-    audio.usb.default \
     cplay \
-    gralloc.default \
     hostapd_cli \
     libaudiopreprocessing \
     libdrm.vendor \
@@ -608,5 +464,5 @@ PRODUCT_PACKAGES += \
     libexpat.vendor \
     libprocessgroup_shim
 
-# Enable project quotas and casefolding for emulated storage without sdcardfs
+# Scoped storage
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)

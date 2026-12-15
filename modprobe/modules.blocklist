@@ -1,0 +1,7 @@
+# Mainline ADSP / modem / camera / Wi-Fi modules are loaded explicitly in
+# on post-fs after firmware partitions mount, and userspace pd-mapper replaces
+# the kernel qcom_pd_mapper module.
+blocklist qcom_pd_mapper
+blocklist qcom_q6v5_mss
+blocklist qcom_q6v5_pas
+blocklist venus-core

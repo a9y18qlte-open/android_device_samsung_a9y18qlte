@@ -1,9 +1,15 @@
-# GNSS
-allow { hal_gnss_qti location } self:socket { create read write ioctl };
-allowxperm { hal_gnss_qti location } self:socket ioctl { 0xc302 0xc304 };
+# GNSS (android.hardware.gnss@2.0-service-qti)
+type hal_gnss_qti, domain;
+type hal_gnss_qti_exec, exec_type, vendor_file_type, file_type;
 
-allow { hal_gnss_qti location } sysfs_subsys:dir search;
-allow { hal_gnss_qti location } sysfs_subsys:file r_file_perms;
+init_daemon_domain(hal_gnss_qti)
+hal_server_domain(hal_gnss_qti, hal_gnss)
+
+allow hal_gnss_qti self:socket { create read write ioctl };
+allowxperm hal_gnss_qti self:socket ioctl { 0xc302 0xc304 };
+
+allow hal_gnss_qti sysfs_subsys:dir search;
+allow hal_gnss_qti sysfs_subsys:file r_file_perms;
 
 allow hal_gnss_qti sysfs_batteryinfo:dir search;
 allow hal_gnss_qti sysfs_batteryinfo:file rw_file_perms;

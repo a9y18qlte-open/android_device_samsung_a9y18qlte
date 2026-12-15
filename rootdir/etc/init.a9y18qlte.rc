@@ -1,3 +1,21 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+import /vendor/etc/init/hw/init.mainline.qcom.rc
+import /vendor/etc/init/hw/init.samsung.rc
+import /vendor/etc/init/hw/init.carrier.rc
+
+on early-init
+    setprop sys.use_memfd true
+    setprop sys.usb.controller a800000.usb
+    symlink /data/tombstones /tombstones
+    mkdir /efs 0771 system radio
+    mkdir /firmware 0771 system system
+    mkdir /bt_firmware 0771 system system
+    mkdir /dsp 0771 media media
+
 on early-boot && property:ro.product.vendor.model=SM-A9200
     mount none /vendor/etc/libnfc-nxp_chn.conf /vendor/etc/libnfc-nxp.conf bind
 
@@ -8,79 +26,80 @@ on early-boot && property:ro.product.vendor.model=SM-A920N
     mount none /vendor/firmware/wlan/qca_cld/bdwlan_kor.bin /vendor/firmware/wlan/qca_cld/bdwlan.bin bind
     mount none /vendor/etc/libnfc-nxp_kor.conf /vendor/etc/libnfc-nxp.conf bind
 
-on boot
-# SSWAP
-    write /proc/sys/vm/swappiness 130
-
-# op mode for charger
-    chmod 0664 /sys/class/power_supply/sm5705-charger/charger_op_mode
-    chown system radio /sys/class/power_supply/sm5705-charger/charger_op_mode
-
-# Move 2 SD card
-# Disabled until matching external SD helper is added back.
-# service extSdUFSVold /system/bin/extSDCardServiceVold
-#     class main
-#     user system
-#     group system mount radio net_bt sdcard_rw shell media media_rw
-
-on init
-
 on fs
+    mount_all /vendor/etc/fstab.a9y18qlte
 
-# DQMDBG Partition
-    mkdir /dqmdbg 0770 system system
+    wait /dev/block/bootdevice/by-name/omr
+    mount ext4 /dev/block/bootdevice/by-name/omr /omr nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=continue
+    chown root system /omr
+    chmod 0771 /omr
+
     wait /dev/block/bootdevice/by-name/dqmdbg
+    mkdir /dqmdbg 0770 system system
     mount ext4 /dev/block/bootdevice/by-name/dqmdbg /dqmdbg nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=continue
-
     chown system system /dqmdbg
     chmod 0770 /dqmdbg
-
     mkdir /dqmdbg/backup 0770 system system
 
-# OLAF setup cgroup freezer
-    mkdir /dev/freezer
-    mount cgroup none /dev/freezer freezer
-    mkdir /dev/freezer/olaf
-    write /dev/freezer/olaf/freezer.state THAWED
-    mkdir /dev/cpuset/olaf
-    copy /dev/cpuset/cpus /dev/cpuset/olaf/cpus
-    copy /dev/cpuset/mems /dev/cpuset/olaf/mems
-    chown system system /dev/freezer/olaf
-    chown system system /dev/freezer/olaf/tasks
-    chown system system /dev/freezer/olaf/cgroup.procs
-    chown system system /dev/freezer/olaf/freezer.state
-    chown system system /dev/cpuset/olaf
-    chown system system /dev/cpuset/olaf/tasks
-    chown system system /dev/cpuset/olaf/cpus
-    chmod 0644 /dev/freezer/olaf/tasks
-    chmod 0644 /dev/freezer/olaf/cgroup.procs
-    chmod 0644 /dev/freezer/olaf/freezer.state
-    chmod 0664 /dev/cpuset/olaf
-    chmod 0664 /dev/cpuset/olaf/tasks
-    chmod 0664 /dev/cpuset/olaf/cpus
+    wait /dev/block/bootdevice/by-name/persist
+    mkdir /mnt/vendor/persist 0771 system system
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=continue
+    chown root system /mnt/vendor/persist
+    chmod 0771 /mnt/vendor/persist
+    restorecon_recursive /mnt/vendor/persist
+    mkdir /mnt/vendor/persist/data 0700 system system
+    mkdir /mnt/vendor/persist/bms 0700 root system
+    mkdir /mnt/vendor/persist/rfs 0700 system system
+    mkdir /mnt/vendor/persist/hlos_rfs 0771 vendor_rfs vendor_rfs_shared
+    mkdir /mnt/vendor/persist/hlos_rfs/shared 0771 vendor_rfs vendor_rfs_shared
+    restorecon_recursive /mnt/vendor/persist/hlos_rfs
 
-# faced
-service faced /system/bin/faced
-    class late_start
-    user system
-    group system
+    wait /dev/block/bootdevice/by-name/dsp
+    mount ext4 /dev/block/bootdevice/by-name/dsp /vendor/dsp ro nosuid nodev barrier=1
+
+    wait /dev/block/bootdevice/by-name/efs
+    mkdir /mnt/vendor/efs 0771 system radio
+    mount ext4 /dev/block/bootdevice/by-name/efs /mnt/vendor/efs nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=continue
+    mount none /mnt/vendor/efs /efs bind
+    chown system radio /efs
+    chmod 0771 /efs
+    restorecon -R /efs
+
+    wait /dev/block/bootdevice/by-name/apnhlos
+    mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro context=u:object_r:firmware_file:s0,shortname=lower,uid=0,gid=1000,dmask=227,fmask=337
+
+    wait /dev/block/bootdevice/by-name/modem
+    mount vfat /dev/block/bootdevice/by-name/modem /vendor/firmware-modem ro context=u:object_r:firmware_file:s0,shortname=lower,uid=0,gid=1000,dmask=227,fmask=337
+
+    write /sys/block/zram0/comp_algorithm lz4
+    swapon_all /vendor/etc/fstab.a9y18qlte
 
 on post-fs
-    # secril_config_svc looks for /efs/factory.prop (or /mnt/vendor/efs/factory.prop).
-    # Stock writes it to /efs/imei/factory.prop (owned by root:root 0600).
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -s -d /vendor/lib/modules --all=/vendor/etc/modules.load.normal
+
+    # simpledrm claims card0 before msm.ko probes card1
+    symlink /dev/dri/card1 /dev/dri/card0
+    chown root graphics /dev/dri/card0
+    chmod 0666 /dev/dri/card0
+    chown root graphics /dev/dri/card1
+    chmod 0666 /dev/dri/card1
+
+    # timed_output compat nodes from regulator-haptic.ko (vibrator HAL runs as system)
+    chown system system /sys/devices/virtual/timed_output/vibrator/enable
+    chown system system /sys/devices/virtual/timed_output/vibrator/intensity
+
+    # secril_config_svc reads /efs/factory.prop
     copy /efs/imei/factory.prop /efs/factory.prop
     chown radio radio /efs/factory.prop
     chmod 0644 /efs/factory.prop
 
-    # Permissions for NXP AMP calibration
+    # Permissions for NXP AMP calibration & bigdata
     chown system audio /sys/class/nxp/tfa_cal/status
     chown system audio /sys/class/nxp/tfa_cal/rdc
     chown system audio /sys/class/nxp/tfa_cal/temp
     mkdir /efs/nxp 0770 audioserver audio
     chown audioserver audio /efs/nxp/temp_cal
     chown audioserver audio /efs/nxp/rdc_cal
-
-    # Permissions for NXP AMP bigdata
     chown system audio /sys/class/nxp/tfa_log/data_maxx
     chown system audio /sys/class/nxp/tfa_log/count_overxmax
     chown system audio /sys/class/nxp/tfa_log/data_maxt
@@ -90,88 +109,73 @@ on post-fs
     chmod 0440 /sys/class/nxp/tfa_log/data_maxt
     chmod 0440 /sys/class/nxp/tfa_log/count_overtmax
 
-# SSWAP
-service swapon /sbin/sswap -s -f 2048
-    class core
-    user root
-    group root
-    seclabel u:r:sswap:s0
-    oneshot
-
 on post-fs-data
-# DBMDx
-    chmod 0660 /dev/dbmdx-1
-    chown system audio /dev/dbmdx-1
-    # mkdir /data/firmware 0770 audioserver system
-    # chown audioserver system /data/firmware
-	
-#SystemFramework
+    mkdir /data/vendor/camera 0770 camera camera
+    mkdir /dev/socket/qmux_radio 0770 radio radio
+    chmod 2770 /dev/socket/qmux_radio
 
-#Bluetooth
-    # for BT MAC address
+    # Bluetooth MAC & nodes
     mkdir /efs/bluetooth 0770 system bluetooth
-    # if already exist
     chown system bluetooth /efs/bluetooth
     chown system bluetooth /efs/bluetooth/bt_addr
     chmod 0770 /efs/bluetooth
     chmod 0660 /efs/bluetooth/bt_addr
+    mkdir /mnt/vendor/efs/bluetooth 0770 system bluetooth
+    chown system bluetooth /mnt/vendor/efs/bluetooth
+    chown system bluetooth /mnt/vendor/efs/bluetooth/bt_addr
+    chmod 0770 /mnt/vendor/efs/bluetooth
+    chmod 0660 /mnt/vendor/efs/bluetooth/bt_addr
 
-    # ro.bt.bdaddr_path is set from init.qcom.rc using the bound /mnt/vendor/efs path.
-    chown bluetooth bluetooth /dev/ttyHS0
-    chmod 0660 /dev/ttyHS0
-    chmod 0660 /sys/class/rfkill/rfkill0/state
-    chown bluetooth bluetooth /proc/bluetooth/sleep/proto
-    chown bluetooth bluetooth /sys/class/rfkill/rfkill0/state
-    chown bluetooth bluetooth /sys/class/rfkill/rfkill0/type
-    chown bluetooth bluetooth /sys/class/rfkill/rfkill0/device/extldo    
-	
-# MST/NFC Switch
+    # Sensor calibration & persist dirs
+    mkdir /mnt/vendor/persist/sensors 0775 system system
+    chown system system /mnt/vendor/persist/sensors/sns.reg
+    mkdir /mnt/vendor/persist/time 0770 system system
+    mkdir /mnt/vendor/persist/secnvm 0770 system system
+
+    # Gatekeeper & Samsung attestation keys
+    mkdir /efs/DAK 0775 system system
+    restorecon_recursive /efs/DAK
+    mkdir /data/vendor/gatekeeper 0770 system system
+
+    # DBMDx & MST
+    chmod 0660 /dev/dbmdx-1
+    chown system audio /dev/dbmdx-1
     chown system system /dev/mst_ctrl
-    chmod 0660 /dev/mst_ctrl    
+    chmod 0660 /dev/mst_ctrl
 
-# setup cgroup freezer for freecess
-    mkdir /dev/freezer
-    mount cgroup none /dev/freezer freezer
-    mkdir /dev/freezer/frozen
-    mkdir /dev/freezer/thaw
-    write /dev/freezer/frozen/freezer.state FROZEN
-    write /dev/freezer/thaw/freezer.state THAWED
-
-# MARs for freecess
-    chown system system /dev/freezer
-    chown system system /dev/freezer/frozen
-    chown system system /dev/freezer/frozen/tasks
-    chown system system /dev/freezer/frozen/cgroup.procs
-    chown system system /dev/freezer/frozen/freezer.state
-    chown system system /dev/freezer/thaw
-    chown system system /dev/freezer/thaw/tasks
-    chown system system /dev/freezer/thaw/cgroup.procs
-
-# MARs for freecess
-    chmod 0644 /dev/freezer/frozen/tasks
-    chmod 0644 /dev/freezer/frozen/cgroup.procs
-    chmod 0644 /dev/freezer/frozen/freezer.state
-    chmod 0644 /dev/freezer/thaw/tasks
-    chmod 0644 /dev/freezer/thaw/cgroup.procs
-
-# umount service
-service umount_service /system/bin/umount /preload
-    disabled
-    oneshot
-
-# Support Preload install apks
-on property:persist.sys.storage_preload=1
-    mount ext4 /dev/block/bootdevice/by-name/hidden /preload nosuid nodev ro barrier=1
-    setprop storage.preload.complete 1
-
-on property:persist.sys.storage_preload=0
-    start umount_service
-
-# Double tap to wake: the power HAL (TARGET_TAP_TO_WAKE_NODE) writes this
-# from Settings > Display. The touch panel then reports a double tap while the
-# display is off, mapped to WAKEUP by sec_touchscreen.kl.
 on boot
-    # mDNIe and panel tuneables, written by the LiveDisplay HAL.
+    # Bring up modem / ADSP / CDSP remoteprocs after mainline QRTR daemons start
+    trigger start_all_remoteproc
+    start vendor.a9y18qlte_wlan_mac
+
+    # Stop stock QTI 4.4 blobs from vendor/samsung/a9y18qlte that conflict with 6.18 ACK
+    stop display-color-hal-1-0
+    stop qdutils_disp-1-0
+    stop tui_comm-1-0
+    stop vendor.bluetooth-1-0-qti
+    stop vendor.rmt_storage
+    stop vendor.tftp_server
+
+    # NFC, eSE, and Fingerprint nodes
+    chmod 0660 /dev/pn547
+    chown nfc nfc /dev/pn547
+    chmod 0660 /dev/p61
+    chown system secure_element /dev/p61
+    chmod 0660 /dev/esfp0
+    chown system system /dev/esfp0
+    chmod 0660 /dev/qcom_fingerprint
+    chown system system /dev/qcom_fingerprint
+    chown system radio /sys/class/fingerprint/fingerprint/type_check
+    chown system radio /sys/class/fingerprint/fingerprint/name
+    chown system radio /sys/class/fingerprint/fingerprint/vendor
+    chown system radio /sys/class/fingerprint/fingerprint/adm
+    chown system radio /sys/class/fingerprint/fingerprint/bfs_values
+    chown system radio /sys/class/fingerprint/fingerprint/hbm
+    chown system radio /sys/class/fingerprint/fingerprint/position
+    chown system radio /sys/class/fingerprint/fingerprint/intcnt
+    chown system radio /sys/class/fingerprint/fingerprint/resetcnt
+
+    # mDNIe and panel tuneables, written by the LiveDisplay HAL
     chown system system /sys/class/mdnie/mdnie/mode
     chown system system /sys/class/mdnie/mdnie/outdoor
     chown system system /sys/class/mdnie/mdnie/sensorRGB
@@ -181,34 +185,44 @@ on boot
     chmod 0660 /sys/class/mdnie/mdnie/sensorRGB
     chmod 0660 /sys/class/lcd/panel/power_reduce
 
+    # Double tap to wake
     chown system system /sys/class/sec/tsp/dt2w_enable
     chmod 0660 /sys/class/sec/tsp/dt2w_enable
-    setprop vendor.powerhal.init 1
 
-    # Charging control and fast charge nodes for the Lineage Health HAL.
+    # Charger / Battery / Health HAL
+    chmod 0664 /sys/class/power_supply/sm5705-charger/charger_op_mode
+    chown system radio /sys/class/power_supply/sm5705-charger/charger_op_mode
     chown system system /sys/class/power_supply/battery/batt_slate_mode
     chmod 0660 /sys/class/power_supply/battery/batt_slate_mode
     chown system system /sys/class/sec/switch/afc_disable
     chmod 0660 /sys/class/sec/switch/afc_disable
-
-    # Restore battery capacity and cycle count calibration from EFS.
     copy /efs/Battery/batt_capacity_max /sys/class/power_supply/battery/batt_capacity_max
     copy /efs/FactoryApp/batt_discharge_level /sys/class/power_supply/battery/battery_cycle
 
-# The AOSP composer service, with the options of the stock one: hwcomposer.sdm660
-# serves display post-processing (pps) on a socket.
-service vendor.hwcomposer-2-1 /vendor/bin/hw/android.hardware.graphics.composer@2.1-service
-    override
-    interface android.hardware.graphics.composer@2.1::IComposer default
-    class hal animation
-    user system
-    group graphics drmrpc
-    capabilities SYS_NICE SYS_RESOURCE
-    onrestart restart surfaceflinger
-    task_profiles ServiceCapacityLow
-    socket pps stream 0660 system system
+    # Camera / CPUsets
+    chown cameraserver cameraserver /sys/kernel/mm/vmscan/mem_boost_mode
+    mkdir /dev/cpuset/camera-daemon
+    write /dev/cpuset/camera-daemon/cpus 0-7
+    write /dev/cpuset/camera-daemon/mems 0
+    chown cameraserver cameraserver /dev/cpuset/camera-daemon
+    chown cameraserver cameraserver /dev/cpuset/camera-daemon/tasks
+    chmod 0660 /dev/cpuset/camera-daemon/tasks
 
-# The AOSP keymaster and gatekeeper services, with the options of the stock ones.
+# Mainline SDM660 numbering: cpu0,5-7 Silver, cpu1-4 Gold
+on property:sys.boot_completed=1
+    write /dev/cpuset/surfaceflinger/cpus 1-4
+    write /dev/cpuset/background/cpus 0,5
+    write /dev/cpuset/system-background/cpus 0,5-7
+    write /dev/cpuset/restricted/cpus 0,5-7
+
+service vendor.a9y18qlte_wlan_mac /vendor/bin/a9y18qlte_wlan_mac
+    class late_start
+    user root
+    group system wifi net_admin
+    capabilities NET_ADMIN
+    oneshot
+    disabled
+
 service vendor.keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service
     override
     interface android.hardware.keymaster@3.0::IKeymasterDevice default
@@ -230,7 +244,7 @@ service vendor.secure_element_hal_service_1_1 /vendor/bin/hw/android.hardware.se
     group secure_element
     disabled
 
-on post-fs-data
-    mkdir /efs/DAK 0775 system system
-    restorecon_recursive /efs/DAK
-    mkdir /data/vendor/gatekeeper 0770 system system
+service faced /system/bin/faced
+    class late_start
+    user system
+    group system

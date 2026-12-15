@@ -24,20 +24,12 @@ type secril_config_exec, exec_type, file_type, vendor_file_type;
 init_daemon_domain(secril_config)
 hal_server_domain(secril_config, hal_telephony)
 
-# qseecomd wrapper
-type qseecomd_sh, domain;
-type qseecomd_sh_exec, exec_type, file_type, vendor_file_type;
-init_daemon_domain(qseecomd_sh)
-allow qseecomd_sh vendor_shell_exec:file rx_file_perms;
-allow qseecomd_sh vendor_toolbox_exec:file rx_file_perms;
-
 # Properties
 vendor_internal_prop(vendor_qseecomd_prop)
 set_prop(tee, vendor_qseecomd_prop)
 
 vendor_internal_prop(samsung_bluetooth_prop)
 set_prop(hal_bluetooth_default, samsung_bluetooth_prop)
-set_prop(hal_bluetooth_qti, samsung_bluetooth_prop)
 
 vendor_restricted_prop(samsung_ril_prop)
 set_prop(vendor_init, samsung_ril_prop)

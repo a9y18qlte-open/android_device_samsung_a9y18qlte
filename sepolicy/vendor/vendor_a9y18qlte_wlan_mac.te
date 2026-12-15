@@ -1,0 +1,10 @@
+type vendor_a9y18qlte_wlan_mac, domain;
+type vendor_a9y18qlte_wlan_mac_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(vendor_a9y18qlte_wlan_mac)
+
+allow vendor_a9y18qlte_wlan_mac self:capability net_admin;
+allow vendor_a9y18qlte_wlan_mac self:udp_socket { create ioctl };
+
+allow vendor_a9y18qlte_wlan_mac { efs_file mnt_vendor_file }:dir search;
+r_dir_file(vendor_a9y18qlte_wlan_mac, wifi_efs_file)

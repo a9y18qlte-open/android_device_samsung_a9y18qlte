@@ -1,0 +1,7 @@
+bam_dma.ko
+i2c-qup.ko
+i2c-algo-bit.ko
+i2c-gpio.ko
+gpio-pca953x.ko
+s2dos03-regulator.ko
+zinitix.ko

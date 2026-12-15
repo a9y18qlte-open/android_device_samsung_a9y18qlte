@@ -1,23 +1,16 @@
-# Samsung vendor binaries with no upstream file_contexts entry. Unlabelled,
-# they keep the generic vendor_file type, no type_transition fires, and init
-# runs them in its own domain - which enforcing then refuses to exec.
+# Samsung vendor binaries with no upstream file_contexts entry.
 /vendor/bin/vendor\.samsung\.hardware\.security\.proca@2\.0-service u:object_r:sec_proca_exec:s0
 /vendor/bin/vendor\.samsung\.hardware\.security\.wsm@1\.0-service   u:object_r:sec_wsm_exec:s0
 /vendor/bin/factory\.adsp                                           u:object_r:factory_adsp_exec:s0
-
-# qcom labels every other init.*.sh as qti_init_shell_exec but omits this one,
-# which is why it showed up as "qti_init_shell -> vendor_file : entrypoint".
-# Its shebang also pointed at /system/bin/sh; that is fixed in
-# rootdir/bin/init.qti.can.sh, since vendor components may not execute /system
-# files. (The script itself is inert here - it configures a CAN bus and only
-# acts when ro.hardware.type is "automotive".)
-/vendor/bin/init\.qti\.can\.sh                                      u:object_r:qti_init_shell_exec:s0
+/vendor/bin/a9y18qlte_wlan_mac                                      u:object_r:vendor_a9y18qlte_wlan_mac_exec:s0
+/vendor/bin/hw/android\.hardware\.gnss@2\.0-service-qti             u:object_r:hal_gnss_qti_exec:s0
+/vendor/bin/hw/vendor\.qti\.hardware\.perf@2\.0-service             u:object_r:hal_perf_default_exec:s0
+/bt_firmware(/.*)?                                                  u:object_r:bt_firmware_file:s0
+/omr(/.*)?                                                          u:object_r:omr_file:s0
 
 # Oneshot services - see samsung_vendor_daemons.te.
 /vendor/bin/hw/macloader                                            u:object_r:macloader_exec:s0
 /(vendor|system/vendor)/bin/secril_config_svc                       u:object_r:secril_config_exec:s0
-/vendor/bin/energy-awareness                                        u:object_r:energyawareness_exec:s0
-/vendor/bin/init\.qti\.qseecomd\.sh                                 u:object_r:qseecomd_sh_exec:s0
 
 # See rild.te. Both of these otherwise fall back to generic types that rild is
 # not permitted to touch.
@@ -86,13 +79,9 @@
 # Fingerprint calibration and template data. See samsung_hals.te.
 /data/vendor/biometrics(/.*)?                                       u:object_r:sec_biometrics_data_file:s0
 
-# Wi-Fi calibration data, read by macloader. Type moved here from plat_private
-# with its consumer.
+# Wi-Fi EFS
 /efs/wifi(/.*)?                                                     u:object_r:wifi_efs_file:s0
 /mnt/vendor/efs/wifi(/.*)?                                          u:object_r:wifi_efs_file:s0
-
-# QCOM crashdata script
-/vendor/bin/init\.qcom\.crashdata\.sh                                     u:object_r:qti_init_shell_exec:s0
 
 # LiveDisplay and touch HALs from hardware/samsung
 /vendor/bin/hw/vendor\.lineage\.livedisplay-service\.samsung-qcom    u:object_r:hal_lineage_livedisplay_sysfs_exec:s0

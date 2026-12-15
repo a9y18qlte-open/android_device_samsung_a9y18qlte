@@ -1,0 +1,72 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+firmware_directories /vendor/firmware/ /vendor/firmware_mnt/image/ /vendor/firmware-modem/image/ /odm/firmware/
+modalias_handling enabled
+
+# TrustZone / TEE mainline transports
+/dev/qcom_skeymast        0660   system     system
+/dev/qcom_fingerprint     0660   system     system
+/dev/esfp0                0660   system     system
+
+# Audio (ACDB / Q6Voice)
+/dev/q6voice_cal          0660   system     audio
+
+# NFC & eSE
+/dev/pn547                0660   nfc        nfc
+/dev/p61                  0660   system     secure_element
+
+# Bluetooth UART
+/dev/ttyHS0               0660   bluetooth  bluetooth
+
+# Backlight (drm_hwcomposer)
+/sys/devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight/c994000.dsi.0 brightness 0664 system graphics
+/sys/devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight/c994000.dsi.0 bl_power   0664 system graphics
+
+# IIO SMGR sensors
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer/enable                    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer0/enable                   0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_accel_x_en      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_accel_y_en      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_accel_z_en      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_anglvel_x_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_anglvel_y_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_anglvel_z_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_magn_x_en       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_magn_y_en       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_magn_z_en       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_pressure_en     0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_proximity_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_timestamp_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_accel_sampling_frequency      0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_anglvel_sampling_frequency    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_magn_sampling_frequency       0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_pressure_sampling_frequency   0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_proximity_sampling_frequency  0660  system  system
+
+# LEDs
+/sys/class/leds/red      delay_on     0640    system    system
+/sys/class/leds/red      delay_off    0640    system    system
+/sys/class/leds/red      breath       0640    system    system
+/sys/class/leds/green    delay_on     0640    system    system
+/sys/class/leds/green    delay_off    0640    system    system
+/sys/class/leds/green    breath       0640    system    system
+/sys/class/leds/blue     delay_on     0640    system    system
+/sys/class/leds/blue     delay_off    0640    system    system
+/sys/class/leds/blue     breath       0640    system    system
+
+# Block devices (FRP / Reactivation Lock / Param)
+/dev/block/platform/soc@0/1da4000.ufshc/by-name/frp        0600   system     system
+/dev/block/platform/soc@0/1da4000.ufshc/by-name/steady     0660   system     system
+/dev/block/platform/soc@0/1da4000.ufshc/by-name/persistent 0660   system     system
+/dev/block/platform/soc@0/1da4000.ufshc/by-name/param      0660   root       system
+
+# Networking / IPC
+/dev/ipa                  0660   radio      radio
+/dev/wwan_ioctl           0660   radio      radio
+/dev/ipaNatTable          0660   radio      radio
+/dev/rmnet_ctrl           0660   usb        usb
+/dev/sensors              0660   system     system
+/dev/kmsg                 0620   root       system

@@ -1,0 +1,8 @@
+drm_display_helper.ko
+drm_dp_aux_bus.ko
+drm_exec.ko
+drm_gpuvm.ko
+gpu-sched.ko
+ubwc_config.ko
+msm.ko
+panel-samsung-s6e3fa7-ams628rf01.ko

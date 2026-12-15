@@ -21,7 +21,7 @@ endif
 PRODUCT_BRAND := samsung
 PRODUCT_DEVICE := a9y18qlte
 PRODUCT_MANUFACTURER := samsung
-PRODUCT_NAME := lineage_a9y18qlte
+PRODUCT_NAME := lineage_a9y18qlte_mainline
 PRODUCT_MODEL := SM-A920F
 
 TARGET_VENDOR := samsung

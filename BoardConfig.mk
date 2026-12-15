@@ -4,82 +4,26 @@
 #
 
 DEVICE_PATH := device/samsung/a9y18qlte
-VENDOR_SECURITY_PATCH := 2022-06-01
-BUILD_TOP := $(shell pwd)
-BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
-BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+
+# Inherit from mainline/qcom-common
+include device/mainline/qcom-common/BoardConfigMainlineQcomCommon.mk
+
+# A/B
+AB_OTA_UPDATER := false
 
 # Audio
 BOARD_USES_ALSA_AUDIO := true
 
-# Firmware
-TARGET_NO_BOOTLOADER := true
-TARGET_NO_RADIOIMAGE := true
-
-# Platform
-TARGET_BOARD_PLATFORM := sdm660
-
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := sdm660
+TARGET_NO_RADIOIMAGE := true
 
-# Architecture
-TARGET_ARCH := arm64
-TARGET_ARCH_VARIANT := armv8-a
-TARGET_CPU_ABI := arm64-v8a
-TARGET_CPU_VARIANT := cortex-a53
+# Build workarounds for prebuilt stock Android 10 blobs
+BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
-TARGET_2ND_ARCH := arm
-TARGET_2ND_ARCH_VARIANT := armv8-a
-TARGET_2ND_CPU_ABI := armeabi-v7a
-TARGET_2ND_CPU_ABI2 := armeabi
-TARGET_2ND_CPU_VARIANT := cortex-a53
-
-# Lights
-# hardware/samsung's light service reads its sysfs nodes from samsung_lights.h.
-$(call soong_config_set,samsungVars,target_specific_header_path,$(DEVICE_PATH)/include)
-
-# Kernel
-BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
-BOARD_BOOT_HEADER_VERSION := 0
-BOARD_KERNEL_BASE := 0x00000000
-BOARD_KERNEL_PAGESIZE := 4096
-BOARD_KERNEL_OFFSET := 0x00008000
-BOARD_RAMDISK_OFFSET := 0x02000000
-BOARD_RAMDISK_USE_LZ4 := true
-BOARD_KERNEL_SECOND_OFFSET := 0x00F00000
-BOARD_KERNEL_TAGS_OFFSET := 0x01E00000
-BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom androidboot.bootdevice=1da4000.ufshc firmware_class.path=/vendor/firmware clk_ignore_unused pd_ignore_unused fw_devlink.sync_state=strict cpuidle.off=1 arm_smmu.disable_bypass=0
-BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --second_offset $(BOARD_KERNEL_SECOND_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION) --pagesize $(BOARD_KERNEL_PAGESIZE)
-
-# Kernel (inline 6.18 ACK build)
-TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte-ack
-TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.fragment
-TARGET_KERNEL_VERSION := 6.18
-TARGET_KERNEL_LLVM_BINUTILS := true
-TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1 LLVM_IAS=1
-TARGET_KERNEL_APPEND_DTB := true
-
-# Partitions
-TARGET_COPY_OUT_PRODUCT := system/product
-TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
-BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67129344
-# The SM-A9200 partitions are smaller than the SM-A920F ones: 4756340736 and
-# 796917760. Build to the smaller sizes so that one zip flashes on both.
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 4429185024
-BOARD_CACHEIMAGE_PARTITION_SIZE := 520093696
-BOARD_VENDORIMAGE_PARTITION_SIZE := 788529152
-BOARD_FLASH_BLOCK_SIZE := 131072
-BOARD_ROOT_EXTRA_SYMLINKS := \
-    /mnt/vendor/persist:/persist \
-    /vendor/dsp:/dsp \
-    /vendor/firmware_mnt:/firmware \
-    /vendor/bt_firmware:/bt_firmware
-
-# Metadata
-BOARD_USES_METADATA_PARTITION := true
+# Display
+TARGET_SCREEN_DENSITY := 420
 
 # Filesystem
 TARGET_USERIMAGES_USE_EXT4 := true
@@ -90,28 +34,6 @@ TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 
 # FM
 BOARD_HAVE_QCOM_FM := true
-
-# Qualcomm
-BOARD_USES_QCOM_HARDWARE := true
-# sdm660 on a 4.19 kernel: take audio, display and media from the sdm660 HAL
-# variant (4.19 vidc and ion ABIs) instead of the 4.4-era msm8998 one.
-TARGET_ENFORCES_QSSI := true
-
-# Recovery
-TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
-TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
-
-# Treble
-BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
-BOARD_SHIPPING_API_LEVEL := 26
-
-# Vendor / ODM
-TARGET_COPY_OUT_VENDOR := vendor
-TARGET_COPY_OUT_ODM := vendor/odm
-
-# Graphics
-BOARD_USES_DRM_HWCOMPOSER := true
-BOARD_GPU_DRIVERS := freedreno
 
 # HIDL manifests
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/manifest.xml
@@ -125,36 +47,112 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
     $(DEVICE_PATH)/framework_compatibility_matrix.xml
 
-# Init
-$(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):libinit_a9y18qlte)
+# Kernel
+BOARD_BOOT_HEADER_VERSION := 0
+BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_KERNEL_OFFSET := 0x00008000
+BOARD_RAMDISK_OFFSET := 0x01000000
+BOARD_RAMDISK_USE_LZ4 := true
+BOARD_KERNEL_SECOND_OFFSET := 0x00F00000
+BOARD_KERNEL_TAGS_OFFSET := 0x00000100
+
+BOARD_KERNEL_IMAGE_NAME := Image.gz
+BOARD_KERNEL_APPEND_DTBS := qcom/sdm660-samsung-a9y18qlte.dtb
+
+BOARD_MKBOOTIMG_ARGS := \
+    --kernel_offset $(BOARD_KERNEL_OFFSET) \
+    --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
+    --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) \
+    --second_offset $(BOARD_KERNEL_SECOND_OFFSET) \
+    --header_version $(BOARD_BOOT_HEADER_VERSION) \
+    --pagesize $(BOARD_KERNEL_PAGESIZE)
+
+BOARD_RECOVERY_MKBOOTIMG_ARGS := \
+    --kernel_offset $(BOARD_KERNEL_OFFSET) \
+    --ramdisk_offset 0x02000000 \
+    --tags_offset 0x01E00000 \
+    --second_offset 0x00000000 \
+    --header_version $(BOARD_BOOT_HEADER_VERSION) \
+    --pagesize $(BOARD_KERNEL_PAGESIZE)
+
+BOARD_KERNEL_CMDLINE := \
+    $(MAINLINE_COMMON_ANDROIDBOOT_PARAMS) \
+    $(MAINLINE_COMMON_KERNEL_PARAMS) \
+    $(MAINLINE_QCOM_KERNEL_PARAMS) \
+    $(MAINLINE_QCOM_SOC_ANDROIDBOOT_PARAMS) \
+    $(MAINLINE_QCOM_SOC_KERNEL_PARAMS) \
+    androidboot.hardware=a9y18qlte \
+    arm_smmu.disable_bypass=0 \
+    msm.dpu_use_virtual_planes=1 \
+    msm.prefer_mdp5=0 \
+    pd_ignore_unused
+
+TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte-ack
+TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.fragment
+TARGET_KERNEL_VERSION := 6.18
+TARGET_KERNEL_LLVM_BINUTILS := true
+TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1 LLVM_IAS=1 DTC_FLAGS=-@
+
+# Kernel modules (modular ACK 6.18 build)
+BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD := \
+    $(strip $(shell cat $(DEVICE_PATH)/modprobe/modules.load.drm)) \
+    $(strip $(shell cat $(DEVICE_PATH)/modprobe/modules.load.touchscreen))
+BOARD_VENDOR_KERNEL_MODULES_LOAD := \
+    $(BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD) \
+    $(addsuffix .ko,$(strip $(shell cat $(DEVICE_PATH)/modprobe/modules.load.normal)))
+RECOVERY_KERNEL_MODULES := \
+    $(BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD)
+TARGET_AUTO_COLLECT_KERNEL_MODULE_DEPS := true
+
+# Lights
+$(call soong_config_set,samsungVars,target_specific_header_path,$(DEVICE_PATH)/include)
+
+# Metadata
+BOARD_USES_METADATA_PARTITION := true
 
 # OTA
 TARGET_OTA_ASSERT_DEVICE := a9y18qlte,a9y18qltechn,a9y18qltekx
 TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)/releasetools
 
+# Partitions
+BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67129344
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 4429185024
+BOARD_CACHEIMAGE_PARTITION_SIZE := 520093696
+BOARD_VENDORIMAGE_PARTITION_SIZE := 788529152
+BOARD_FLASH_BLOCK_SIZE := 131072
+
+TARGET_COPY_OUT_ODM := vendor/odm
+TARGET_COPY_OUT_PRODUCT := system/product
+TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
+TARGET_COPY_OUT_VENDOR := vendor
+
+BOARD_ROOT_EXTRA_FOLDERS := config omr efs
+BOARD_ROOT_EXTRA_SYMLINKS += \
+    /mnt/vendor/persist:/persist \
+    /vendor/bt_firmware:/bt_firmware \
+    /vendor/dsp:/dsp
+
 # Properties
+TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
-TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
 
-# Root
-BOARD_ROOT_EXTRA_FOLDERS := config omr efs
+# Recovery
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.a9y18qlte
+
+# Security
+VENDOR_SECURITY_PATCH := 2022-06-01
 
 # SELinux
-include device/qcom/sepolicy-legacy-um/SEPolicy.mk
-include device/lineage/sepolicy/libion/sepolicy.mk
-include device/lineage/sepolicy/libperfmgr/sepolicy.mk
+BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/public
-BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
-# WiFi (ath10k_snoc over generic NL80211 libwifi-hal; do not set BOARD_HAS_QCOM_WLAN/qcwcn)
-BOARD_HOSTAPD_DRIVER := NL80211
-BOARD_WPA_SUPPLICANT_DRIVER := NL80211
-WPA_SUPPLICANT_VERSION := VER_0_8_X
+# Treble
+BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
+BOARD_SHIPPING_API_LEVEL := 26
 
 # Inherit from the proprietary version
 -include vendor/samsung/a9y18qlte/BoardConfigVendor.mk
-
-# Non-A/B device configuration
-AB_OTA_UPDATER := false
