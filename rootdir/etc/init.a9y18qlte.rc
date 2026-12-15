@@ -110,9 +110,35 @@ on post-fs
     chmod 0440 /sys/class/nxp/tfa_log/count_overtmax
 
 on post-fs-data
+    mkdir /data/vendor/misc 01771 system system
+    mkdir /data/vendor/display 0770 system graphics
+    mkdir /data/vendor/media 0770 mediacodec media
     mkdir /data/vendor/camera 0770 camera camera
+    mkdir /data/vendor/tombstones 0771 system system
+    mkdir /data/vendor/tombstones/rfs 0771 system system
+    mkdir /data/vendor/audio 0770 audio audio
+    mkdir /data/vendor/audio/acdbdata 0770 media audio
+    mkdir /data/vendor/audio/acdbdata/delta 0770 media audio
+    mkdir /data/vendor/radio 0770 system radio
+    mkdir /data/vendor/connectivity 0771 radio radio
+    mkdir /data/vendor/location 0770 gps gps
+    mkdir /data/vendor/location/mq 0770 gps gps
+    mkdir /data/vendor/location/xtwifi 0770 gps gps
+    mkdir /dev/socket/location 0770 gps gps
+    mkdir /dev/socket/location/mq 0770 gps gps
+    mkdir /dev/socket/location/xtra 0770 gps gps
     mkdir /dev/socket/qmux_radio 0770 radio radio
     chmod 2770 /dev/socket/qmux_radio
+    mkdir /data/vendor/bluetooth 0770 bluetooth bluetooth
+    mkdir /data/vendor/wifi/sockets 0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd 0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd/ctrl 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa_supplicant 0770 wifi wifi
+    mkdir /data/vendor/secure_element 0777 system system
+    mkdir /data/vendor/biometrics 0770 system system
+    mkdir /data/vendor/fpSnrTest 0770 system system
+    mkdir /efs/biometrics 0770 system system
+    mkdir /efs/biometrics/meta 0770 system system
 
     # Bluetooth MAC & nodes
     mkdir /efs/bluetooth 0770 system bluetooth
@@ -147,6 +173,9 @@ on boot
     # Bring up modem / ADSP / CDSP remoteprocs after mainline QRTR daemons start
     trigger start_all_remoteproc
     start vendor.a9y18qlte_wlan_mac
+
+    setprop ro.telephony.call_ring.multiple false
+    setprop net.tcp.2g_init_rwnd 10
 
     # Stop stock QTI 4.4 blobs from vendor/samsung/a9y18qlte that conflict with 6.18 ACK
     stop display-color-hal-1-0

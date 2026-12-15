@@ -94,6 +94,7 @@ ro.hardware.keystore=mdfpp
 ro.vendor.qcom.soc.disable_qseecomd=1
 
 # Bluetooth
+ro.bt.bdaddr_path=/mnt/vendor/efs/bluetooth/bt_addr
 vendor.bluetooth.soc=cherokee
 vendor.qcom.bluetooth.soc=cherokee
 
