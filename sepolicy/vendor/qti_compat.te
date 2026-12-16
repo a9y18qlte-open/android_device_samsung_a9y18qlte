@@ -10,6 +10,7 @@ type sensors_persist_file, file_type, vendor_persist_type;
 type persist_file, file_type, vendor_persist_type;
 type wifi_vendor_data_file, file_type, data_file_type;
 
+type sysfs_graphics, sysfs_type, fs_type;
 type sysfs_sectouch, sysfs_type, fs_type;
 type sysfs_sensors, sysfs_type, fs_type;
 
