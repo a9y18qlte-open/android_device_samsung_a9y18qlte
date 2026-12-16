@@ -62,6 +62,13 @@ vendor.audio.feature.audiozoom.enable=false
 ro.surface_flinger.supports_background_blur=1
 debug.sf.enable_hwc_vds=1
 debug.sf.auto_latch_unsignaled=0
+debug.sf.use_phase_offsets_as_durations=1
+debug.sf.late.sf.duration=23000000
+debug.sf.late.app.duration=16666667
+debug.sf.early.sf.duration=23000000
+debug.sf.early.app.duration=16666667
+debug.sf.earlyGl.sf.duration=23000000
+debug.sf.earlyGl.app.duration=16666667
 vendor.display.disable_skip_validate=1
 
 # Telephony
