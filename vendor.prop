@@ -63,6 +63,13 @@ ro.surface_flinger.supports_background_blur=1
 debug.sf.enable_hwc_vds=1
 debug.sf.latch_unsignaled=1
 debug.sf.auto_latch_unsignaled=0
+debug.sf.use_phase_offsets_as_durations=1
+debug.sf.late.sf.duration=23000000
+debug.sf.late.app.duration=16666667
+debug.sf.early.sf.duration=23000000
+debug.sf.early.app.duration=16666667
+debug.sf.earlyGl.sf.duration=23000000
+debug.sf.earlyGl.app.duration=16666667
 debug.gralloc.enable_fb_ubwc=1
 vendor.display.disable_skip_validate=1
 
