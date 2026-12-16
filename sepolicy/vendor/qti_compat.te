@@ -7,6 +7,7 @@ type diag_device, dev_type;
 type bt_firmware_file, file_type, contextmount_type;
 type display_vendor_data_file, file_type, data_file_type;
 type sensors_persist_file, file_type, vendor_persist_type;
+type persist_file, file_type, vendor_persist_type;
 
 type sysfs_sectouch, sysfs_type, fs_type;
 type sysfs_sensors, sysfs_type, fs_type;
