@@ -45,7 +45,6 @@ ro.csc.omcnw_code                u:object_r:vendor_audio_prop:s0
 # Camera properties used by stock Samsung camera HAL and provider
 persist.camera.                  u:object_r:camera_prop:s0
 service.camera.                  u:object_r:camera_prop:s0
-vendor.camera.                   u:object_r:camera_prop:s0
 camera.cpp.                      u:object_r:camera_prop:s0
 ubwc.no.compression              u:object_r:camera_prop:s0
 # CPP clock override in MHz; the CPP module looks it up on every clock update

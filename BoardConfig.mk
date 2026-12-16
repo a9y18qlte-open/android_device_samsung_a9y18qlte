@@ -90,7 +90,7 @@ BOARD_KERNEL_CMDLINE := \
     pd_ignore_unused
 
 TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte-ack
-TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.fragment
+TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.config
 TARGET_KERNEL_VERSION := 6.18
 TARGET_KERNEL_LLVM_BINUTILS := true
 TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1 LLVM_IAS=1 DTC_FLAGS=-@
@@ -157,3 +157,6 @@ BOARD_SHIPPING_API_LEVEL := 26
 
 # Inherit from the proprietary version
 -include vendor/samsung/a9y18qlte/BoardConfigVendor.mk
+
+# Disable Mesa xmlconfig (avoids libxml2 xmllint subproject link error)
+BOARD_MESA3D_MESON_ARGS += -Dxmlconfig=disabled
