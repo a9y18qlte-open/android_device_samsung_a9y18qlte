@@ -6,6 +6,7 @@
 /vendor/bin/hw/android\.hardware\.gnss@2\.0-service-qti             u:object_r:hal_gnss_qti_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.perf@2\.0-service             u:object_r:hal_perf_default_exec:s0
 /bt_firmware(/.*)?                                                  u:object_r:bt_firmware_file:s0
+/dsp                                                                u:object_r:adsprpcd_file:s0
 /omr(/.*)?                                                          u:object_r:omr_file:s0
 
 # Oneshot services - see samsung_vendor_daemons.te.
