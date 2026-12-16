@@ -157,6 +157,3 @@ BOARD_SHIPPING_API_LEVEL := 26
 
 # Inherit from the proprietary version
 -include vendor/samsung/a9y18qlte/BoardConfigVendor.mk
-
-# Disable Mesa xmlconfig (avoids libxml2 xmllint subproject link error)
-BOARD_MESA3D_MESON_ARGS += -Dxmlconfig=disabled

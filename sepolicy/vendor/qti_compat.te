@@ -13,7 +13,6 @@ type sysfs_sectouch, sysfs_type, fs_type;
 type sysfs_sensors, sysfs_type, fs_type;
 
 vendor_internal_prop(camera_prop)
-vendor_public_prop(camera_config_prop)
 vendor_internal_prop(vendor_radio_prop)
 
 # Legacy QTI Perf HAL shipped by vendor/samsung/a9y18qlte

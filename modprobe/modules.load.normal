@@ -68,9 +68,6 @@ btbcm
 btqca
 hci_uart
 nfc
-nci
-nxp-nci
-nxp-nci_i2c
 pn547
 venus-core
 venus-dec
