@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="lunaris_device_message">Samsung Galaxy A9 (2018)</string>
+    <string name="lunaris_processor_code_message">Snapdragon™ 660</string>
+    <string name="lunaris_battery_type_message">3800 mAh</string>
+    <string name="lunaris_screen_message">6.3\" FHD+ Super AMOLED 60Hz</string>
+</resources>
