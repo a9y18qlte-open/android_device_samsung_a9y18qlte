@@ -41,12 +41,17 @@ class VendorInterface {
 
     int OpenRfkill();
     void SetRfkillBlocked(bool blocked);
+    void OnDataReady(int fd);
 
     int hci_fd_{-1};
     int rfkill_fd_{-1};
     uint32_t rfkill_idx_{0};
     async::AsyncFdWatcher fd_watcher_;
     hci::H4Protocol* hci_{nullptr};
+    PacketReadCallback event_cb_;
+    PacketReadCallback acl_cb_;
+    PacketReadCallback sco_cb_;
+    PacketReadCallback iso_cb_;
 };
 
 }  // namespace aidl::android::hardware::bluetooth::impl

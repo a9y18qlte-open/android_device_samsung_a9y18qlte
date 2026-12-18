@@ -184,17 +184,49 @@ bool VendorInterface::Open(InitializeCompleteCallback initialize_complete_cb,
         LOG(WARNING) << __func__ << ": no factory BD_ADDR found, using controller default";
     }
 
+    event_cb_ = event_cb;
+    acl_cb_ = acl_cb;
+    sco_cb_ = sco_cb;
+    iso_cb_ = iso_cb;
     hci_ = new hci::H4Protocol(hci_fd_, std::move(event_cb), std::move(acl_cb),
                              std::move(sco_cb), std::move(iso_cb));
 
-    fd_watcher_.WatchFdForNonBlockingReads(hci_fd_, [this](int fd) {
-        if (hci_ != nullptr) {
-            hci_->OnDataReady(fd);
-        }
-    });
+    fd_watcher_.WatchFdForNonBlockingReads(hci_fd_, [this](int fd) { OnDataReady(fd); });
 
     initialize_complete_cb(true);
     return true;
+}
+
+void VendorInterface::OnDataReady(int fd) {
+    uint8_t buf[4096];
+    ssize_t n = TEMP_FAILURE_RETRY(read(fd, buf, sizeof(buf)));
+    if (n < 0) {
+        if (errno != EAGAIN) LOG(ERROR) << __func__ << ": read failed: " << strerror(errno);
+        return;
+    }
+    if (n < 2) return;
+
+    hidl_vec<uint8_t> packet;
+    packet.resize(n - 1);
+    memcpy(packet.data(), buf + 1, n - 1);
+
+    switch (buf[0]) {
+        case 0x02:
+            if (acl_cb_) acl_cb_(packet);
+            break;
+        case 0x03:
+            if (sco_cb_) sco_cb_(packet);
+            break;
+        case 0x04:
+            if (event_cb_) event_cb_(packet);
+            break;
+        case 0x05:
+            if (iso_cb_) iso_cb_(packet);
+            break;
+        default:
+            LOG(WARNING) << __func__ << ": unknown packet type " << static_cast<int>(buf[0]);
+            break;
+    }
 }
 
 void VendorInterface::Close() {
