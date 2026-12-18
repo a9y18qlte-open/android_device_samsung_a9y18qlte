@@ -41,12 +41,6 @@ q6adm
 q6routing
 q6asm
 q6asm-dai
-q6voice-common
-q6cvp
-q6cvs
-q6mvm
-q6voice
-q6voice-dai
 snd-soc-msm8916-analog
 snd-soc-msm8916-digital
 snd-soc-tfa9872
