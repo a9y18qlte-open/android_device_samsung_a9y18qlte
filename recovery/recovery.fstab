@@ -7,7 +7,7 @@
 
 # Non-A/B recovery fstab
 # mount point    fstype  device                                  device2                 flags
-/system          ext4    /dev/block/bootdevice/by-name/system                           flags=backup=1;display="System"
+/system          erofs   /dev/block/bootdevice/by-name/system                           flags=backup=1;display="System"
 /system_image    emmc    /dev/block/bootdevice/by-name/system                           flags=backup=1;flashimg
 /vendor          ext4    /dev/block/bootdevice/by-name/vendor                           flags=backup=1;display="Vendor"
 /vendor_image    emmc    /dev/block/bootdevice/by-name/vendor                           flags=backup=1;flashimg
