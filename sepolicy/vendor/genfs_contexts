@@ -109,3 +109,9 @@ genfscon sysfs /devices/virtual/timed_output/vibrator/intensity                 
 
 # ET516 identity attributes used by the Samsung fingerprint HAL.
 genfscon sysfs /devices/platform/fingerprint/fingerprint/fingerprint u:object_r:sysfs_et516:s0
+
+genfscon sysfs /devices/platform/i2c-fuel-gauge/i2c-1/1-0071/power_supply                    u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/i2c-if-pmic/i2c-3/3-0049/power_supply                       u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/5000000.gpu                                           u:object_r:sysfs_gpu:s0
+genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c901000.display-controller  u:object_r:sysfs_gpu:s0
+genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight u:object_r:sysfs_leds:s0
