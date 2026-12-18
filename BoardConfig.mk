@@ -19,7 +19,6 @@ TARGET_BOOTLOADER_BOARD_NAME := sdm660
 TARGET_NO_RADIOIMAGE := true
 
 # Build workarounds for prebuilt stock Android 10 blobs
-$(call soong_config_set,rmnetctl,old_rmnet_data,true)
 BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
