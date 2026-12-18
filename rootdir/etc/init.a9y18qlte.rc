@@ -28,6 +28,7 @@ on early-boot && property:ro.product.vendor.model=SM-A920N
 
 on fs
     mount_all /vendor/etc/fstab.a9y18qlte
+    mount tmpfs tmpfs /metadata size=10m
 
     wait /dev/block/bootdevice/by-name/omr
     mount ext4 /dev/block/bootdevice/by-name/omr /omr nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=continue
