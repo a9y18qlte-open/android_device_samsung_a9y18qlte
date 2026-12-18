@@ -147,9 +147,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
 # Firmware symlinks (mainline remoteproc paths -> apnhlos / modem / sensors)
 PRODUCT_PACKAGES += \
     firmware_ap_symlink \
-    firmware_modem_symlink \
-    firmware_qca_crbtfw21_symlink \
-    firmware_qca_crnv21_symlink
+    firmware_modem_symlink
 
 # FM
 PRODUCT_PACKAGES += \
