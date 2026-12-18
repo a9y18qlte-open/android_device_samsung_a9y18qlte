@@ -48,6 +48,20 @@ install_symlink {
 }
 
 install_symlink {
+    name: "firmware_qca_crbtfw21_symlink",
+    vendor: true,
+    installed_location: "firmware/qca/crbtfw21.tlv",
+    symlink_target: "/vendor/firmware/crbtfw21.tlv",
+}
+
+install_symlink {
+    name: "firmware_qca_crnv21_symlink",
+    vendor: true,
+    installed_location: "firmware/qca/crnv21.bin",
+    symlink_target: "/vendor/firmware/crnv21.bin",
+}
+
+install_symlink {
     name: "firmware_WCNSS_qcom_cfg.ini_symlink",
     vendor: true,
     installed_location: "firmware/wlan/qca_cld/WCNSS_qcom_cfg.ini",
