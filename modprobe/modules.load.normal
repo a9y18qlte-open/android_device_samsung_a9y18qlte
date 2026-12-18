@@ -1,5 +1,4 @@
 clk-cpu-osm-sdm660
-cpufreq-dt
 qcom-cpufreq-osm-sdm660
 mdt_loader
 qcom_boot_adsp
@@ -29,7 +28,6 @@ qcom_smgr_prox
 qcom_smgr_pressure
 sensors_class
 a96t3x6
-ipa-legacy
 rmnet
 pinctrl-lpass-lpi
 pinctrl-sdm660-lpass-lpi
