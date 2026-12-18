@@ -322,9 +322,7 @@ PRODUCT_PACKAGES += \
     a9y18qlte_wlan_mac \
     android.hardware.wifi-service \
     libwpa_client \
-    hostapd \
     wificond \
-    wpa_supplicant \
     wpa_supplicant.conf
 
 # HIDL
