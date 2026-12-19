@@ -103,6 +103,8 @@ vendor.camera.aux.packageexcludelist=com.adobe.scan.android,com.tencent.mm,org.t
 ro.camerax.extensions.enabled=true
 persist.camera.mct.multirdi=1
 vendor.camera.wait_internal_count=2
+vendor.camera.device.imx576_0-001a.tuning=/vendor/etc/camera/imx576_e24qs.tuning
+vendor.camera.device.imx576_1-001a.tuning=/vendor/etc/camera/imx576_d24qs.tuning
 
 # RIL: libsec-ril behind ril/secril-shim
 vendor.sec.rild.libpath=/vendor/lib64/libsec-ril-shim.so

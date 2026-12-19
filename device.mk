@@ -452,6 +452,7 @@ PRODUCT_PACKAGES += \
 
 # Inherit vendor
 $(call inherit-product, vendor/samsung/a9y18qlte/a9y18qlte-vendor.mk)
+$(call inherit-product-if-exists, vendor/samsung/a9y18qlte/mainline-camera/mainline-camera.mk)
 
 # Compatibility / vendor libraries
 PRODUCT_PACKAGES += \
