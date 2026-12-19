@@ -7,7 +7,7 @@ cc_library_shared {
     name: "libAudioFWInterface",
     srcs: ["AudioFWInterface.cpp"],
     header_libs: [
-        "libaudioclient_headers",
+        "libaudioclient_headers_system",
         "libmedia_headers",
         "libmediametrics_headers",
     ],
@@ -15,7 +15,7 @@ cc_library_shared {
         "audioclient-types-aidl-cpp",
         "framework-permission-aidl-cpp",
         "libaudioclient",
-        "libaudiofoundation",
+        "libaudiofoundation_system",
         "libbinder",
         "liblog",
         "libutils",
