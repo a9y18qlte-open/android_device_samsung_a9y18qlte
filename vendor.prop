@@ -102,6 +102,7 @@ vendor.qcom.bluetooth.soc=cherokee
 vendor.camera.aux.packageexcludelist=com.adobe.scan.android,com.tencent.mm,org.telegram.messenger,us.zoom.videomeetings
 ro.camerax.extensions.enabled=true
 persist.camera.mct.multirdi=1
+vendor.camera.wait_internal_count=2
 
 # RIL: libsec-ril behind ril/secril-shim
 vendor.sec.rild.libpath=/vendor/lib64/libsec-ril-shim.so
