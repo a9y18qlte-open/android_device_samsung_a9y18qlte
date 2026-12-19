@@ -158,6 +158,7 @@ BOARD_SHIPPING_API_LEVEL := 26
 
 # Wi-Fi
 BOARD_WLAN_DEVICE := qcwcn
+WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}}, {{{STA}, 1}, {{P2P}, 1}}
 
 # Inherit from the proprietary version
 -include vendor/samsung/a9y18qlte/BoardConfigVendor.mk
