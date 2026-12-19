@@ -155,5 +155,8 @@ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/public
 BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
 BOARD_SHIPPING_API_LEVEL := 26
 
+# Wi-Fi
+BOARD_WLAN_DEVICE := qcwcn
+
 # Inherit from the proprietary version
 -include vendor/samsung/a9y18qlte/BoardConfigVendor.mk
