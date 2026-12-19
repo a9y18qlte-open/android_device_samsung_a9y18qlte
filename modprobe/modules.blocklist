@@ -6,7 +6,6 @@ blocklist qcom_q6v5_mss
 blocklist qcom_q6v5_pas
 blocklist venus-core
 blocklist cpufreq-dt
-blocklist ipa-legacy
 blocklist q6voice-common
 blocklist q6cvp
 blocklist q6cvs
