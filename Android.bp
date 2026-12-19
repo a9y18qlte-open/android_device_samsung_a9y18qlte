@@ -54,5 +54,12 @@ install_symlink {
     symlink_target: "/vendor/etc/wifi/WCNSS_qcom_cfg.ini",
 }
 
+install_symlink {
+    name: "firmware_ath10k_board_symlink",
+    vendor: true,
+    installed_location: "firmware/ath10k/WCN3990/hw1.0/board-snoc-18800000.wifi.bin",
+    symlink_target: "/vendor/firmware/wlan/qca_cld/bdwlan.bin",
+}
+
 
 

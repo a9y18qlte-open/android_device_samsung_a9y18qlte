@@ -23,6 +23,7 @@ TARGET_USB_GADGET_HAL :=
 TARGET_USB_INIT_SCRIPT := mainline
 TARGET_VIBRATOR_HAL := none
 TARGET_USES_POWEROFF_ALARM := false
+TARGET_USES_LINUX_FIRMWARE_WCN3990_BOARD_DATA := false
 
 # Override libinit with Samsung bootloader SKU/model property loader
 $(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):libinit_a9y18qlte)
@@ -324,6 +325,7 @@ PRODUCT_COPY_FILES += \
 # Wifi (ath10k_snoc)
 PRODUCT_PACKAGES += \
     a9y18qlte_wlan_mac \
+    firmware_ath10k_board_symlink \
     android.hardware.wifi-service \
     libwpa_client \
     wificond \
