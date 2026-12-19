@@ -84,6 +84,7 @@ BOARD_KERNEL_CMDLINE := \
     $(MAINLINE_QCOM_SOC_ANDROIDBOOT_PARAMS) \
     $(MAINLINE_QCOM_SOC_KERNEL_PARAMS) \
     androidboot.hardware=a9y18qlte \
+    androidboot.selinux=permissive \
     arm_smmu.disable_bypass=0 \
     drm_kms_helper.fbdev_emulation=0 \
     msm.dpu_use_virtual_planes=1 \
