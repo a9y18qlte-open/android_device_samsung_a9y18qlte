@@ -93,11 +93,7 @@ void setDummyPreviewTarget(const sp<Camera>& camera) {
         producer->setAsyncMode(true);
         surface = new Surface(producer);
     }
-#if WB_LIBCAMERASERVICE_WITH_DEPENDENCIES
     status_t rc = camera->setPreviewTarget(surface);
-#else
-    status_t rc = camera->setPreviewTarget(surface->getIGraphicBufferProducer());
-#endif
     ALOGI("setDummyPreviewTarget: rc=%d", rc);
 }
 
