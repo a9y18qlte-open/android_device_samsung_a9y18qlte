@@ -64,3 +64,8 @@ pn547
 venus-core
 venus-dec
 venus-enc
+v4l2-cci
+ccs-pll
+i2c-qcom-cci
+qcom-camss
+imx576
