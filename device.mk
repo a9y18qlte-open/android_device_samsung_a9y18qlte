@@ -109,6 +109,7 @@ PRODUCT_PACKAGES += \
 # RIL / IMS
 PRODUCT_PACKAGES += \
     libmdmdetect \
+    librmnetctl \
     libsec-ril-shim \
     libsec-ril-dsds-shim \
     qosd \
@@ -298,7 +299,8 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/samsung \
     hardware/qcom-caf/common/libqti-perfd-client \
     hardware/qcom-caf/wlan \
-    hardware/qcom-caf/wlan/qcwcn
+    hardware/qcom-caf/wlan/qcwcn \
+    vendor/qcom/opensource/dataservices
 
 # Doze & Flashlight
 PRODUCT_PACKAGES += \
