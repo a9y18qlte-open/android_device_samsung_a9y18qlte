@@ -269,6 +269,8 @@ blob_fixups: blob_fixups_user_type = {
             '(?s)(<listitem name = "Starlord">(?:(?!</listitem>).)*?<data name="dataformat_ul_data_aggregation_protocol" type="int"> )7( </data>)',
             '\\g<1>5\\g<2>',
         ),
+    'vendor/etc/init/wifi.rc': blob_fixup()
+        .regex_replace('(?ms)^service wpa_supplicant .*?\\n\\n', ''),
     # radio::sec::signalLevelInfosChanged() logs an error on every signal level
     # update while no Samsung radio indication client is registered, which is
     # always the case on AOSP. Drop the log call:
