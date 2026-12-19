@@ -260,7 +260,15 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/data/dsi_config.xml': blob_fixup()
         .fix_xml(),
     'vendor/etc/data/netmgr_config.xml': blob_fixup()
-        .fix_xml(),
+        .fix_xml()
+        .regex_replace(
+            '(?s)(<listitem name = "Starlord">(?:(?!</listitem>).)*?\\n)(      <data name="tc_ul_baserate")',
+            '\\g<1>      <data name="rtm_rmnet_data_enabled" type="int"> 1 </data>\\n\\g<2>',
+        )
+        .regex_replace(
+            '(?s)(<listitem name = "Starlord">(?:(?!</listitem>).)*?<data name="dataformat_ul_data_aggregation_protocol" type="int"> )7( </data>)',
+            '\\g<1>5\\g<2>',
+        ),
     # radio::sec::signalLevelInfosChanged() logs an error on every signal level
     # update while no Samsung radio indication client is registered, which is
     # always the case on AOSP. Drop the log call:
