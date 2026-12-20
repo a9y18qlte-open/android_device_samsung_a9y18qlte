@@ -68,4 +68,5 @@ v4l2-cci
 ccs-pll
 i2c-qcom-cci
 qcom-camss
+dw9807-vcm
 imx576
