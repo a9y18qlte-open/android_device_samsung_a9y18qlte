@@ -16,6 +16,7 @@ TARGET_CAMERA_PROVIDER_HAL := mainline
 TARGET_HEALTH_HAL := none
 TARGET_LIGHT_HAL := none
 TARGET_MEDIA_C2_HAL := v4l2_codec2
+TARGET_PROVIDES_MEDIA_PROFILES := true
 TARGET_POWER_HAL := perfmgr-lineage
 TARGET_SENSORS_HAL := none
 TARGET_SUPPORTS_HARDWARE_BACKED_SECURITY := true
@@ -192,7 +193,8 @@ PRODUCT_COPY_FILES += \
 # Media
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/media/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
-    $(LOCAL_PATH)/configs/media/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml
+    $(LOCAL_PATH)/configs/media/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
+    $(LOCAL_PATH)/configs/media/media_profiles_mainline.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml
 
 # Net
 PRODUCT_PACKAGES += \
