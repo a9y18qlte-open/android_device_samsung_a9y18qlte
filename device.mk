@@ -598,10 +598,6 @@ PRODUCT_PACKAGES += \
     androidx.camera.extensions.impl.a9y18qlte \
     camera_extensions_a9y18qlte.xml
 
-# Flashlight brightness
-PRODUCT_PACKAGES += \
-    FlashControl
-
 # LiveDisplay
 PRODUCT_PACKAGES += \
     vendor.lineage.livedisplay-service.samsung-qcom
