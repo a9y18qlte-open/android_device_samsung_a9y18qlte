@@ -303,9 +303,8 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom-caf/wlan/qcwcn \
     vendor/qcom/opensource/dataservices
 
-# Doze & Flashlight
+# Doze
 PRODUCT_PACKAGES += \
-    FlashControl \
     SamsungDoze
 
 # SP-NDK
