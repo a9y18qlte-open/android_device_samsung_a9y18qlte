@@ -1,5 +1,5 @@
 cc_library_shared {
-    name: "audio.primary.sdm660-a9y18qlte",
+    name: "audio.primary.a9y18qlte",
     // The audio HAL service here is 32-bit only
     compile_multilib: "32",
     relative_install_path: "hw",
@@ -63,7 +63,7 @@ cc_library_shared {
         "sdm660": [
             "-DPLATFORM_MSMFALCON",
             "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=8",
-            "-DSOUND_TRIGGER_PLATFORM_NAME=sdm660",
+            "-DSOUND_TRIGGER_PLATFORM_NAME=a9y18qlte",
         ],
         default: [],
     }),
