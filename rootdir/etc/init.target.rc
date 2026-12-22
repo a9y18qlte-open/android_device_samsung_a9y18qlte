@@ -172,7 +172,6 @@ on boot
     setprop vendor.usb.dpl.inst.name "dpl"
     setprop vendor.usb.qdss.inst.name "qdss"
     write /sys/module/usb_f_qcrndis/parameters/rndis_dl_max_xfer_size 15916
-    setprop sys.usb.configfs 1
 
 #Peripheral manager
 service vendor.per_mgr /system/vendor/bin/pm-service
@@ -476,7 +475,6 @@ on property:init.svc.zygote=restarting
 on charger
     start qcom-post-boot
     start vendor.hvdcp_opti
-    setprop sys.usb.configfs 1
     start power_off_alarm
 
 #
