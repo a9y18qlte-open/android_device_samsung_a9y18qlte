@@ -1,0 +1,377 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: James Nguyen <tienthong2004@gmail.com>
+Date: Wed, 23 Dec 2026 03:00:00 +0700
+Subject: [PATCH] HotwordEnrollment: Run on current Android
+
+The public SoundTrigger fields are gone and Keyphrase takes a Locale.
+The app may only manage models with KEYPHRASE_ENROLLMENT_APPLICATION,
+and the framework and the Google app expect a service rather than only
+an activity.
+
+Assisted-by: LLM
+---
+
+diff --git a/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$1.smali b/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$1.smali
+index bf52a53..4282062 100644
+--- a/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$1.smali
++++ b/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$1.smali
+@@ -142,7 +142,11 @@
+ 
+     move-object v4, v10
+ 
+-    invoke-direct/range {v4 .. v9}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;-><init>(IILjava/lang/String;Ljava/lang/String;[I)V
++    invoke-static {v7}, Ljava/util/Locale;->forLanguageTag(Ljava/lang/String;)Ljava/util/Locale;
++
++    move-result-object v7
++
++    invoke-direct/range {v4 .. v9}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;-><init>(IILjava/util/Locale;Ljava/lang/String;[I)V
+ 
+     aput-object v10, v3, v0
+ 
+diff --git a/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$2.smali b/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$2.smali
+index a36527b..20c4a38 100644
+--- a/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$2.smali
++++ b/smali/com/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$2.smali
+@@ -105,7 +105,9 @@
+     if-eqz v2, :cond_3
+ 
+     .line 250
+-    iget-object v3, v2, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->uuid:Ljava/util/UUID;
++    invoke-virtual {v2}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getUuid()Ljava/util/UUID;
++
++    move-result-object v3
+ 
+     if-nez v3, :cond_2
+ 
+@@ -169,14 +171,20 @@
+ 
+     move-object v5, v11
+ 
+-    invoke-direct/range {v5 .. v10}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;-><init>(IILjava/lang/String;Ljava/lang/String;[I)V
++    invoke-static {v8}, Ljava/util/Locale;->forLanguageTag(Ljava/lang/String;)Ljava/util/Locale;
++
++    move-result-object v8
++
++    invoke-direct/range {v5 .. v10}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;-><init>(IILjava/util/Locale;Ljava/lang/String;[I)V
+ 
+     aput-object v11, v4, v0
+ 
+     .line 262
+     new-instance v0, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;
+ 
+-    iget-object v1, v2, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->uuid:Ljava/util/UUID;
++    invoke-virtual {v2}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getUuid()Ljava/util/UUID;
++
++    move-result-object v1
+ 
+     iget-object v2, p0, Lcom/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment$2;->this$0:Lcom/android/hotwordenrollment/common/EnrollmentActivity$RetainedFragment;
+ 
+diff --git a/smali/com/android/hotwordenrollment/common/EnrollmentService.smali b/smali/com/android/hotwordenrollment/common/EnrollmentService.smali
+new file mode 100644
+index 0000000..a4e332e
+--- /dev/null
++++ b/smali/com/android/hotwordenrollment/common/EnrollmentService.smali
+@@ -0,0 +1,153 @@
++.class public Lcom/android/hotwordenrollment/common/EnrollmentService;
++.super Landroid/app/Service;
++
++.method public constructor <init>()V
++    .locals 0
++    invoke-direct {p0}, Landroid/app/Service;-><init>()V
++    return-void
++.end method
++
++.method public onBind(Landroid/content/Intent;)Landroid/os/IBinder;
++    .locals 1
++    const/4 v0, 0x0
++    return-object v0
++.end method
++
++.method private goForeground()V
++    .locals 5
++    const-string v0, "enrollment"
++    new-instance v1, Landroid/app/NotificationChannel;
++    const/4 v2, 0x2
++    invoke-direct {v1, v0, v0, v2}, Landroid/app/NotificationChannel;-><init>(Ljava/lang/String;Ljava/lang/CharSequence;I)V
++    const-class v2, Landroid/app/NotificationManager;
++    invoke-virtual {p0, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++    move-result-object v2
++    check-cast v2, Landroid/app/NotificationManager;
++    invoke-virtual {v2, v1}, Landroid/app/NotificationManager;->createNotificationChannel(Landroid/app/NotificationChannel;)V
++    new-instance v3, Landroid/app/Notification$Builder;
++    invoke-direct {v3, p0, v0}, Landroid/app/Notification$Builder;-><init>(Landroid/content/Context;Ljava/lang/String;)V
++    const v4, 0x1080041
++    invoke-virtual {v3, v4}, Landroid/app/Notification$Builder;->setSmallIcon(I)Landroid/app/Notification$Builder;
++    invoke-virtual {v3}, Landroid/app/Notification$Builder;->build()Landroid/app/Notification;
++    move-result-object v3
++    const/4 v4, 0x1
++    invoke-virtual {p0, v4, v3}, Landroid/app/Service;->startForeground(ILandroid/app/Notification;)V
++    return-void
++.end method
++
++.method public onStartCommand(Landroid/content/Intent;II)I
++    .locals 15
++    move-object/from16 v0, p0
++    move-object/from16 v1, p1
++    invoke-direct {v0}, Lcom/android/hotwordenrollment/common/EnrollmentService;->goForeground()V
++    const-string v2, "EnrollmentService"
++    if-eqz v1, :done
++
++    :try_start
++    const-string v3, "com.android.intent.extra.VOICE_KEYPHRASE_ACTION"
++    const/4 v4, -0x1
++    invoke-virtual {v1, v3, v4}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
++    move-result v3
++    const-string v4, "com.android.intent.extra.VOICE_KEYPHRASE_HINT_TEXT"
++    invoke-virtual {v1, v4}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v4
++    const-string v5, "com.android.intent.extra.VOICE_KEYPHRASE_LOCALE"
++    invoke-virtual {v1, v5}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v5
++    new-instance v6, Ljava/lang/StringBuilder;
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++    const-string v7, "action="
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v6, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    const-string v7, " hint="
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v6, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    const-string v7, " locale="
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    move-result-object v6
++    invoke-static {v2, v6}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    if-ltz v3, :done
++    if-eqz v4, :done
++    if-eqz v5, :done
++
++    new-instance v6, Lcom/android/hotwordenrollment/common/EnrollmentUtil;
++    invoke-direct {v6, v0}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;-><init>(Landroid/content/Context;)V
++    const/4 v7, 0x2
++    if-ne v3, v7, :enroll
++    invoke-virtual {v6, v5}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->deleteSoundModel(Ljava/lang/String;)Z
++    move-result v7
++    goto :report
++
++    :enroll
++    invoke-virtual {v6, v5}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->readHotwordResource(Ljava/lang/String;)[B
++    move-result-object v7
++    if-eqz v7, :done
++
++    invoke-virtual {v6, v5}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->getSoundModel(Ljava/lang/String;)Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;
++    move-result-object v8
++    if-eqz v8, :newid
++    invoke-virtual {v8}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getUuid()Ljava/util/UUID;
++    move-result-object v8
++    goto :haveid
++    :newid
++    invoke-static {}, Ljava/util/UUID;->randomUUID()Ljava/util/UUID;
++    move-result-object v8
++
++    :haveid
++    const/4 v9, 0x1
++    new-array v10, v9, [I
++    invoke-static {}, Landroid/os/Process;->myUserHandle()Landroid/os/UserHandle;
++    move-result-object v11
++    invoke-virtual {v11}, Landroid/os/UserHandle;->hashCode()I
++    move-result v11
++    const/4 v12, 0x0
++    aput v11, v10, v12
++    move-object v13, v10
++
++    new-instance v9, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++    invoke-virtual {v6}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->getKeyphraseId()I
++    move-result v10
++    invoke-virtual {v6}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->getRecognitionMode()I
++    move-result v11
++    invoke-static {v5}, Ljava/util/Locale;->forLanguageTag(Ljava/lang/String;)Ljava/util/Locale;
++    move-result-object v12
++    move-object v14, v13
++    move-object v13, v4
++    invoke-direct/range {v9 .. v14}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;-><init>(IILjava/util/Locale;Ljava/lang/String;[I)V
++
++    const/4 v10, 0x1
++    new-array v10, v10, [Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++    const/4 v11, 0x0
++    aput-object v9, v10, v11
++    invoke-virtual {v6}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->getVendorUUID()Ljava/util/UUID;
++    move-result-object v11
++    new-instance v9, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;
++    invoke-direct {v9, v8, v11, v7, v10}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;-><init>(Ljava/util/UUID;Ljava/util/UUID;[B[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;)V
++    invoke-virtual {v6, v9}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->addOrUpdateSoundModel(Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;)Z
++    move-result v7
++
++    :report
++    invoke-static {v7}, Ljava/lang/String;->valueOf(Z)Ljava/lang/String;
++    move-result-object v7
++    const-string v8, "result="
++    invoke-virtual {v8, v7}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v7
++    invoke-static {v2, v7}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end
++    .catch Ljava/lang/Exception; {:try_start .. :try_end} :failed
++    goto :done
++
++    :failed
++    move-exception v3
++    const-string v4, "failed"
++    invoke-static {v2, v4, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :done
++    const/4 v3, 0x1
++    invoke-virtual {v0, v3}, Landroid/app/Service;->stopForeground(Z)V
++    invoke-virtual {v0}, Landroid/app/Service;->stopSelf()V
++    const/4 v3, 0x2
++    return v3
++.end method
+diff --git a/smali/com/android/hotwordenrollment/common/EnrollmentUtil.smali b/smali/com/android/hotwordenrollment/common/EnrollmentUtil.smali
+index b0fec7c..f20b5cc 100644
+--- a/smali/com/android/hotwordenrollment/common/EnrollmentUtil.smali
++++ b/smali/com/android/hotwordenrollment/common/EnrollmentUtil.smali
+@@ -521,7 +521,9 @@
+ 
+     .line 255
+     :cond_0
+-    iget-object v1, p1, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->uuid:Ljava/util/UUID;
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getUuid()Ljava/util/UUID;
++
++    move-result-object v1
+ 
+     if-nez v1, :cond_1
+ 
+@@ -534,7 +536,9 @@
+ 
+     .line 259
+     :cond_1
+-    iget-object v1, p1, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->data:[B
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getData()[B
++
++    move-result-object v1
+ 
+     if-nez v1, :cond_2
+ 
+@@ -547,7 +551,9 @@
+ 
+     .line 263
+     :cond_2
+-    iget-object p1, p1, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->keyphrases:[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getKeyphrases()[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++
++    move-result-object p1
+ 
+     if-eqz p1, :cond_a
+ 
+@@ -564,7 +570,9 @@
+     aget-object p1, p1, v0
+ 
+     .line 268
+-    iget v1, p1, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->id:I
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->getId()I
++
++    move-result v1
+ 
+     if-gtz v1, :cond_4
+ 
+@@ -577,7 +585,9 @@
+ 
+     .line 272
+     :cond_4
+-    iget v1, p1, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->recognitionModes:I
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->getRecognitionModes()I
++
++    move-result v1
+ 
+     if-gez v1, :cond_5
+ 
+@@ -590,7 +600,13 @@
+ 
+     .line 276
+     :cond_5
+-    iget-object v1, p1, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->locale:Ljava/lang/String;
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->getLocale()Ljava/util/Locale;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/util/Locale;->toLanguageTag()Ljava/lang/String;
++
++    move-result-object v1
+ 
+     if-nez v1, :cond_6
+ 
+@@ -603,7 +619,9 @@
+ 
+     .line 280
+     :cond_6
+-    iget-object v1, p1, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->text:Ljava/lang/String;
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->getText()Ljava/lang/String;
++
++    move-result-object v1
+ 
+     if-nez v1, :cond_7
+ 
+@@ -616,7 +634,9 @@
+ 
+     .line 284
+     :cond_7
+-    iget-object p1, p1, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->users:[I
++    invoke-virtual {p1}, Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;->getUsers()[I
++
++    move-result-object p1
+ 
+     if-eqz p1, :cond_9
+ 
+diff --git a/smali/com/android/hotwordenrollment/common/StartupReceiver.smali b/smali/com/android/hotwordenrollment/common/StartupReceiver.smali
+index 091fbb9..9b7c001 100644
+--- a/smali/com/android/hotwordenrollment/common/StartupReceiver.smali
++++ b/smali/com/android/hotwordenrollment/common/StartupReceiver.smali
+@@ -155,7 +155,9 @@
+     if-eqz v6, :cond_1
+ 
+     .line 76
+-    iget-object v7, v6, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->keyphrases:[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++    invoke-virtual {v6}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getKeyphrases()[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++
++    move-result-object v7
+ 
+     if-eqz v7, :cond_1
+ 
+@@ -174,14 +176,18 @@
+     .line 82
+     new-instance v7, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;
+ 
+-    iget-object v8, v6, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->uuid:Ljava/util/UUID;
++    invoke-virtual {v6}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getUuid()Ljava/util/UUID;
++
++    move-result-object v8
+ 
+     .line 83
+     invoke-virtual {v0}, Lcom/android/hotwordenrollment/common/EnrollmentUtil;->getVendorUUID()Ljava/util/UUID;
+ 
+     move-result-object v9
+ 
+-    iget-object v6, v6, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->keyphrases:[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++    invoke-virtual {v6}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;->getKeyphrases()[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;
++
++    move-result-object v6
+ 
+     invoke-direct {v7, v8, v9, v4, v6}, Landroid/hardware/soundtrigger/SoundTrigger$KeyphraseSoundModel;-><init>(Ljava/util/UUID;Ljava/util/UUID;[B[Landroid/hardware/soundtrigger/SoundTrigger$Keyphrase;)V
+ 
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 68f364b..ff4d7a1 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3,2 +3,4 @@
+     <uses-permission android:name="android.permission.MANAGE_VOICE_KEYPHRASES"/>
++    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
++    <uses-permission android:name="android.permission.KEYPHRASE_ENROLLMENT_APPLICATION"/>
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+@@ -18,2 +20,8 @@
+         <meta-data android:name="android.voice_enrollment" android:resource="@xml/enrollment_application"/>
++        <service android:name="com.android.hotwordenrollment.common.EnrollmentService" android:exported="true" android:permission="android.permission.MANAGE_VOICE_KEYPHRASES">
++            <intent-filter>
++                <action android:name="com.android.intent.action.MANAGE_VOICE_KEYPHRASES"/>
++                <category android:name="android.intent.category.DEFAULT"/>
++            </intent-filter>
++        </service>
+     </application>
