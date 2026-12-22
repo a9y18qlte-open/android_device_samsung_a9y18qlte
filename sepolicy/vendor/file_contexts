@@ -106,3 +106,5 @@
 # Secure element service from hardware/nxp/secure_element, and the eSE node
 /vendor/bin/hw/android\.hardware\.secure_element@1\.1-service    u:object_r:hal_secure_element_default_exec:s0
 /dev/p61                                                                  u:object_r:secure_element_device:s0
+
+/dev/dbmdx-[0-9]                                                u:object_r:audio_device:s0
