@@ -46,7 +46,7 @@ PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 PRODUCT_PACKAGES += \
     android.hardware.audio.service \
     android.hardware.audio@6.0-impl.a9y18qlte \
-    audio.primary.sdm660-a9y18qlte \
+    audio.primary.a9y18qlte \
     audio.r_submix.default \
     audio.usb.default \
     libaudio-resampler \
@@ -60,7 +60,7 @@ PRODUCT_PACKAGES += \
 $(call soong_config_set,samsungAudioVars,soundbooster_dsp_library,//vendor/samsung/a9y18qlte:lib_SoundBooster_ver950)
 
 PRODUCT_VENDOR_PROPERTIES += \
-    ro.hardware.audio.primary=sdm660-a9y18qlte
+    ro.hardware.audio.primary=a9y18qlte
 
 # Dolby Atmos
 # Settings for the stock libswdap effect.
@@ -566,7 +566,7 @@ PRODUCT_PACKAGES += \
 # Sound trigger (Open-source QTI ST-HAL)
 PRODUCT_PACKAGES += \
     android.hardware.soundtrigger@2.2-impl \
-    sound_trigger.primary.sdm660
+    sound_trigger.primary.a9y18qlte
 
 # Thermal
 PRODUCT_PACKAGES += \
