@@ -343,7 +343,6 @@ PRODUCT_PACKAGES += \
     qca6234-service.sh \
     init.a9y18qlte.rc \
     init.carrier.rc \
-    init.msm.usb.configfs.rc \
     init.qcom.factory.rc \
     init.qcom.rc \
     init.qcom.usb.rc \
@@ -578,7 +577,9 @@ PRODUCT_PACKAGES += \
 # USB
 # USB-C port and role control through /sys/class/typec (S2MM005 CCIC).
 PRODUCT_PACKAGES += \
-    android.hardware.usb-service.samsung
+    android.hardware.usb-service.samsung \
+    android.hardware.usb.gadget-service.qti \
+    usb_compositions.conf
 
 # Camera
 PRODUCT_PACKAGES += \
@@ -593,10 +594,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     androidx.camera.extensions.impl.a9y18qlte \
     camera_extensions_a9y18qlte.xml
-
-# Flashlight brightness
-PRODUCT_PACKAGES += \
-    FlashControl
 
 # LiveDisplay
 PRODUCT_PACKAGES += \
