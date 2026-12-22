@@ -234,3 +234,78 @@ on post-fs-data
     mkdir /efs/DAK 0775 system system
     restorecon_recursive /efs/DAK
     mkdir /data/vendor/gatekeeper 0770 system system
+
+on boot
+    chown system audio /sys/class/voicep/dbmdx/io_addr
+    chmod 0660 /sys/class/voicep/dbmdx/io_addr
+    chown system audio /sys/class/voicep/dbmdx/io_value
+    chmod 0660 /sys/class/voicep/dbmdx/io_value
+    chown system audio /sys/class/voicep/dbmdx/param
+    chmod 0660 /sys/class/voicep/dbmdx/param
+    chown system audio /sys/class/voicep/dbmdx/raw_cmd
+    chmod 0660 /sys/class/voicep/dbmdx/raw_cmd
+    chown system audio /sys/class/voicep/dbmdx/va_amodel_options
+    chmod 0660 /sys/class/voicep/dbmdx/va_amodel_options
+    chown system audio /sys/class/voicep/dbmdx/va_analog_micgain
+    chmod 0660 /sys/class/voicep/dbmdx/va_analog_micgain
+    chown system audio /sys/class/voicep/dbmdx/va_audioconv
+    chmod 0660 /sys/class/voicep/dbmdx/va_audioconv
+    chown system audio /sys/class/voicep/dbmdx/va_backlog_size
+    chmod 0660 /sys/class/voicep/dbmdx/va_backlog_size
+    chown system audio /sys/class/voicep/dbmdx/va_boot_options
+    chmod 0660 /sys/class/voicep/dbmdx/va_boot_options
+    chown system audio /sys/class/voicep/dbmdx/va_buffsize
+    chmod 0660 /sys/class/voicep/dbmdx/va_buffsize
+    chown system audio /sys/class/voicep/dbmdx/va_capture_on_detect
+    chmod 0660 /sys/class/voicep/dbmdx/va_capture_on_detect
+    chown system audio /sys/class/voicep/dbmdx/va_cfg_values
+    chmod 0660 /sys/class/voicep/dbmdx/va_cfg_values
+    chown system audio /sys/class/voicep/dbmdx/va_clockcfg
+    chmod 0660 /sys/class/voicep/dbmdx/va_clockcfg
+    chown system audio /sys/class/voicep/dbmdx/va_debug
+    chmod 0660 /sys/class/voicep/dbmdx/va_debug
+    chown system audio /sys/class/voicep/dbmdx/va_detection_after_buffering
+    chmod 0660 /sys/class/voicep/dbmdx/va_detection_after_buffering
+    chown system audio /sys/class/voicep/dbmdx/va_detection_buffer_channels
+    chmod 0660 /sys/class/voicep/dbmdx/va_detection_buffer_channels
+    chown system audio /sys/class/voicep/dbmdx/va_digital_gain
+    chmod 0660 /sys/class/voicep/dbmdx/va_digital_gain
+    chown system audio /sys/class/voicep/dbmdx/va_disable_recovery
+    chmod 0660 /sys/class/voicep/dbmdx/va_disable_recovery
+    chown system audio /sys/class/voicep/dbmdx/va_load_amodel
+    chmod 0660 /sys/class/voicep/dbmdx/va_load_amodel
+    chown system audio /sys/class/voicep/dbmdx/va_max_detection_buffer_size
+    chmod 0660 /sys/class/voicep/dbmdx/va_max_detection_buffer_size
+    chown system audio /sys/class/voicep/dbmdx/va_mic_cfg
+    chmod 0660 /sys/class/voicep/dbmdx/va_mic_cfg
+    chown system audio /sys/class/voicep/dbmdx/va_mic_mode
+    chmod 0660 /sys/class/voicep/dbmdx/va_mic_mode
+    chown system audio /sys/class/voicep/dbmdx/va_min_samples_chunk_size
+    chmod 0660 /sys/class/voicep/dbmdx/va_min_samples_chunk_size
+    chown system audio /sys/class/voicep/dbmdx/va_okg_amodel_enable
+    chmod 0660 /sys/class/voicep/dbmdx/va_okg_amodel_enable
+    chown system audio /sys/class/voicep/dbmdx/va_opmode
+    chmod 0660 /sys/class/voicep/dbmdx/va_opmode
+    chown system audio /sys/class/voicep/dbmdx/va_rsize
+    chmod 0660 /sys/class/voicep/dbmdx/va_rsize
+    chown system audio /sys/class/voicep/dbmdx/va_rxsize
+    chmod 0660 /sys/class/voicep/dbmdx/va_rxsize
+    chown system audio /sys/class/voicep/dbmdx/va_speed_cfg
+    chmod 0660 /sys/class/voicep/dbmdx/va_speed_cfg
+    chown system audio /sys/class/voicep/dbmdx/va_trigger_level
+    chmod 0660 /sys/class/voicep/dbmdx/va_trigger_level
+    chown system audio /sys/class/voicep/dbmdx/va_verif_level
+    chmod 0660 /sys/class/voicep/dbmdx/va_verif_level
+    chown system audio /sys/class/voicep/dbmdx/va_wsize
+    chmod 0660 /sys/class/voicep/dbmdx/va_wsize
+    chown system audio /sys/class/voicep/dbmdx/wakeup
+    chmod 0660 /sys/class/voicep/dbmdx/wakeup
+    chown system audio /sys/class/voicep/dbmdx/dump
+    chown system audio /sys/class/voicep/dbmdx/dump_cur_state
+    chown system audio /sys/class/voicep/dbmdx/fwver
+    chown system audio /sys/class/voicep/dbmdx/power_mode
+    chown system audio /sys/class/voicep/dbmdx/va_buffsmps
+    chown system audio /sys/class/voicep/dbmdx/va_cur_opmode
+    chown system audio /sys/class/voicep/dbmdx/va_dump_regs
+    chown system audio /sys/class/voicep/dbmdx/va_max_sample
+    write /sys/class/voicep/dbmdx/reboot va
