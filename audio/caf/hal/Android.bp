@@ -1,5 +1,5 @@
 cc_library_shared {
-    name: "audio.primary.sdm660-a9y18qlte",
+    name: "audio.primary.a9y18qlte",
     // The audio HAL service here is 32-bit only
     compile_multilib: "32",
     relative_install_path: "hw",

@@ -64,7 +64,7 @@ struct q_phrase_event {
 #define SLOTS 16
 
 #define STOCK_HAL "/vendor/lib/hw/sound_trigger.primary.dbmdx.so"
-#define AUDIO_HAL "/vendor/lib/hw/audio.primary.sdm660-a9y18qlte.so"
+#define AUDIO_HAL "/vendor/lib/hw/audio.primary.a9y18qlte.so"
 
 enum {
     AUDIO_EVENT_STOP_LAB = 4,
