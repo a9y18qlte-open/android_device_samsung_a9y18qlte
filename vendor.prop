@@ -135,6 +135,9 @@ zygote.critical_window.minute=10
 # FUSE passthrough
 persist.sys.fuse.passthrough.enable=true
 
+# Sound trigger
+ro.hardware.sound_trigger.primary=a9y18qlte
+
 # USB
 persist.vendor.usb.config.extra=none
 sys.usb.mtp.batchcancel=1
