@@ -54,7 +54,6 @@ mac80211
 ath
 ath10k_core
 ath10k_snoc
-pwrseq-core
 bluetooth
 btbcm
 btqca

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-     Mixer paths for the a9y18qlte mainline (6.18 ACK) sound card, used by
+     Mixer paths for the a9y18qlte mainline (7.3 ACK) sound card, used by
      audio.primary.mainline.
 
      PCM 0 (MultiMedia1) is playback, PCM 1 (MultiMedia2) is capture.
      Speaker: TFA9872 on tertiary MI2S. Earpiece, headphones and mics: PM660L
-     internal codec on INT0_MI2S_RX / INT3_MI2S_TX. Codec sequences follow the
+     internal codec on LPI_MI2S_RX_0 / LPI_MI2S_TX_3. Codec sequences follow the
      sdm660-mainline UCM for the same codec (Xiaomi lavender) and the stock
      A9 mixer_paths (main mic DMIC2 and top mic DMIC3 as a stereo pair,
      headset mic AMIC2 via ADC2 INP2).
@@ -13,17 +13,17 @@
 <mixer>
     <!-- Initial state, restored by audio_route_reset() -->
     <ctl name="TERT_MI2S_RX Audio Mixer MultiMedia1" value="0" />
-    <ctl name="INT0_MI2S_RX Audio Mixer MultiMedia1" value="0" />
-    <ctl name="MultiMedia2 Mixer INT3_MI2S_TX" value="0" />
+    <ctl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia1" value="0" />
+    <ctl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="0" />
     <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode1" value="0" />
-    <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode1" value="0" />
-    <ctl name="VoiceMMode1 Capture Mixer INT3_MI2S_TX" value="0" />
+    <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode1" value="0" />
+    <ctl name="VoiceMMode1 Capture Mixer LPI_MI2S_TX_3" value="0" />
     <ctl name="TERT_MI2S_RX Voice Mixer CS-Voice" value="0" />
-    <ctl name="INT0_MI2S_RX Voice Mixer CS-Voice" value="0" />
-    <ctl name="CS-Voice Capture Mixer INT3_MI2S_TX" value="0" />
+    <ctl name="LPI_MI2S_RX_0 Voice Mixer CS-Voice" value="0" />
+    <ctl name="CS-Voice Capture Mixer LPI_MI2S_TX_3" value="0" />
     <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode2" value="0" />
-    <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="0" />
-    <ctl name="VoiceMMode2 Capture Mixer INT3_MI2S_TX" value="0" />
+    <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode2" value="0" />
+    <ctl name="VoiceMMode2 Capture Mixer LPI_MI2S_TX_3" value="0" />
 
     <ctl name="RDAC2 MUX" value="RX2" />
     <ctl name="Digital RX1 MIX1 INP1" value="ZERO" />
@@ -49,13 +49,13 @@
     </path>
 
     <path name="earpiece">
-        <ctl name="INT0_MI2S_RX Audio Mixer MultiMedia1" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia1" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
         <ctl name="EAR_S" value="Switch" />
     </path>
 
     <path name="headphones">
-        <ctl name="INT0_MI2S_RX Audio Mixer MultiMedia1" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia1" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
         <ctl name="Digital RX2 MIX1 INP1" value="RX2" />
         <ctl name="HPHL" value="Switch" />
@@ -64,7 +64,7 @@
 
     <!-- Input devices -->
     <path name="main-mic">
-        <ctl name="MultiMedia2 Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="1" />
         <ctl name="Digital CIC1 MUX" value="DMIC" />
         <ctl name="Digital DEC1 MUX" value="DMIC2" />
         <ctl name="Digital TX1 Digital Volume" value="110" />
@@ -75,7 +75,7 @@
     </path>
 
     <path name="headset-mic">
-        <ctl name="MultiMedia2 Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="1" />
         <ctl name="Digital CIC1 MUX" value="AMIC" />
         <ctl name="Digital DEC1 MUX" value="ADC2" />
         <ctl name="ADC2 MUX" value="INP2" />
@@ -89,17 +89,17 @@
     </path>
 
     <path name="voice-earpiece">
-        <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode1" value="1" />
-        <ctl name="INT0_MI2S_RX Voice Mixer CS-Voice" value="1" />
-        <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode1" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Voice Mixer CS-Voice" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode2" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
         <ctl name="EAR_S" value="Switch" />
     </path>
 
     <path name="voice-headphones">
-        <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode1" value="1" />
-        <ctl name="INT0_MI2S_RX Voice Mixer CS-Voice" value="1" />
-        <ctl name="INT0_MI2S_RX Voice Mixer VoiceMMode2" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode1" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Voice Mixer CS-Voice" value="1" />
+        <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode2" value="1" />
         <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
         <ctl name="Digital RX2 MIX1 INP1" value="RX2" />
         <ctl name="HPHL" value="Switch" />
@@ -107,9 +107,9 @@
     </path>
 
     <path name="voice-main-mic">
-        <ctl name="VoiceMMode1 Capture Mixer INT3_MI2S_TX" value="1" />
-        <ctl name="CS-Voice Capture Mixer INT3_MI2S_TX" value="1" />
-        <ctl name="VoiceMMode2 Capture Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="VoiceMMode1 Capture Mixer LPI_MI2S_TX_3" value="1" />
+        <ctl name="CS-Voice Capture Mixer LPI_MI2S_TX_3" value="1" />
+        <ctl name="VoiceMMode2 Capture Mixer LPI_MI2S_TX_3" value="1" />
         <ctl name="Digital CIC1 MUX" value="DMIC" />
         <ctl name="Digital DEC1 MUX" value="DMIC2" />
         <ctl name="Digital TX1 Digital Volume" value="110" />
@@ -119,9 +119,9 @@
     </path>
 
     <path name="voice-headset-mic">
-        <ctl name="VoiceMMode1 Capture Mixer INT3_MI2S_TX" value="1" />
-        <ctl name="CS-Voice Capture Mixer INT3_MI2S_TX" value="1" />
-        <ctl name="VoiceMMode2 Capture Mixer INT3_MI2S_TX" value="1" />
+        <ctl name="VoiceMMode1 Capture Mixer LPI_MI2S_TX_3" value="1" />
+        <ctl name="CS-Voice Capture Mixer LPI_MI2S_TX_3" value="1" />
+        <ctl name="VoiceMMode2 Capture Mixer LPI_MI2S_TX_3" value="1" />
         <ctl name="Digital CIC1 MUX" value="AMIC" />
         <ctl name="Digital DEC1 MUX" value="ADC2" />
         <ctl name="ADC2 MUX" value="INP2" />

@@ -93,11 +93,11 @@ BOARD_KERNEL_CMDLINE := \
 
 TARGET_KERNEL_SOURCE := kernel/samsung/a9y18qlte-ack
 TARGET_KERNEL_CONFIG := gki_defconfig a9y18qlte_gki.config
-TARGET_KERNEL_VERSION := 6.18
+TARGET_KERNEL_VERSION := 7.3
 TARGET_KERNEL_LLVM_BINUTILS := true
 TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1 LLVM_IAS=1 DTC_FLAGS=-@
 
-# Kernel modules (modular ACK 6.18 build)
+# Kernel modules (modular ACK 7.3 build)
 BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD := \
     $(strip $(shell cat $(DEVICE_PATH)/modprobe/modules.load.drm)) \
     $(strip $(shell cat $(DEVICE_PATH)/modprobe/modules.load.touchscreen))
