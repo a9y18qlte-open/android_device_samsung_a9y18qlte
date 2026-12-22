@@ -562,7 +562,7 @@ PRODUCT_PACKAGES += \
 # Sound trigger (Open-source QTI ST-HAL)
 PRODUCT_PACKAGES += \
     android.hardware.soundtrigger@2.2-impl \
-    sound_trigger.primary.sdm660
+    sound_trigger.primary.a9y18qlte
 
 # Thermal
 PRODUCT_PACKAGES += \
