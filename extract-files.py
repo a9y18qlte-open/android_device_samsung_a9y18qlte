@@ -271,6 +271,11 @@ blob_fixups: blob_fixups_user_type = {
     # define; init rejects the whole service over an unknown group.
     'vendor/etc/init/android.hardware.gnss@2.0-service-qti.rc': blob_fixup()
         .regex_replace(' vendor_qti_diag', ''),
+    (
+        'system/priv-app/HotwordEnrollmentOKGoogleExTL3210/HotwordEnrollmentOKGoogleExTL3210.apk',
+        'system/priv-app/HotwordEnrollmentXGoogleExTL3210/HotwordEnrollmentXGoogleExTL3210.apk',
+    ): blob_fixup()
+        .apktool_patch('blob-patches/HotwordEnrollment'),
     'vendor/lib/hw/sound_trigger.primary.dbmdx.so': blob_fixup()
         .fix_soname(),
     # Samsung framework classes, the precise data connection action and the
