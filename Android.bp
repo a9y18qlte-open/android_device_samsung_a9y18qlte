@@ -68,16 +68,10 @@ install_symlink {
     symlink_target: "/mnt/vendor/efs/FactoryApp/sensors/sns.reg",
 }
 
+// The files themselves would clash with those of linux-firmware-mainline.
 install_symlink {
-    name: "firmware_qca_crbtfw21_symlink",
+    name: "firmware_qca_symlink",
     vendor: true,
-    installed_location: "firmware/qca/crbtfw21.tlv",
-    symlink_target: "/vendor/firmware/crbtfw21.tlv",
-}
-
-install_symlink {
-    name: "firmware_qca_crnv21_symlink",
-    vendor: true,
-    installed_location: "firmware/qca/crnv21.bin",
-    symlink_target: "/vendor/firmware/crnv21.bin",
+    installed_location: "firmware/qca",
+    symlink_target: "/vendor/firmware",
 }

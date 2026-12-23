@@ -152,8 +152,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_PACKAGES += \
     firmware_ap_symlink \
     firmware_modem_symlink \
-    firmware_qca_crbtfw21_symlink \
-    firmware_qca_crnv21_symlink
+    firmware_qca_symlink
 
 # FM
 PRODUCT_PACKAGES += \
