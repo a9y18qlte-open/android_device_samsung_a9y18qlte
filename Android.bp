@@ -67,3 +67,17 @@ install_symlink {
     installed_location: "firmware/qcom/sensors/sns.reg",
     symlink_target: "/mnt/vendor/efs/FactoryApp/sensors/sns.reg",
 }
+
+install_symlink {
+    name: "firmware_qca_crbtfw21_symlink",
+    vendor: true,
+    installed_location: "firmware/qca/crbtfw21.tlv",
+    symlink_target: "/vendor/firmware/crbtfw21.tlv",
+}
+
+install_symlink {
+    name: "firmware_qca_crnv21_symlink",
+    vendor: true,
+    installed_location: "firmware/qca/crnv21.bin",
+    symlink_target: "/vendor/firmware/crnv21.bin",
+}
