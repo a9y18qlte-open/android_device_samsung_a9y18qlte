@@ -59,3 +59,4 @@ ro.vendor.camera.res.fmq.size    u:object_r:camera_config_prop:s0
 # Extended Samsung RIL properties
 persist.ril.                     u:object_r:samsung_ril_prop:s0
 mdc.                             u:object_r:samsung_ril_prop:s0
+persist.vendor.widevine.    u:object_r:vendor_widevine_prop:s0

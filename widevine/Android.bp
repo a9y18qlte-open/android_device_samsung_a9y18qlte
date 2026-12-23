@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+
+cc_defaults {
+    name: "a9y18qlte_widevine_defaults",
+    cflags: ["-fvisibility=hidden", "-Wall", "-Wextra", "-Werror"],
+    shared_libs: ["liblog"],
+    vendor: true,
+}
+
+// liboemcrypto is linked against these two in place of libQSEEComAPI and
+// libcpion. The service that loads it is a 32-bit one.
+cc_library_shared {
+    name: "libQSEEComWidevine",
+    defaults: ["a9y18qlte_widevine_defaults"],
+    srcs: ["widevine_qsee.c"],
+    compile_multilib: "32",
+}
+
+cc_library_shared {
+    name: "libcpion_widevine",
+    defaults: ["a9y18qlte_widevine_defaults"],
+    srcs: ["widevine_ion.c"],
+    compile_multilib: "32",
+}
+
+cc_binary {
+    name: "widevine_files",
+    defaults: ["a9y18qlte_widevine_defaults"],
+    srcs: ["widevine_files.c"],
+    init_rc: ["widevine_files.rc"],
+}

@@ -9,6 +9,8 @@ modalias_handling enabled
 # TrustZone / TEE mainline transports
 /dev/qcom_skeymast        0660   system     system
 /dev/qcom_fingerprint     0660   system     system
+/dev/qcom_widevine        0660   media      system
+/dev/qcom_qsee_listener   0660   system     system
 /dev/esfp0                0660   system     system
 
 # Audio (ACDB / Q6Voice)

@@ -434,6 +434,12 @@ PRODUCT_PACKAGES += \
     libfp_sensortest_shim \
     android.hardware.usb-service.samsung
 
+# Widevine L1: the trusted app over the mainline kernel, and its file service
+PRODUCT_PACKAGES += \
+    libQSEEComWidevine \
+    libcpion_widevine \
+    widevine_files
+
 # Generic AOSP libraries/tools expected by Android 10 vendor blobs
 PRODUCT_PACKAGES += \
     cplay \

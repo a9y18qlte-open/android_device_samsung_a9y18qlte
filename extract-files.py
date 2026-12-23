@@ -372,6 +372,10 @@ blob_fixups: blob_fixups_user_type = {
     # namespace.
     'vendor/bin/hw/android.hardware.drm@1.2-service.widevine': blob_fixup()
         .remove_needed('libbinder.so'),
+    # The mainline kernel has neither /dev/qseecom nor /dev/ion.
+    'vendor/lib/liboemcrypto.so': blob_fixup()
+        .replace_needed('libQSEEComAPI.so', 'libQSEEComWidevine.so')
+        .replace_needed('libcpion.so', 'libcpion_widevine.so'),
     # It links the factory self-test library of every fingerprint sensor vendor;
     # only the Egis one exists here, so libfp_sensortest_shim stands in for the
     # Goodix, Qualcomm and Synaptics ones.

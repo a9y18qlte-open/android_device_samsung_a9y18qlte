@@ -1,0 +1,9 @@
+on post-fs-data
+    mkdir /data/vendor/widevine 0700 system system
+    start vendor.widevine_files
+
+# Not a class member: without the trusted app or its files, Widevine is L3.
+service vendor.widevine_files /vendor/bin/widevine_files
+    user system
+    group system
+    disabled

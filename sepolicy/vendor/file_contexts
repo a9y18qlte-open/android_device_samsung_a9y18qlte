@@ -24,6 +24,14 @@
 /dev/qcom_fingerprint                                               u:object_r:qcom_fingerprint_device:s0
 /dev/qcom_skeymast                                                  u:object_r:qcom_skeymast_device:s0
 
+# Widevine L1. See qcom_widevine.te.
+/dev/qcom_widevine                                                  u:object_r:qcom_widevine_device:s0
+/dev/qcom_qsee_listener                                             u:object_r:qcom_qsee_listener_device:s0
+/data/vendor/widevine(/.*)?                                         u:object_r:widevine_vendor_data_file:s0
+/data/vendor/mediadrm(/.*)?                                         u:object_r:mediadrm_vendor_data_file:s0
+/(vendor|system/vendor)/bin/widevine_files                          u:object_r:widevine_files_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.2-service\.widevine    u:object_r:hal_drm_widevine_exec:s0
+
 # Graphics allocator passthrough HAL. Mapped into every drawing process, so on
 # the generic vendor_file type it denied six domains at once. See
 # platform_fixes.te.
