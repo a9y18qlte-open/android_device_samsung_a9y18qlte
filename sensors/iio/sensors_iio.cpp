@@ -10,6 +10,7 @@
 #include <fcntl.h>
 #include <hardware/hardware.h>
 #include <hardware/sensors.h>
+#include <linux/qrtr.h>
 #include <log/log.h>
 #include <poll.h>
 #include <stdint.h>
@@ -17,6 +18,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/eventfd.h>
+#include <sys/socket.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -34,6 +37,13 @@ constexpr int kMaxDiscoveryWaitMs = 10000;
 constexpr int kDiscoveryPollMs = 100;
 constexpr int kDiscoverySettleMs = 500;
 constexpr float kProxFarCm = 5.0f;
+
+// QMI service of the DSP's wake-up motion detector (SNS_SAM_WAKE_UP_MOTION_SVC)
+constexpr uint32_t kWakeUpMotionService = 0x165;
+constexpr uint16_t kSamCancel = 0x00;
+constexpr uint16_t kSamEnable = 0x02;
+constexpr uint16_t kSamReportInd = 0x05;
+constexpr size_t kQmiHeaderSize = 7;
 constexpr float kDefaultSmgrScale = 1.0f / 65536.0f;
 
 enum class IioSensorKind {
@@ -89,6 +99,7 @@ struct VirtualSensor {
     bool enabled = false;
     int req_freq_hz = 25;
     int64_t last_emit_ns = 0;
+    int dsp_fd = -1;           // detected by the DSP instead of from dep_hw_idx
 };
 
 struct MotionDetectorState {
@@ -99,7 +110,17 @@ struct MotionDetectorState {
     int64_t last_step_ns = 0;
     uint64_t step_count = 0;
 
-    // Significant motion / tilt / pickup
+    // Pick-up
+    float grav[3] = {};        // low-pass filtered acceleration
+    float rest[3] = {};        // gravity while the phone last lay still
+    bool has_grav = false;
+    bool has_rest = false;
+    int64_t last_sample_ns = 0;
+    int64_t still_since_ns = 0;
+    int64_t last_still_ns = 0;
+    int pickup_hits = 0;
+
+    // Significant motion / tilt
     float ref_x = 0.0f, ref_y = 0.0f, ref_z = 9.81f;
     bool has_ref = false;
     int64_t last_sig_ns = 0;
@@ -477,6 +498,90 @@ void discover_sensors_locked(HalState& st) {
     st.discovered = true;
 }
 
+bool find_dsp_service(uint32_t service, struct sockaddr_qrtr* addr) {
+    int fd = socket(AF_QIPCRTR, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) return false;
+
+    struct timeval timeout = {.tv_sec = 0, .tv_usec = 500000};
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+
+    struct sockaddr_qrtr ctrl = {};
+    socklen_t len = sizeof(ctrl);
+    bool found = false;
+    if (getsockname(fd, reinterpret_cast<struct sockaddr*>(&ctrl), &len) == 0) {
+        ctrl.sq_port = QRTR_PORT_CTRL;
+        struct qrtr_ctrl_pkt pkt = {};
+        pkt.cmd = QRTR_TYPE_NEW_LOOKUP;
+        pkt.server.service = service;
+        sendto(fd, &pkt, sizeof(pkt), 0, reinterpret_cast<struct sockaddr*>(&ctrl), sizeof(ctrl));
+        // An empty entry ends the list
+        while (!found && recv(fd, &pkt, sizeof(pkt), 0) == static_cast<ssize_t>(sizeof(pkt)) &&
+               pkt.cmd == QRTR_TYPE_NEW_SERVER && pkt.server.service != 0) {
+            if (pkt.server.service != service) continue;
+            *addr = {.sq_family = AF_QIPCRTR,
+                     .sq_node = pkt.server.node,
+                     .sq_port = pkt.server.port};
+            found = true;
+        }
+    }
+    close(fd);
+    return found;
+}
+
+// Returns the value of a QMI TLV, or nullptr
+const uint8_t* find_tlv(const uint8_t* msg, size_t size, uint8_t type, size_t min_len) {
+    size_t pos = kQmiHeaderSize;
+    while (pos + 3 <= size) {
+        size_t len = msg[pos + 1] | (msg[pos + 2] << 8);
+        if (pos + 3 + len > size) break;
+        if (msg[pos] == type) return len >= min_len ? &msg[pos + 3] : nullptr;
+        pos += 3 + len;
+    }
+    return nullptr;
+}
+
+// Turns on a detector on the DSP, returns the socket it reports to or -1
+int enable_dsp_detector(uint32_t service) {
+    struct sockaddr_qrtr addr;
+    if (!find_dsp_service(service, &addr)) return -1;
+
+    int fd = socket(AF_QIPCRTR, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) return -1;
+    struct timeval timeout = {.tv_sec = 0, .tv_usec = 500000};
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+
+    const uint8_t req[] = {
+        0, 1, 0, kSamEnable, 0, 8, 0,
+        // Notify suspend: application processor, send reports while it is suspended
+        0x10, 5, 0, 0, 0, 0, 0, 1,
+    };
+    uint8_t resp[64];
+    ssize_t n = -1;
+    if (sendto(fd, req, sizeof(req), 0, reinterpret_cast<struct sockaddr*>(&addr),
+               sizeof(addr)) == static_cast<ssize_t>(sizeof(req))) {
+        n = recv(fd, resp, sizeof(resp), 0);
+    }
+    const uint8_t* result = n > 0 ? find_tlv(resp, n, 0x02, 2) : nullptr;
+    if (!result || result[0] != 0 || resp[3] != kSamEnable) {
+        ALOGE("Failed to enable DSP detector 0x%x", service);
+        close(fd);
+        return -1;
+    }
+    return fd;
+}
+
+void disable_dsp_detector(uint32_t service, VirtualSensor* vs) {
+    if (vs->dsp_fd < 0) return;
+    struct sockaddr_qrtr addr;
+    if (find_dsp_service(service, &addr)) {
+        const uint8_t req[] = {0, 2, 0, kSamCancel, 0, 0, 0};
+        sendto(vs->dsp_fd, req, sizeof(req), 0, reinterpret_cast<struct sockaddr*>(&addr),
+               sizeof(addr));
+    }
+    close(vs->dsp_fd);
+    vs->dsp_fd = -1;
+}
+
 void wake_poll(HalState& st) {
     if (st.wake_fd >= 0) {
         uint64_t one = 1;
@@ -488,7 +593,7 @@ int compute_target_freq(const HalState& st, int hw_idx) {
     const auto& hw = st.iio_sensors[hw_idx];
     int target = hw.direct_enabled ? hw.cur_freq_hz : 1;
     for (const auto& vs : st.virtual_sensors) {
-        if (vs.enabled && vs.dep_hw_idx == hw_idx) {
+        if (vs.enabled && vs.dsp_fd < 0 && vs.dep_hw_idx == hw_idx) {
             target = std::max(target, vs.req_freq_hz);
         }
     }
@@ -499,7 +604,7 @@ int sync_hw_sensor_locked(HalState& st, int hw_idx) {
     auto& s = st.iio_sensors[hw_idx];
     int users = s.direct_enabled ? 1 : 0;
     for (const auto& vs : st.virtual_sensors) {
-        if (vs.enabled && vs.dep_hw_idx == hw_idx) ++users;
+        if (vs.enabled && vs.dsp_fd < 0 && vs.dep_hw_idx == hw_idx) ++users;
     }
 
     if (users > 0 && s.fd < 0) {
@@ -563,10 +668,19 @@ int iio_activate(struct sensors_poll_device_t*, int sensor_handle, int enabled) 
             st.pending_events.push(ev);
         }
         if (en && (vs.kind == VirtualKind::SIGNIFICANT_MOTION ||
-                   vs.kind == VirtualKind::TILT_DETECTOR ||
-                   vs.kind == VirtualKind::PICK_UP_GESTURE)) {
+                   vs.kind == VirtualKind::TILT_DETECTOR)) {
             st.motion.has_ref = false;
             st.motion.motion_hits = 0;
+        }
+        if (vs.kind == VirtualKind::PICK_UP_GESTURE) {
+            // The DSP also works while we are suspended
+            if (en) {
+                vs.dsp_fd = enable_dsp_detector(kWakeUpMotionService);
+            } else {
+                disable_dsp_detector(kWakeUpMotionService, &vs);
+            }
+            st.motion.has_grav = false;
+            st.motion.has_rest = false;
         }
         int ret = sync_hw_sensor_locked(st, vs.dep_hw_idx);
         wake_poll(st);
@@ -729,6 +843,84 @@ bool decode_frame(const IioSensor& s, const uint8_t* frame, sensors_event_t* ev)
     return false;
 }
 
+// The phone lay still and was then tilted by more than 25 degrees into a position to look at it
+bool detect_pickup(MotionDetectorState& m, float ax, float ay, float az, int64_t now) {
+    const float a[3] = {ax, ay, az};
+    if (!m.has_grav || now - m.last_sample_ns > 1000000000LL) {
+        memcpy(m.grav, a, sizeof(a));
+        m.has_grav = true;
+        m.has_rest = false;
+        m.still_since_ns = now;
+        m.last_sample_ns = now;
+        m.pickup_hits = 0;
+        return false;
+    }
+
+    const float dt = (now - m.last_sample_ns) / 1e9f;
+    const float alpha = dt / (0.15f + dt);
+    m.last_sample_ns = now;
+    bool still = true;
+    for (int i = 0; i < 3; ++i) {
+        if (std::fabs(a[i] - m.grav[i]) > 0.4f) still = false;
+        m.grav[i] += alpha * (a[i] - m.grav[i]);
+    }
+
+    if (!still) {
+        m.still_since_ns = now;
+    } else if (now - m.still_since_ns > 600000000LL) {
+        memcpy(m.rest, m.grav, sizeof(m.rest));
+        m.has_rest = true;
+        m.last_still_ns = now;
+        m.pickup_hits = 0;
+        return false;
+    }
+    if (!m.has_rest || now - m.last_still_ns > 3000000000LL) {
+        m.pickup_hits = 0;
+        return false;
+    }
+
+    float dot = 0.0f, grav_sq = 0.0f, rest_sq = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        dot += m.grav[i] * m.rest[i];
+        grav_sq += m.grav[i] * m.grav[i];
+        rest_sq += m.rest[i] * m.rest[i];
+    }
+    const float cos_angle = dot / std::sqrt(std::max(grav_sq * rest_sq, 1.0f));
+    // The top edge has to go up, or putting the phone down would count too
+    const bool viewing = m.grav[1] > 2.0f && m.grav[1] - m.rest[1] > 2.0f && m.grav[2] > 0.0f &&
+                         std::fabs(m.grav[0]) < 7.0f;
+    m.pickup_hits = (cos_angle < 0.906f && viewing) ? m.pickup_hits + 1 : 0;
+    return m.pickup_hits >= 3;
+}
+
+// The DSP reported to the socket of a detector
+void handle_dsp_report_locked(HalState& st, VirtualSensor& vs) {
+    uint8_t msg[64];
+    ssize_t n = recv(vs.dsp_fd, msg, sizeof(msg), MSG_DONTWAIT);
+    if (n < 0) {
+        if (errno == EAGAIN || errno == EINTR) return;
+        // The DSP went away, continue with the accelerometer
+        ALOGE("Lost the DSP detector: %s", strerror(errno));
+        close(vs.dsp_fd);
+        vs.dsp_fd = -1;
+        sync_hw_sensor_locked(st, vs.dep_hw_idx);
+        return;
+    }
+    if (n < static_cast<ssize_t>(kQmiHeaderSize) || msg[0] != 4 || msg[3] != kSamReportInd) return;
+    const uint8_t* state = find_tlv(msg, n, 0x03, 4);
+    if (!state || state[0] != 1) return;
+
+    sensors_event_t ev = {};
+    ev.version = sizeof(sensors_event_t);
+    ev.sensor = vs.handle;
+    ev.type = SENSOR_TYPE_PICK_UP_GESTURE;
+    ev.timestamp = get_boottime_ns();
+    ev.data[0] = 1.0f;
+    st.pending_events.push(ev);
+    vs.enabled = false;
+    disable_dsp_detector(kWakeUpMotionService, &vs);
+}
+
 void process_virtual_sensors_locked(HalState& st, int hw_idx, const sensors_event_t& hw_ev) {
     const auto& hw = st.iio_sensors[hw_idx];
     bool step_detected = false;
@@ -756,7 +948,7 @@ void process_virtual_sensors_locked(HalState& st, int hw_idx, const sensors_even
         }
         st.motion.prev_hp = hp;
 
-        // Tilt / Significant motion / Pick-up
+        // Tilt / Significant motion
         if (!st.motion.has_ref) {
             st.motion.ref_x = ax;
             st.motion.ref_y = ay;
@@ -785,14 +977,12 @@ void process_virtual_sensors_locked(HalState& st, int hw_idx, const sensors_even
                 st.motion.ref_y = ay;
                 st.motion.ref_z = az;
             }
-            if (st.motion.ref_z > 8.5f && az < 7.5f && mag > 8.0f) {
-                pickup_detected = true;
-            }
         }
+        pickup_detected = detect_pickup(st.motion, ax, ay, az, hw_ev.timestamp);
     }
 
     for (auto& vs : st.virtual_sensors) {
-        if (!vs.enabled || vs.dep_hw_idx != hw_idx) continue;
+        if (!vs.enabled || vs.dsp_fd >= 0 || vs.dep_hw_idx != hw_idx) continue;
 
         sensors_event_t ev = {};
         ev.version = sizeof(sensors_event_t);
@@ -878,6 +1068,12 @@ int iio_poll(struct sensors_poll_device_t*, sensors_event_t* data, int count) {
                     hw_indices.push_back(static_cast<int>(i));
                 }
             }
+            for (const auto& vs : st.virtual_sensors) {
+                if (vs.dsp_fd >= 0) {
+                    pfds.push_back({vs.dsp_fd, POLLIN, 0});
+                    hw_indices.push_back(-1);
+                }
+            }
         }
 
         int ret = poll(pfds.data(), pfds.size(), -1);
@@ -893,9 +1089,16 @@ int iio_poll(struct sensors_poll_device_t*, sensors_event_t* data, int count) {
 
         std::lock_guard<std::mutex> g(st.lock);
         for (size_t i = 1; i < pfds.size() && emitted < count; ++i) {
+            int hw_idx = hw_indices[i];
+            if (hw_idx < 0) {
+                if (!(pfds[i].revents & (POLLIN | POLLERR | POLLHUP))) continue;
+                for (auto& vs : st.virtual_sensors) {
+                    if (vs.dsp_fd == pfds[i].fd) handle_dsp_report_locked(st, vs);
+                }
+                continue;
+            }
             if (!(pfds[i].revents & POLLIN)) continue;
 
-            int hw_idx = hw_indices[i];
             auto& s = st.iio_sensors[hw_idx];
             if (s.active_users == 0 || s.fd < 0) continue;
 
@@ -945,7 +1148,10 @@ int iio_poll(struct sensors_poll_device_t*, sensors_event_t* data, int count) {
 int iio_close(struct hw_device_t* dev) {
     HalState& st = get_state();
     std::lock_guard<std::mutex> g(st.lock);
-    for (auto& vs : st.virtual_sensors) vs.enabled = false;
+    for (auto& vs : st.virtual_sensors) {
+        vs.enabled = false;
+        disable_dsp_detector(kWakeUpMotionService, &vs);
+    }
     for (size_t i = 0; i < st.iio_sensors.size(); ++i) {
         st.iio_sensors[i].direct_enabled = false;
         sync_hw_sensor_locked(st, static_cast<int>(i));
