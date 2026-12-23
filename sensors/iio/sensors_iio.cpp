@@ -32,6 +32,8 @@ namespace {
 constexpr char kIioSysfsDir[] = "/sys/bus/iio/devices";
 constexpr int kMaxDiscoveryWaitMs = 10000;
 constexpr int kDiscoveryPollMs = 100;
+constexpr int kDiscoverySettleMs = 500;
+constexpr float kProxFarCm = 5.0f;
 constexpr float kDefaultSmgrScale = 1.0f / 65536.0f;
 
 enum class IioSensorKind {
@@ -40,6 +42,7 @@ enum class IioSensorKind {
     MAG,
     PRESSURE,
     PROX,
+    LIGHT,
 };
 
 enum class VirtualKind {
@@ -63,7 +66,6 @@ struct IioSensor {
     std::vector<std::string> scan_en_attrs;
 
     float scale = kDefaultSmgrScale;
-    float offset = 0.0f;
     float unit_mult = 1.0f;    // e.g. 100.0 for Gauss->uT, 10.0 for kPa->hPa
     bool has_mount_matrix = false;
     float mount_matrix[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
@@ -75,6 +77,8 @@ struct IioSensor {
     int active_users = 0;      // direct_enabled + enabled virtual sensors
     int fd = -1;
     int64_t last_emit_ns = 0;
+    bool has_last_value = false;    // on-change sensors only
+    float last_value = 0.0f;
 };
 
 struct VirtualSensor {
@@ -231,8 +235,15 @@ constexpr SensorTemplate kTemplates[] = {
         "qcom-smgr-prox", IioSensorKind::PROX,
         "QCOM SMGR Proximity", SENSOR_TYPE_PROXIMITY,
         SENSOR_STRING_TYPE_PROXIMITY, "in_proximity",
-        5.0f, 5.0f, 0.5f, 100.0f, // m -> cm
+        kProxFarCm, kProxFarCm, 0.5f, 1.0f,
         SENSOR_FLAG_ON_CHANGE_MODE | SENSOR_FLAG_WAKE_UP, 16,
+    },
+    {
+        "qcom-smgr-light", IioSensorKind::LIGHT,
+        "QCOM SMGR Light", SENSOR_TYPE_LIGHT,
+        SENSOR_STRING_TYPE_LIGHT, "in_illuminance",
+        65535.0f, 1.0f, 0.5f, 1.0f,
+        SENSOR_FLAG_ON_CHANGE_MODE, 16,
     },
 };
 
@@ -282,6 +293,26 @@ void add_virtual_sensor(HalState& st, VirtualKind kind, int dep_hw_idx, int* nex
     st.sensor_list.push_back(info);
 }
 
+int count_smgr_devices() {
+    DIR* dir = opendir(kIioSysfsDir);
+    if (!dir) return 0;
+
+    int count = 0;
+    struct dirent* de;
+    while ((de = readdir(dir)) != nullptr) {
+        std::string name;
+        if (strncmp(de->d_name, "iio:device", 10) != 0 ||
+            !read_sysfs_str(std::string(kIioSysfsDir) + "/" + de->d_name + "/name", &name)) {
+            continue;
+        }
+        for (const auto& tmpl : kTemplates) {
+            if (name == tmpl.iio_dev_name) ++count;
+        }
+    }
+    closedir(dir);
+    return count;
+}
+
 void discover_sensors_locked(HalState& st) {
     if (st.discovered) return;
 
@@ -320,9 +351,6 @@ void discover_sensors_locked(HalState& st) {
 
                 s.scale = read_sysfs_float(sysfs + "/" + tmpl.prefix + "_scale",
                                            kDefaultSmgrScale);
-                if (tmpl.kind == IioSensorKind::PROX) {
-                    s.offset = read_sysfs_float(sysfs + "/" + tmpl.prefix + "_offset", 0.0f);
-                }
 
                 if (tmpl.kind == IioSensorKind::ACCEL ||
                     tmpl.kind == IioSensorKind::GYRO ||
@@ -372,11 +400,16 @@ void discover_sensors_locked(HalState& st) {
         }
     };
 
+    // The kernel registers the sensors one by one, wait until no more show up.
+    int found = 0, stable_ms = 0;
     for (int elapsed = 0; elapsed <= kMaxDiscoveryWaitMs; elapsed += kDiscoveryPollMs) {
-        scan_once();
-        if (!st.iio_sensors.empty()) break;
+        int count = count_smgr_devices();
+        stable_ms = (count == found) ? stable_ms + kDiscoveryPollMs : 0;
+        found = count;
+        if (found > 0 && stable_ms >= kDiscoverySettleMs) break;
         usleep(kDiscoveryPollMs * 1000);
     }
+    scan_once();
 
     int accel_idx = -1, gyro_idx = -1, mag_idx = -1;
     for (size_t i = 0; i < st.iio_sensors.size(); ++i) {
@@ -509,6 +542,7 @@ int iio_activate(struct sensors_poll_device_t*, int sensor_handle, int enabled) 
         if (s.direct_enabled == en) return 0;
         s.direct_enabled = en;
         s.last_emit_ns = 0;
+        s.has_last_value = false;
         int ret = sync_hw_sensor_locked(st, static_cast<int>(i));
         wake_poll(st);
         return ret;
@@ -680,7 +714,15 @@ bool decode_frame(const IioSensor& s, const uint8_t* frame, sensors_event_t* ev)
     if (s.kind == IioSensorKind::PROX) {
         uint32_t raw = *reinterpret_cast<const uint32_t*>(frame);
         ev->type = SENSOR_TYPE_PROXIMITY;
-        ev->distance = (static_cast<float>(raw) + s.offset) * s.scale * s.unit_mult;
+        // The DSP only tells near (non-zero) from far (0).
+        ev->distance = raw ? 0.0f : kProxFarCm;
+        return true;
+    }
+
+    if (s.kind == IioSensorKind::LIGHT) {
+        // The DSP reports whole lux.
+        ev->type = SENSOR_TYPE_LIGHT;
+        ev->light = static_cast<float>(*reinterpret_cast<const uint32_t*>(frame));
         return true;
     }
 
@@ -875,6 +917,12 @@ int iio_poll(struct sensors_poll_device_t*, sensors_event_t* data, int count) {
                 if (s.direct_enabled &&
                     (min_period_ns == 0 || s.last_emit_ns == 0 ||
                      (ev.timestamp - s.last_emit_ns) >= min_period_ns)) {
+                    // The DSP sends samples periodically, also for on-change sensors.
+                    if (s.kind == IioSensorKind::PROX || s.kind == IioSensorKind::LIGHT) {
+                        if (s.has_last_value && s.last_value == ev.data[0]) continue;
+                        s.has_last_value = true;
+                        s.last_value = ev.data[0];
+                    }
                     s.last_emit_ns = ev.timestamp;
                     if (emitted < count) {
                         data[emitted++] = ev;

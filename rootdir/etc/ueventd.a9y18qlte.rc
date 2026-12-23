@@ -39,12 +39,14 @@ modalias_handling enabled
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_magn_z_en       0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_pressure_en     0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_proximity_en    0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_illuminance_en  0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  scan_elements/in_timestamp_en    0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_accel_sampling_frequency      0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_anglvel_sampling_frequency    0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_magn_sampling_frequency       0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_pressure_sampling_frequency   0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_proximity_sampling_frequency  0660  system  system
+/sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  in_illuminance_sampling_frequency 0660  system  system
 
 # LEDs
 /sys/class/leds/red      delay_on     0640    system    system
