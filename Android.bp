@@ -61,5 +61,9 @@ install_symlink {
     symlink_target: "/vendor/firmware/wlan/qca_cld/bdwlan.bin",
 }
 
-
-
+install_symlink {
+    name: "firmware_qcom_sensors_sns_reg_symlink",
+    vendor: true,
+    installed_location: "firmware/qcom/sensors/sns.reg",
+    symlink_target: "/mnt/vendor/efs/FactoryApp/sensors/sns.reg",
+}
