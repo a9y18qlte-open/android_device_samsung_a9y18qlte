@@ -337,6 +337,11 @@ void voice_acdb_send_cal(uint32_t tx_acdb_id, uint32_t rx_acdb_id, bool apply_no
 	}
 	ioctl(fd, Q6VOICE_IOCTL_SET_TOPO, &topo);
 
+	/* A device without calibration must not inherit the previous device's */
+	send_cal_to_kernel(Q6VOICE_CAL_CVP_DEV_CFG, NULL, 0, NULL, 0);
+	send_cal_to_kernel(Q6VOICE_CAL_CVP_STAT, NULL, 0, NULL, 0);
+	send_cal_to_kernel(Q6VOICE_CAL_CVP_VOL, NULL, 0, NULL, 0);
+
 	/* 2. CVP Device Config */
 	uint8_t dev_cfg_buf[4096];
 	struct {
