@@ -61,11 +61,12 @@ install_symlink {
     symlink_target: "/vendor/firmware/wlan/qca_cld/bdwlan.bin",
 }
 
+// mainline/qcom-common has a module for sns.reg itself, with another target.
 install_symlink {
-    name: "firmware_qcom_sensors_sns_reg_symlink",
+    name: "firmware_qcom_sensors_symlink",
     vendor: true,
-    installed_location: "firmware/qcom/sensors/sns.reg",
-    symlink_target: "/mnt/vendor/efs/FactoryApp/sensors/sns.reg",
+    installed_location: "firmware/qcom/sensors",
+    symlink_target: "/mnt/vendor/efs/FactoryApp/sensors",
 }
 
 // The files themselves would clash with those of linux-firmware-mainline.
