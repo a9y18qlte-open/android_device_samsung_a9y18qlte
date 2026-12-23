@@ -46,6 +46,9 @@ snd-soc-msm8916-digital
 snd-soc-tfa9872
 qcom-vadc-common
 qcom-spmi-adc5
+slimbus
+slim-qcom-ngd-ctrl
+snd-soc-wcn3990-slim
 snd-soc-sdm660-int
 libarc4
 rfkill

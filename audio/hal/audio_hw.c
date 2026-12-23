@@ -70,6 +70,12 @@
 #define VOICE_PERIOD_SIZE 1024
 #define VOICE_PERIOD_COUNT 2
 
+#define DEVICE_OUT_ALL_HEADPHONES \
+    (AUDIO_DEVICE_OUT_WIRED_HEADSET | AUDIO_DEVICE_OUT_WIRED_HEADPHONE)
+#define DEVICE_OUT_ALL_SCO                                               \
+    (AUDIO_DEVICE_OUT_BLUETOOTH_SCO | AUDIO_DEVICE_OUT_BLUETOOTH_SCO_HEADSET | \
+     AUDIO_DEVICE_OUT_BLUETOOTH_SCO_CARKIT)
+
 #define PCM_OPEN_RETRIES 10
 #define PCM_OPEN_WAIT_MS 20
 
@@ -84,6 +90,8 @@ struct mainline_audio_device {
     audio_devices_t in_device;
     audio_mode_t mode;
     bool mic_mute;
+    bool bt_nrec;     /* the phone, not the headset, reduces noise and echo */
+    bool bt_wideband; /* the headset negotiated 16 kHz speech */
     struct mainline_stream_out *output;
     struct mainline_stream_in *input;
     struct pcm *voice_rx;
@@ -170,7 +178,11 @@ static void select_devices(struct mainline_audio_device *adev)
 {
     audio_devices_t out = adev->out_devices;
     audio_devices_t in = adev->in_device;
-    bool headphones = out & (AUDIO_DEVICE_OUT_WIRED_HEADSET | AUDIO_DEVICE_OUT_WIRED_HEADPHONE);
+    bool headphones = out & DEVICE_OUT_ALL_HEADPHONES;
+    bool sco = out & DEVICE_OUT_ALL_SCO;
+    bool speaker = (out & AUDIO_DEVICE_OUT_SPEAKER) ||
+                   !(out & (AUDIO_DEVICE_OUT_EARPIECE | DEVICE_OUT_ALL_HEADPHONES |
+                            DEVICE_OUT_ALL_SCO));
 
     if (!adev->ar)
         return;
@@ -181,14 +193,16 @@ static void select_devices(struct mainline_audio_device *adev)
         audio_route_apply_path(adev->ar, "earpiece");
     if (headphones)
         audio_route_apply_path(adev->ar, "headphones");
-    if ((out & AUDIO_DEVICE_OUT_SPEAKER) ||
-        !(out & (AUDIO_DEVICE_OUT_EARPIECE | AUDIO_DEVICE_OUT_WIRED_HEADSET |
-                 AUDIO_DEVICE_OUT_WIRED_HEADPHONE)))
+    if (sco)
+        audio_route_apply_path(adev->ar, "bt-sco");
+    if (speaker)
         audio_route_apply_path(adev->ar, "speaker");
 
     if (adev->input) {
         if (in == AUDIO_DEVICE_IN_WIRED_HEADSET)
             audio_route_apply_path(adev->ar, "headset-mic");
+        else if (in == AUDIO_DEVICE_IN_BLUETOOTH_SCO_HEADSET)
+            audio_route_apply_path(adev->ar, "bt-sco-mic");
         else
             audio_route_apply_path(adev->ar, "main-mic");
     }
@@ -203,15 +217,24 @@ static void select_devices(struct mainline_audio_device *adev)
             tx_acdb_id = 8;
             rx_acdb_id = 10;
         }
-        if ((out & AUDIO_DEVICE_OUT_SPEAKER) ||
-            !(out & (AUDIO_DEVICE_OUT_EARPIECE | AUDIO_DEVICE_OUT_WIRED_HEADSET |
-                     AUDIO_DEVICE_OUT_WIRED_HEADPHONE))) {
+        if (speaker) {
             audio_route_apply_path(adev->ar, "voice-speaker");
             tx_acdb_id = 11;
             rx_acdb_id = 15;
         }
+        if (sco) {
+            audio_route_apply_path(adev->ar, "voice-bt-sco");
+            if (adev->bt_wideband) {
+                tx_acdb_id = adev->bt_nrec ? 68 : 61;
+            } else {
+                tx_acdb_id = adev->bt_nrec ? 51 : 49;
+            }
+            rx_acdb_id = adev->bt_nrec ? 50 : 48;
+        }
 
-        if (headphones || in == AUDIO_DEVICE_IN_WIRED_HEADSET)
+        if (sco)
+            audio_route_apply_path(adev->ar, "voice-bt-sco-mic");
+        else if (headphones || in == AUDIO_DEVICE_IN_WIRED_HEADSET)
             audio_route_apply_path(adev->ar, "voice-headset-mic");
         else
             audio_route_apply_path(adev->ar, "voice-main-mic");
@@ -737,8 +760,74 @@ static void adev_close_output_stream(struct audio_hw_device *dev, struct audio_s
     free(out);
 }
 
+/*
+ * Must be called with the device lock held. The rate and the calibration only
+ * take effect when a stream opens, so restart whatever uses the headset.
+ */
+static void apply_bt_sco_config(struct mainline_audio_device *adev)
+{
+    struct mainline_stream_out *out = adev->output;
+    struct mainline_stream_in *in = adev->input;
+    bool sco_out = adev->out_devices & DEVICE_OUT_ALL_SCO;
+    bool sco_in = in && adev->in_device == AUDIO_DEVICE_IN_BLUETOOTH_SCO_HEADSET;
+    bool sco_call = sco_out && adev->mode == AUDIO_MODE_IN_CALL;
+
+    if (out)
+        pthread_mutex_lock(&out->lock);
+    if (in)
+        pthread_mutex_lock(&in->lock);
+
+    if (out && sco_out)
+        do_out_standby(out);
+    if (sco_in)
+        do_in_standby(in);
+    if (sco_call)
+        stop_voice_call(adev);
+
+    if (adev->mixer) {
+        struct mixer_ctl *ctl = mixer_get_ctl_by_name(adev->mixer, "BT SampleRate");
+
+        if (!ctl || mixer_ctl_set_enum_by_string(ctl, adev->bt_wideband ? "KHZ_16" : "KHZ_8"))
+            ALOGE("%s: cannot set the Bluetooth sample rate", __func__);
+    }
+
+    if (sco_call) {
+        select_devices(adev);
+        start_voice_call(adev);
+    }
+
+    if (in)
+        pthread_mutex_unlock(&in->lock);
+    if (out)
+        pthread_mutex_unlock(&out->lock);
+}
+
 static int adev_set_parameters(struct audio_hw_device *dev, const char *kvpairs)
 {
+    struct mainline_audio_device *adev = (struct mainline_audio_device *)dev;
+    struct str_parms *parms = str_parms_create_str(kvpairs);
+    char value[32];
+
+    if (!parms)
+        return -ENOMEM;
+
+    pthread_mutex_lock(&adev->lock);
+    bool nrec = adev->bt_nrec, wideband = adev->bt_wideband;
+
+    if (str_parms_get_str(parms, AUDIO_PARAMETER_KEY_BT_NREC, value, sizeof(value)) >= 0)
+        nrec = !strcmp(value, AUDIO_PARAMETER_VALUE_ON);
+    if (str_parms_get_str(parms, AUDIO_PARAMETER_KEY_BT_SCO_WB, value, sizeof(value)) >= 0)
+        wideband = !strcmp(value, AUDIO_PARAMETER_VALUE_ON);
+
+    if (nrec != adev->bt_nrec || wideband != adev->bt_wideband) {
+        adev->bt_nrec = nrec;
+        adev->bt_wideband = wideband;
+        apply_bt_sco_config(adev);
+        ALOGI("%s: Bluetooth calls: wideband %d nrec %d", __func__, wideband, nrec);
+    }
+    pthread_mutex_unlock(&adev->lock);
+
+    str_parms_destroy(parms);
     return 0;
 }
 
@@ -964,6 +1053,7 @@ static int adev_open(const hw_module_t *module, const char *name, hw_device_t **
     adev->mode = AUDIO_MODE_NORMAL;
     adev->out_devices = AUDIO_DEVICE_OUT_SPEAKER;
     adev->in_device = AUDIO_DEVICE_IN_BUILTIN_MIC;
+    adev->bt_nrec = true;
 
     /*
      * The sound card appears once the ADSP audio services are up (pd-mapper
@@ -992,6 +1082,7 @@ static int adev_open(const hw_module_t *module, const char *name, hw_device_t **
     voice_acdb_init();
 
     pthread_mutex_lock(&adev->lock);
+    apply_bt_sco_config(adev);
     select_devices(adev);
     pthread_mutex_unlock(&adev->lock);
 

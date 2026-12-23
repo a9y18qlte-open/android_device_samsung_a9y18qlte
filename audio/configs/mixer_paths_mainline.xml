@@ -24,6 +24,14 @@
     <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode2" value="0" />
     <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode2" value="0" />
     <ctl name="VoiceMMode2 Capture Mixer LPI_MI2S_TX_3" value="0" />
+    <ctl name="SLIMBUS_7_RX Audio Mixer MultiMedia1" value="0" />
+    <ctl name="MultiMedia2 Mixer SLIMBUS_7_TX" value="0" />
+    <ctl name="SLIMBUS_7_RX Voice Mixer VoiceMMode1" value="0" />
+    <ctl name="SLIMBUS_7_RX Voice Mixer CS-Voice" value="0" />
+    <ctl name="SLIMBUS_7_RX Voice Mixer VoiceMMode2" value="0" />
+    <ctl name="VoiceMMode1 Capture Mixer SLIMBUS_7_TX" value="0" />
+    <ctl name="CS-Voice Capture Mixer SLIMBUS_7_TX" value="0" />
+    <ctl name="VoiceMMode2 Capture Mixer SLIMBUS_7_TX" value="0" />
 
     <ctl name="RDAC2 MUX" value="RX2" />
     <ctl name="Digital RX1 MIX1 INP1" value="ZERO" />
@@ -62,6 +70,10 @@
         <ctl name="HPHR" value="Switch" />
     </path>
 
+    <path name="bt-sco">
+        <ctl name="SLIMBUS_7_RX Audio Mixer MultiMedia1" value="1" />
+    </path>
+
     <!-- Input devices -->
     <path name="main-mic">
         <ctl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="1" />
@@ -79,6 +91,10 @@
         <ctl name="Digital CIC1 MUX" value="AMIC" />
         <ctl name="Digital DEC1 MUX" value="ADC2" />
         <ctl name="ADC2 MUX" value="INP2" />
+    </path>
+
+    <path name="bt-sco-mic">
+        <ctl name="MultiMedia2 Mixer SLIMBUS_7_TX" value="1" />
     </path>
 
     <!-- Cellular voice call paths (VoiceMMode1 on PCM 2, CS-Voice on PCM 3) -->
@@ -125,5 +141,17 @@
         <ctl name="Digital CIC1 MUX" value="AMIC" />
         <ctl name="Digital DEC1 MUX" value="ADC2" />
         <ctl name="ADC2 MUX" value="INP2" />
+    </path>
+
+    <path name="voice-bt-sco">
+        <ctl name="SLIMBUS_7_RX Voice Mixer VoiceMMode1" value="1" />
+        <ctl name="SLIMBUS_7_RX Voice Mixer CS-Voice" value="1" />
+        <ctl name="SLIMBUS_7_RX Voice Mixer VoiceMMode2" value="1" />
+    </path>
+
+    <path name="voice-bt-sco-mic">
+        <ctl name="VoiceMMode1 Capture Mixer SLIMBUS_7_TX" value="1" />
+        <ctl name="CS-Voice Capture Mixer SLIMBUS_7_TX" value="1" />
+        <ctl name="VoiceMMode2 Capture Mixer SLIMBUS_7_TX" value="1" />
     </path>
 </mixer>
