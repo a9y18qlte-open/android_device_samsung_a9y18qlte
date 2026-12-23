@@ -16,6 +16,9 @@ allow hal_drm_widevine mediadrm_vendor_data_file:dir create_dir_perms;
 allow hal_drm_widevine mediadrm_vendor_data_file:file create_file_perms;
 allow hal_drm_widevine qcom_widevine_device:chr_file rw_file_perms;
 allowxperm hal_drm_widevine qcom_widevine_device:chr_file ioctl { 0x7700-0x7703 };
+# The kernel loads the trusted app for the HAL
+r_dir_file(hal_drm_widevine, firmware_mnt_file)
+allow hal_drm_widevine firmware_mnt_file:system firmware_load;
 get_prop(hal_drm_widevine, vendor_widevine_prop)
 
 # Files of the trusted app: reads those in EFS once, writes only to its own copy
