@@ -11,6 +11,9 @@
         <item>org.lineageos.aperture.dev</item>
     </string-array>
 
+    <!-- charge_behaviour reads back as a list of choices, so set it without comparing. -->
+    <bool name="config_chargingControlToggleSetAlways">true</bool>
+
     <!-- Hardware keys present on the device, bitmask:
          64 - volume rocker, 8 - assist key (the "Bixby" key, scancode 703) -->
     <integer name="config_deviceHardwareKeys">72</integer>
