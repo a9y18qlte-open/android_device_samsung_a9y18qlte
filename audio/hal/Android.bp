@@ -11,6 +11,7 @@ cc_library_shared {
     vendor: true,
     srcs: [
         "audio_hw.c",
+        "offload.c",
         "voice_acdb.c",
     ],
     header_libs: ["libhardware_headers"],
@@ -19,6 +20,7 @@ cc_library_shared {
         "libcutils",
         "liblog",
         "libtinyalsa",
+        "libtinycompress",
     ],
     cflags: [
         "-Wall",

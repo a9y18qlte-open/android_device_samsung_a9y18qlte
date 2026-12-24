@@ -24,6 +24,7 @@
  * headphones, DMIC2 main mic, AMIC2 headset mic). Playback uses PCM 0 and
  * capture PCM 1; device selection is done with audio_route paths from
  * mixer_paths_mainline.xml. Structure follows device/linaro/dragonboard.
+ * Compressed streams play on MultiMedia3, see offload.c.
  */
 
 #define LOG_TAG "audio_hw_mainline"
@@ -50,6 +51,7 @@
 #include <system/audio.h>
 #include <tinyalsa/asoundlib.h>
 
+#include "offload.h"
 #include "voice_acdb.h"
 
 #define CARD_ID "A92018"
@@ -87,6 +89,7 @@ struct mainline_audio_device {
     struct mixer *mixer;
     struct audio_route *ar;
     audio_devices_t out_devices;
+    audio_devices_t offload_devices; /* AUDIO_DEVICE_NONE without an offload stream */
     audio_devices_t in_device;
     audio_mode_t mode;
     bool mic_mute;
@@ -197,6 +200,13 @@ static void select_devices(struct mainline_audio_device *adev)
         audio_route_apply_path(adev->ar, "bt-sco");
     if (speaker)
         audio_route_apply_path(adev->ar, "speaker");
+
+    if (adev->offload_devices & AUDIO_DEVICE_OUT_EARPIECE)
+        audio_route_apply_path(adev->ar, "offload-earpiece");
+    if (adev->offload_devices & DEVICE_OUT_ALL_HEADPHONES)
+        audio_route_apply_path(adev->ar, "offload-headphones");
+    if (adev->offload_devices & AUDIO_DEVICE_OUT_SPEAKER)
+        audio_route_apply_path(adev->ar, "offload-speaker");
 
     if (adev->input) {
         if (in == AUDIO_DEVICE_IN_WIRED_HEADSET)
@@ -687,6 +697,18 @@ static int in_remove_audio_effect(const struct audio_stream *stream, effect_hand
 /* ---------------------------------------------------------------------- */
 /* Device */
 
+static void route_offload(void *cookie, audio_devices_t devices)
+{
+    struct mainline_audio_device *adev = cookie;
+
+    pthread_mutex_lock(&adev->lock);
+    if (adev->offload_devices != devices) {
+        adev->offload_devices = devices;
+        select_devices(adev);
+    }
+    pthread_mutex_unlock(&adev->lock);
+}
+
 static int adev_open_output_stream(struct audio_hw_device *dev, audio_io_handle_t handle,
                                    audio_devices_t devices, audio_output_flags_t flags,
                                    struct audio_config *config,
@@ -696,6 +718,18 @@ static int adev_open_output_stream(struct audio_hw_device *dev, audio_io_handle_
     struct mainline_stream_out *out;
 
     *stream_out = NULL;
+
+    if (flags & AUDIO_OUTPUT_FLAG_COMPRESS_OFFLOAD) {
+        if (!offload_supports(config))
+            return -EINVAL;
+        int ret = offload_open_stream(adev->card, adev->mixer, config, route_offload, adev,
+                                      stream_out);
+        if (!ret) {
+            route_offload(adev, devices);
+            ALOGI("%s: offload format %#x devices %#x", __func__, config->format, devices);
+        }
+        return ret;
+    }
 
     if (config->format != AUDIO_FORMAT_PCM_16_BIT || config->sample_rate != SAMPLE_RATE ||
         config->channel_mask != AUDIO_CHANNEL_OUT_STEREO) {
@@ -750,6 +784,12 @@ static void adev_close_output_stream(struct audio_hw_device *dev, struct audio_s
 {
     struct mainline_audio_device *adev = (struct mainline_audio_device *)dev;
     struct mainline_stream_out *out = (struct mainline_stream_out *)stream;
+
+    if (offload_is_stream(stream)) {
+        offload_close_stream(stream);
+        route_offload(adev, AUDIO_DEVICE_NONE);
+        return;
+    }
 
     out_standby(&stream->common);
     pthread_mutex_lock(&adev->lock);

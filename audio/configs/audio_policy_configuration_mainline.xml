@@ -14,10 +14,10 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-<!-- Audio policy for audio.primary.mainline (6.18 ACK kernel): one mixed
-     48 kHz stereo output and one 48 kHz capture stream (AudioFlinger resamples
-     for clients). No offload, MMAP or voice call ports: the mainline Q6 card
-     has no compressed or voice front ends wired up. -->
+<!-- Audio policy for audio.primary.mainline (upstream QDSP6 card): one mixed
+     48 kHz stereo output, one compressed output decoded by the ADSP and one
+     48 kHz capture stream (AudioFlinger resamples for clients). No fast, MMAP
+     or voice call ports. -->
 <audioPolicyConfiguration version="7.0" xmlns:xi="http://www.w3.org/2001/XInclude">
     <globalConfiguration speaker_drc_enabled="false"/>
 
@@ -33,6 +33,24 @@
                 <mixPort name="primary output" role="source" flags="AUDIO_OUTPUT_FLAG_PRIMARY">
                     <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
                              samplingRates="48000" channelMasks="AUDIO_CHANNEL_OUT_STEREO"/>
+                </mixPort>
+                <mixPort name="compressed_offload" role="source"
+                         flags="AUDIO_OUTPUT_FLAG_DIRECT AUDIO_OUTPUT_FLAG_COMPRESS_OFFLOAD AUDIO_OUTPUT_FLAG_NON_BLOCKING">
+                    <profile name="" format="AUDIO_FORMAT_MP3"
+                             samplingRates="11025 12000 16000 22050 24000 32000 44100 48000"
+                             channelMasks="AUDIO_CHANNEL_OUT_MONO AUDIO_CHANNEL_OUT_STEREO"/>
+                    <profile name="" format="AUDIO_FORMAT_AAC_LC"
+                             samplingRates="11025 12000 16000 22050 24000 32000 44100 48000"
+                             channelMasks="AUDIO_CHANNEL_OUT_MONO AUDIO_CHANNEL_OUT_STEREO"/>
+                    <profile name="" format="AUDIO_FORMAT_AAC_HE_V1"
+                             samplingRates="11025 12000 16000 22050 24000 32000 44100 48000"
+                             channelMasks="AUDIO_CHANNEL_OUT_MONO AUDIO_CHANNEL_OUT_STEREO"/>
+                    <profile name="" format="AUDIO_FORMAT_AAC_HE_V2"
+                             samplingRates="11025 12000 16000 22050 24000 32000 44100 48000"
+                             channelMasks="AUDIO_CHANNEL_OUT_MONO AUDIO_CHANNEL_OUT_STEREO"/>
+                    <profile name="" format="AUDIO_FORMAT_FLAC"
+                             samplingRates="11025 12000 16000 22050 24000 32000 44100 48000"
+                             channelMasks="AUDIO_CHANNEL_OUT_MONO AUDIO_CHANNEL_OUT_STEREO"/>
                 </mixPort>
                 <mixPort name="primary input" role="sink">
                     <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
@@ -86,10 +104,10 @@
                 </devicePort>
             </devicePorts>
             <routes>
-                <route type="mix" sink="Earpiece" sources="primary output"/>
-                <route type="mix" sink="Speaker" sources="primary output"/>
-                <route type="mix" sink="Wired Headset" sources="primary output"/>
-                <route type="mix" sink="Wired Headphones" sources="primary output"/>
+                <route type="mix" sink="Earpiece" sources="primary output,compressed_offload"/>
+                <route type="mix" sink="Speaker" sources="primary output,compressed_offload"/>
+                <route type="mix" sink="Wired Headset" sources="primary output,compressed_offload"/>
+                <route type="mix" sink="Wired Headphones" sources="primary output,compressed_offload"/>
                 <route type="mix" sink="BT SCO" sources="primary output"/>
                 <route type="mix" sink="BT SCO Headset" sources="primary output"/>
                 <route type="mix" sink="BT SCO Car Kit" sources="primary output"/>

@@ -64,7 +64,8 @@ PRODUCT_AAPT_CONFIG := xlarge
 PRODUCT_AAPT_PREF_CONFIG := xxxhdpi
 PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 
-# Audio: upstream QDSP6 card (TFA9872 speaker, PM660L codec) via audio.primary.mainline
+# Audio: upstream QDSP6 card (TFA9872 speaker, PM660L codec) via audio.primary.mainline.
+# The ADSP loads its AAC and FLAC decoders through hexagonrpcd.
 PRODUCT_PACKAGES += \
     android.hardware.audio.service \
     android.hardware.audio@6.0-impl \
@@ -72,6 +73,7 @@ PRODUCT_PACKAGES += \
     audio.primary.mainline \
     audio.r_submix.default \
     audio.usb.default \
+    hexagonrpcd_adsp_audiopd_phony \
     libaudio-resampler \
     libstagefright_omx_vendor \
     libstagefright_soft_ac4dec

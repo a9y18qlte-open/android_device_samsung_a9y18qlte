@@ -3,7 +3,8 @@
      Mixer paths for the a9y18qlte mainline (7.3 ACK) sound card, used by
      audio.primary.mainline.
 
-     PCM 0 (MultiMedia1) is playback, PCM 1 (MultiMedia2) is capture.
+     PCM 0 (MultiMedia1) is playback, PCM 1 (MultiMedia2) is capture and
+     compressed device 10 (MultiMedia3) is playback decoded by the ADSP.
      Speaker: TFA9872 on tertiary MI2S. Earpiece, headphones and mics: PM660L
      internal codec on LPI_MI2S_RX_0 / LPI_MI2S_TX_3. Codec sequences follow the
      sdm660-mainline UCM for the same codec (Xiaomi lavender) and the stock
@@ -14,6 +15,8 @@
     <!-- Initial state, restored by audio_route_reset() -->
     <ctl name="TERT_MI2S_RX Audio Mixer MultiMedia1" value="0" />
     <ctl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia1" value="0" />
+    <ctl name="TERT_MI2S_RX Audio Mixer MultiMedia3" value="0" />
+    <ctl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia3" value="0" />
     <ctl name="MultiMedia2 Mixer LPI_MI2S_TX_3" value="0" />
     <ctl name="TERT_MI2S_RX Voice Mixer VoiceMMode1" value="0" />
     <ctl name="LPI_MI2S_RX_0 Voice Mixer VoiceMMode1" value="0" />
@@ -72,6 +75,25 @@
 
     <path name="bt-sco">
         <ctl name="SLIMBUS_7_RX Audio Mixer MultiMedia1" value="1" />
+    </path>
+
+    <!-- Output devices of the compressed stream -->
+    <path name="offload-speaker">
+        <ctl name="TERT_MI2S_RX Audio Mixer MultiMedia3" value="1" />
+    </path>
+
+    <path name="offload-earpiece">
+        <ctl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia3" value="1" />
+        <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
+        <ctl name="EAR_S" value="Switch" />
+    </path>
+
+    <path name="offload-headphones">
+        <ctl name="LPI_MI2S_RX_0 Audio Mixer MultiMedia3" value="1" />
+        <ctl name="Digital RX1 MIX1 INP1" value="RX1" />
+        <ctl name="Digital RX2 MIX1 INP1" value="RX2" />
+        <ctl name="HPHL" value="Switch" />
+        <ctl name="HPHR" value="Switch" />
     </path>
 
     <!-- Input devices -->

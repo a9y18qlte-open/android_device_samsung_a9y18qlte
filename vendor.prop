@@ -11,6 +11,8 @@ persist.vendor.audio.ras.enabled=false
 vendor.audio.offload.buffer.size.kb=64
 audio.offload.min.duration.secs=30
 audio.offload.video=true
+# The kernel wakes the phone in time to refill the buffer
+ro.audio.offload_wakelock=false
 vendor.audio.offload.track.enable=true
 audio.deep_buffer.media=true
 vendor.voice.path.for.pcm.voip=true
