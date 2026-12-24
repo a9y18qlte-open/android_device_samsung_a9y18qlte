@@ -24,7 +24,8 @@
  * headphones, DMIC2 main mic, AMIC2 headset mic). Playback uses PCM 0 and
  * capture PCM 1; device selection is done with audio_route paths from
  * mixer_paths_mainline.xml. Structure follows device/linaro/dragonboard.
- * Compressed streams play on MultiMedia3, see offload.c.
+ * Compressed streams play on MultiMedia3, see offload.c. MultiMedia4 (PCM 11)
+ * has short buffers for the fast output.
  */
 
 #define LOG_TAG "audio_hw_mainline"
@@ -62,10 +63,13 @@
 #define PCM_PLAYBACK 0
 #define PCM_CAPTURE 1
 #define PCM_VOICE 2
+#define PCM_FAST 11
 
 #define SAMPLE_RATE 48000
 #define PLAYBACK_PERIOD_SIZE 960 /* 20 ms */
 #define PLAYBACK_PERIOD_COUNT 4
+#define FAST_PERIOD_SIZE 240 /* 5 ms */
+#define FAST_PERIOD_COUNT 2
 #define CAPTURE_PERIOD_SIZE 960 /* 20 ms */
 #define CAPTURE_PERIOD_COUNT 4
 #define VOICE_SAMPLE_RATE 8000
@@ -96,6 +100,7 @@ struct mainline_audio_device {
     bool bt_nrec;     /* the phone, not the headset, reduces noise and echo */
     bool bt_wideband; /* the headset negotiated 16 kHz speech */
     struct mainline_stream_out *output;
+    struct mainline_stream_out *fast_output;
     struct mainline_stream_in *input;
     struct pcm *voice_rx;
     struct pcm *voice_tx;
@@ -107,6 +112,7 @@ struct mainline_stream_out {
     pthread_mutex_t lock; /* protects pcm and counters; take after the device lock */
     struct mainline_audio_device *dev;
     struct pcm_config config;
+    unsigned int pcm_device;
     struct pcm *pcm;
     bool standby;
     audio_devices_t devices;
@@ -134,6 +140,16 @@ static const struct pcm_config playback_config = {
     .format = PCM_FORMAT_S16_LE,
     .start_threshold = PLAYBACK_PERIOD_SIZE * 2,
     .avail_min = PLAYBACK_PERIOD_SIZE,
+};
+
+static const struct pcm_config fast_config = {
+    .channels = 2,
+    .rate = SAMPLE_RATE,
+    .period_size = FAST_PERIOD_SIZE,
+    .period_count = FAST_PERIOD_COUNT,
+    .format = PCM_FORMAT_S16_LE,
+    .start_threshold = FAST_PERIOD_SIZE * FAST_PERIOD_COUNT,
+    .avail_min = FAST_PERIOD_SIZE,
 };
 
 static const struct pcm_config capture_config = {
@@ -173,40 +189,64 @@ static int find_card(void)
     return 0;
 }
 
+/* Devices without a path of their own play on the speaker */
+static bool uses_speaker(audio_devices_t out)
+{
+    return (out & AUDIO_DEVICE_OUT_SPEAKER) ||
+           !(out & (AUDIO_DEVICE_OUT_EARPIECE | DEVICE_OUT_ALL_HEADPHONES | DEVICE_OUT_ALL_SCO));
+}
+
+/* Connects the front end of one output, the prefix selects which. */
+static void apply_output_paths(struct mainline_audio_device *adev, const char *prefix,
+                               audio_devices_t devices)
+{
+    static const struct {
+        audio_devices_t devices;
+        const char *path;
+    } paths[] = {
+        { AUDIO_DEVICE_OUT_EARPIECE, "earpiece" },
+        { DEVICE_OUT_ALL_HEADPHONES, "headphones" },
+        { DEVICE_OUT_ALL_SCO, "bt-sco" },
+        { AUDIO_DEVICE_OUT_SPEAKER, "speaker" },
+    };
+    char name[32];
+
+    for (size_t i = 0; i < sizeof(paths) / sizeof(paths[0]); i++) {
+        if (!(devices & paths[i].devices))
+            continue;
+        snprintf(name, sizeof(name), "%s%s", prefix, paths[i].path);
+        audio_route_apply_path(adev->ar, name);
+    }
+}
+
 /*
  * Must be called with the device lock held. Rebuilds the whole mixer state
  * from the current output and input devices.
  */
-static void select_devices(struct mainline_audio_device *adev)
+static void apply_routes(struct mainline_audio_device *adev)
 {
     audio_devices_t out = adev->out_devices;
     audio_devices_t in = adev->in_device;
     bool headphones = out & DEVICE_OUT_ALL_HEADPHONES;
     bool sco = out & DEVICE_OUT_ALL_SCO;
-    bool speaker = (out & AUDIO_DEVICE_OUT_SPEAKER) ||
-                   !(out & (AUDIO_DEVICE_OUT_EARPIECE | DEVICE_OUT_ALL_HEADPHONES |
-                            DEVICE_OUT_ALL_SCO));
+    bool speaker = uses_speaker(out);
 
     if (!adev->ar)
         return;
 
     audio_route_reset(adev->ar);
 
-    if (out & AUDIO_DEVICE_OUT_EARPIECE)
-        audio_route_apply_path(adev->ar, "earpiece");
-    if (headphones)
-        audio_route_apply_path(adev->ar, "headphones");
-    if (sco)
-        audio_route_apply_path(adev->ar, "bt-sco");
-    if (speaker)
-        audio_route_apply_path(adev->ar, "speaker");
+    /*
+     * The policy does not route outputs without active tracks. Leave them out
+     * while another one plays, or it is also heard on their last device.
+     */
+    bool fast = adev->fast_output && !adev->fast_output->standby;
 
-    if (adev->offload_devices & AUDIO_DEVICE_OUT_EARPIECE)
-        audio_route_apply_path(adev->ar, "offload-earpiece");
-    if (adev->offload_devices & DEVICE_OUT_ALL_HEADPHONES)
-        audio_route_apply_path(adev->ar, "offload-headphones");
-    if (adev->offload_devices & AUDIO_DEVICE_OUT_SPEAKER)
-        audio_route_apply_path(adev->ar, "offload-speaker");
+    if (!fast || adev->mode == AUDIO_MODE_IN_CALL || (adev->output && !adev->output->standby))
+        apply_output_paths(adev, "", speaker ? out | AUDIO_DEVICE_OUT_SPEAKER : out);
+    if (fast)
+        apply_output_paths(adev, "fast-", adev->fast_output->devices);
+    apply_output_paths(adev, "offload-", adev->offload_devices);
 
     if (adev->input) {
         if (in == AUDIO_DEVICE_IN_WIRED_HEADSET)
@@ -218,29 +258,14 @@ static void select_devices(struct mainline_audio_device *adev)
     }
 
     if (adev->mode == AUDIO_MODE_IN_CALL) {
-        uint32_t tx_acdb_id = 4, rx_acdb_id = 7;
-
         if (out & AUDIO_DEVICE_OUT_EARPIECE)
             audio_route_apply_path(adev->ar, "voice-earpiece");
-        if (headphones) {
+        if (headphones)
             audio_route_apply_path(adev->ar, "voice-headphones");
-            tx_acdb_id = 8;
-            rx_acdb_id = 10;
-        }
-        if (speaker) {
+        if (speaker)
             audio_route_apply_path(adev->ar, "voice-speaker");
-            tx_acdb_id = 11;
-            rx_acdb_id = 15;
-        }
-        if (sco) {
+        if (sco)
             audio_route_apply_path(adev->ar, "voice-bt-sco");
-            if (adev->bt_wideband) {
-                tx_acdb_id = adev->bt_nrec ? 68 : 61;
-            } else {
-                tx_acdb_id = adev->bt_nrec ? 51 : 49;
-            }
-            rx_acdb_id = adev->bt_nrec ? 50 : 48;
-        }
 
         if (sco)
             audio_route_apply_path(adev->ar, "voice-bt-sco-mic");
@@ -248,12 +273,43 @@ static void select_devices(struct mainline_audio_device *adev)
             audio_route_apply_path(adev->ar, "voice-headset-mic");
         else
             audio_route_apply_path(adev->ar, "voice-main-mic");
-
-        voice_acdb_send_cal(tx_acdb_id, rx_acdb_id, adev->voice_rx != NULL);
     }
 
     audio_route_update_mixer(adev->ar);
     ALOGV("%s: out %#x in %#x mode %d", __func__, out, adev->input ? in : 0, adev->mode);
+}
+
+/* Must be called with the device lock held. Sends the calibration of the call devices. */
+static void send_voice_cal(struct mainline_audio_device *adev)
+{
+    audio_devices_t out = adev->out_devices;
+    uint32_t tx_acdb_id = 4, rx_acdb_id = 7;
+
+    if (out & DEVICE_OUT_ALL_HEADPHONES) {
+        tx_acdb_id = 8;
+        rx_acdb_id = 10;
+    }
+    if (uses_speaker(out)) {
+        tx_acdb_id = 11;
+        rx_acdb_id = 15;
+    }
+    if (out & DEVICE_OUT_ALL_SCO) {
+        if (adev->bt_wideband) {
+            tx_acdb_id = adev->bt_nrec ? 68 : 61;
+        } else {
+            tx_acdb_id = adev->bt_nrec ? 51 : 49;
+        }
+        rx_acdb_id = adev->bt_nrec ? 50 : 48;
+    }
+    voice_acdb_send_cal(tx_acdb_id, rx_acdb_id, adev->voice_rx != NULL);
+}
+
+/* Must be called with the device lock held, after a device or the mode changed. */
+static void select_devices(struct mainline_audio_device *adev)
+{
+    apply_routes(adev);
+    if (adev->ar && adev->mode == AUDIO_MODE_IN_CALL)
+        send_voice_cal(adev);
 }
 
 static struct pcm *open_pcm(int card, unsigned int device, unsigned int flags,
@@ -374,6 +430,21 @@ static int out_set_format(struct audio_stream *stream, audio_format_t format)
     return -ENOSYS;
 }
 
+/* Must be called with the device and stream locks held. */
+static int start_output(struct mainline_stream_out *out)
+{
+    struct mainline_audio_device *adev = out->dev;
+
+    out->standby = false;
+    apply_routes(adev);
+    out->pcm = open_pcm(adev->card, out->pcm_device, PCM_OUT | PCM_MONOTONIC, &out->config);
+    if (!out->pcm) {
+        out->standby = true;
+        return -ENODEV;
+    }
+    return 0;
+}
+
 /* Must be called with the stream lock held. */
 static void do_out_standby(struct mainline_stream_out *out)
 {
@@ -387,10 +458,16 @@ static void do_out_standby(struct mainline_stream_out *out)
 static int out_standby(struct audio_stream *stream)
 {
     struct mainline_stream_out *out = (struct mainline_stream_out *)stream;
+    struct mainline_audio_device *adev = out->dev;
 
+    pthread_mutex_lock(&adev->lock);
     pthread_mutex_lock(&out->lock);
-    do_out_standby(out);
+    if (!out->standby) {
+        do_out_standby(out);
+        apply_routes(adev);
+    }
     pthread_mutex_unlock(&out->lock);
+    pthread_mutex_unlock(&adev->lock);
     return 0;
 }
 
@@ -416,12 +493,15 @@ static int out_set_parameters(struct audio_stream *stream, const char *kvpairs)
             pthread_mutex_lock(&adev->lock);
             pthread_mutex_lock(&out->lock);
             do_out_standby(out);
-            if (adev->mode == AUDIO_MODE_IN_CALL)
-                stop_voice_call(adev);
             out->devices = devices;
-            adev->out_devices = devices;
+            if (out == adev->output) {
+                /* The primary output takes the call along */
+                if (adev->mode == AUDIO_MODE_IN_CALL)
+                    stop_voice_call(adev);
+                adev->out_devices = devices;
+            }
             select_devices(adev);
-            if (adev->mode == AUDIO_MODE_IN_CALL)
+            if (out == adev->output && adev->mode == AUDIO_MODE_IN_CALL)
                 start_voice_call(adev);
             pthread_mutex_unlock(&out->lock);
             pthread_mutex_unlock(&adev->lock);
@@ -458,12 +538,15 @@ static ssize_t out_write(struct audio_stream_out *stream, const void *buffer, si
 
     pthread_mutex_lock(&out->lock);
     if (out->standby) {
-        out->pcm = open_pcm(adev->card, PCM_PLAYBACK, PCM_OUT | PCM_MONOTONIC, &out->config);
-        if (!out->pcm) {
-            ret = -ENODEV;
+        /* The device lock goes first */
+        pthread_mutex_unlock(&out->lock);
+        pthread_mutex_lock(&adev->lock);
+        pthread_mutex_lock(&out->lock);
+        if (out->standby)
+            ret = start_output(out);
+        pthread_mutex_unlock(&adev->lock);
+        if (ret)
             goto exit;
-        }
-        out->standby = false;
     }
 
     ret = pcm_write(out->pcm, buffer, bytes);
@@ -716,6 +799,7 @@ static int adev_open_output_stream(struct audio_hw_device *dev, audio_io_handle_
 {
     struct mainline_audio_device *adev = (struct mainline_audio_device *)dev;
     struct mainline_stream_out *out;
+    bool fast = (flags & AUDIO_OUTPUT_FLAG_FAST) && !(flags & AUDIO_OUTPUT_FLAG_PRIMARY);
 
     *stream_out = NULL;
 
@@ -764,14 +848,19 @@ static int adev_open_output_stream(struct audio_hw_device *dev, audio_io_handle_
 
     pthread_mutex_init(&out->lock, NULL);
     out->dev = adev;
-    out->config = playback_config;
+    out->config = fast ? fast_config : playback_config;
+    out->pcm_device = fast ? PCM_FAST : PCM_PLAYBACK;
     out->standby = true;
     out->devices = devices;
 
     pthread_mutex_lock(&adev->lock);
-    adev->output = out;
-    if (devices != AUDIO_DEVICE_NONE)
-        adev->out_devices = devices;
+    if (fast) {
+        adev->fast_output = out;
+    } else {
+        adev->output = out;
+        if (devices != AUDIO_DEVICE_NONE)
+            adev->out_devices = devices;
+    }
     select_devices(adev);
     pthread_mutex_unlock(&adev->lock);
 
@@ -795,6 +884,10 @@ static void adev_close_output_stream(struct audio_hw_device *dev, struct audio_s
     pthread_mutex_lock(&adev->lock);
     if (adev->output == out)
         adev->output = NULL;
+    if (adev->fast_output == out) {
+        adev->fast_output = NULL;
+        select_devices(adev);
+    }
     pthread_mutex_unlock(&adev->lock);
     pthread_mutex_destroy(&out->lock);
     free(out);
@@ -807,6 +900,7 @@ static void adev_close_output_stream(struct audio_hw_device *dev, struct audio_s
 static void apply_bt_sco_config(struct mainline_audio_device *adev)
 {
     struct mainline_stream_out *out = adev->output;
+    struct mainline_stream_out *fast = adev->fast_output;
     struct mainline_stream_in *in = adev->input;
     bool sco_out = adev->out_devices & DEVICE_OUT_ALL_SCO;
     bool sco_in = in && adev->in_device == AUDIO_DEVICE_IN_BLUETOOTH_SCO_HEADSET;
@@ -814,11 +908,15 @@ static void apply_bt_sco_config(struct mainline_audio_device *adev)
 
     if (out)
         pthread_mutex_lock(&out->lock);
+    if (fast)
+        pthread_mutex_lock(&fast->lock);
     if (in)
         pthread_mutex_lock(&in->lock);
 
     if (out && sco_out)
         do_out_standby(out);
+    if (fast && (fast->devices & DEVICE_OUT_ALL_SCO))
+        do_out_standby(fast);
     if (sco_in)
         do_in_standby(in);
     if (sco_call)
@@ -838,6 +936,8 @@ static void apply_bt_sco_config(struct mainline_audio_device *adev)
 
     if (in)
         pthread_mutex_unlock(&in->lock);
+    if (fast)
+        pthread_mutex_unlock(&fast->lock);
     if (out)
         pthread_mutex_unlock(&out->lock);
 }
