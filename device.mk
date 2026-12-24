@@ -422,9 +422,9 @@ $(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class
 $(call soong_config_set,lineage_health,charging_control_charging_enabled,auto)
 $(call soong_config_set,lineage_health,charging_control_charging_disabled,inhibit-charge)
 $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,true)
-$(call soong_config_set,lineage_health,fast_charge_node,/sys/class/sec/switch/afc_disable)
-$(call soong_config_set,lineage_health,fast_charge_value_none,1)
-$(call soong_config_set,lineage_health,fast_charge_value_fast_charge,0)
+$(call soong_config_set,lineage_health,fast_charge_node,/sys/class/power_supply/sm5705-charger/charge_type)
+$(call soong_config_set,lineage_health,fast_charge_value_none,Standard)
+$(call soong_config_set,lineage_health,fast_charge_value_fast_charge,Fast)
 
 # Thermal / Lights / Vibrator / Fingerprint / USB
 PRODUCT_PACKAGES += \

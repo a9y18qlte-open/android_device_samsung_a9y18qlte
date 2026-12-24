@@ -224,8 +224,8 @@ on boot
     chown system radio /sys/class/power_supply/sm5705-charger/charger_op_mode
     chown system system /sys/class/power_supply/sm5705-charger/charge_behaviour
     chmod 0660 /sys/class/power_supply/sm5705-charger/charge_behaviour
-    chown system system /sys/class/sec/switch/afc_disable
-    chmod 0660 /sys/class/sec/switch/afc_disable
+    chown system system /sys/class/power_supply/sm5705-charger/charge_type
+    chmod 0660 /sys/class/power_supply/sm5705-charger/charge_type
     copy /efs/Battery/batt_capacity_max /sys/class/power_supply/battery/batt_capacity_max
     copy /efs/FactoryApp/batt_discharge_level /sys/class/power_supply/battery/battery_cycle
 
