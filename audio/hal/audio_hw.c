@@ -25,7 +25,7 @@
  * capture PCM 1; device selection is done with audio_route paths from
  * mixer_paths_mainline.xml. Structure follows device/linaro/dragonboard.
  * Compressed streams play on MultiMedia3, see offload.c. MultiMedia4 (PCM 11)
- * has short buffers for the fast output.
+ * has short buffers for the fast output and MultiMedia5 (PCM 12) records calls.
  */
 
 #define LOG_TAG "audio_hw_mainline"
@@ -64,6 +64,7 @@
 #define PCM_CAPTURE 1
 #define PCM_VOICE 2
 #define PCM_FAST 11
+#define PCM_VOICE_RECORD 12
 
 #define SAMPLE_RATE 48000
 #define PLAYBACK_PERIOD_SIZE 960 /* 20 ms */
@@ -102,6 +103,7 @@ struct mainline_audio_device {
     struct mainline_stream_out *output;
     struct mainline_stream_out *fast_output;
     struct mainline_stream_in *input;
+    struct mainline_stream_in *voice_record;
     struct pcm *voice_rx;
     struct pcm *voice_tx;
 };
@@ -125,6 +127,7 @@ struct mainline_stream_in {
     pthread_mutex_t lock;
     struct mainline_audio_device *dev;
     struct pcm_config config;
+    unsigned int pcm_device;
     struct pcm *pcm;
     bool standby;
     audio_devices_t device;
@@ -247,6 +250,9 @@ static void apply_routes(struct mainline_audio_device *adev)
     if (fast)
         apply_output_paths(adev, "fast-", adev->fast_output->devices);
     apply_output_paths(adev, "offload-", adev->offload_devices);
+
+    if (adev->voice_record)
+        audio_route_apply_path(adev->ar, "voice-record");
 
     if (adev->input) {
         if (in == AUDIO_DEVICE_IN_WIRED_HEADSET)
@@ -623,13 +629,15 @@ static size_t in_get_buffer_size(const struct audio_stream *stream)
 {
     const struct mainline_stream_in *in = (const struct mainline_stream_in *)stream;
 
-    return in->config.period_size * in->config.channels * sizeof(int16_t);
+    return in->config.period_size * audio_stream_in_frame_size(&in->stream);
 }
 
 static audio_channel_mask_t in_get_channels(const struct audio_stream *stream)
 {
     const struct mainline_stream_in *in = (const struct mainline_stream_in *)stream;
 
+    if (in->pcm_device == PCM_VOICE_RECORD)
+        return AUDIO_CHANNEL_IN_MONO;
     return audio_channel_in_mask_from_count(in->config.channels);
 }
 
@@ -684,7 +692,7 @@ static int in_set_parameters(struct audio_stream *stream, const char *kvpairs)
     if (str_parms_get_str(parms, AUDIO_PARAMETER_STREAM_ROUTING, value, sizeof(value)) >= 0) {
         audio_devices_t device = (audio_devices_t)atoi(value);
 
-        if (device != AUDIO_DEVICE_NONE && device != in->device) {
+        if (device != AUDIO_DEVICE_NONE && device != in->device && in == adev->input) {
             do_in_standby(in);
             in->device = device;
             adev->in_device = device;
@@ -708,6 +716,36 @@ static int in_set_gain(struct audio_stream_in *stream, float gain)
     return 0;
 }
 
+/*
+ * The DSP delivers the near end of the call on the left and the far end on the
+ * right channel. Clients get the side they asked for or a mix of both, in mono.
+ */
+static int read_voice_record(struct mainline_stream_in *in, int16_t *buffer, size_t frames)
+{
+    int16_t stereo[CAPTURE_PERIOD_SIZE * 2];
+
+    while (frames) {
+        size_t n = frames < CAPTURE_PERIOD_SIZE ? frames : CAPTURE_PERIOD_SIZE;
+        int ret = pcm_read(in->pcm, stereo, n * 2 * sizeof(int16_t));
+
+        if (ret)
+            return ret;
+        for (size_t i = 0; i < n; i++) {
+            int32_t near = stereo[2 * i], far = stereo[2 * i + 1];
+
+            if (in->source == AUDIO_SOURCE_VOICE_UPLINK)
+                far = 0;
+            else if (in->source == AUDIO_SOURCE_VOICE_DOWNLINK)
+                near = 0;
+            near += far;
+            buffer[i] = near > INT16_MAX ? INT16_MAX : near < INT16_MIN ? INT16_MIN : near;
+        }
+        buffer += n;
+        frames -= n;
+    }
+    return 0;
+}
+
 static ssize_t in_read(struct audio_stream_in *stream, void *buffer, size_t bytes)
 {
     struct mainline_stream_in *in = (struct mainline_stream_in *)stream;
@@ -717,7 +755,7 @@ static ssize_t in_read(struct audio_stream_in *stream, void *buffer, size_t byte
 
     pthread_mutex_lock(&in->lock);
     if (in->standby) {
-        in->pcm = open_pcm(adev->card, PCM_CAPTURE, PCM_IN | PCM_MONOTONIC, &in->config);
+        in->pcm = open_pcm(adev->card, in->pcm_device, PCM_IN | PCM_MONOTONIC, &in->config);
         if (!in->pcm) {
             ret = -ENODEV;
             goto exit;
@@ -725,10 +763,14 @@ static ssize_t in_read(struct audio_stream_in *stream, void *buffer, size_t byte
         in->standby = false;
     }
 
-    ret = pcm_read(in->pcm, buffer, bytes);
+    if (in->pcm_device == PCM_VOICE_RECORD)
+        ret = read_voice_record(in, buffer, bytes / sizeof(int16_t));
+    else
+        ret = pcm_read(in->pcm, buffer, bytes);
     if (ret == 0) {
         in->frames_read += bytes / frame_size;
-        if (adev->mic_mute)
+        /* The voice service mutes the near end of a call by itself */
+        if (adev->mic_mute && in->pcm_device != PCM_VOICE_RECORD)
             memset(buffer, 0, bytes);
     } else {
         ALOGW("pcm_read: %s", pcm_get_error(in->pcm));
@@ -1058,12 +1100,13 @@ static int adev_open_input_stream(struct audio_hw_device *dev, audio_io_handle_t
     struct mainline_audio_device *adev = (struct mainline_audio_device *)dev;
     struct mainline_stream_in *in;
     unsigned int channels = audio_channel_count_from_in_mask(config->channel_mask);
+    bool voice_record = devices == AUDIO_DEVICE_IN_VOICE_CALL;
 
     *stream_in = NULL;
 
     /* AudioFlinger resamples and remixes when we propose a supported config */
     if (config->format != AUDIO_FORMAT_PCM_16_BIT || config->sample_rate != SAMPLE_RATE ||
-        (channels != 1 && channels != 2)) {
+        (channels != 1 && (channels != 2 || voice_record))) {
         config->format = AUDIO_FORMAT_PCM_16_BIT;
         config->sample_rate = SAMPLE_RATE;
         config->channel_mask = AUDIO_CHANNEL_IN_MONO;
@@ -1071,8 +1114,8 @@ static int adev_open_input_stream(struct audio_hw_device *dev, audio_io_handle_t
     }
 
     pthread_mutex_lock(&adev->lock);
-    if (adev->input) {
-        /* One capture front end: the policy should never open a second one */
+    if (voice_record ? adev->voice_record : adev->input) {
+        /* One capture front end each: the policy should never open a second one */
         pthread_mutex_unlock(&adev->lock);
         ALOGE("%s: an input stream is already open", __func__);
         return -EBUSY;
@@ -1103,15 +1146,20 @@ static int adev_open_input_stream(struct audio_hw_device *dev, audio_io_handle_t
     pthread_mutex_init(&in->lock, NULL);
     in->dev = adev;
     in->config = capture_config;
-    in->config.channels = channels;
+    in->config.channels = voice_record ? 2 : channels;
+    in->pcm_device = voice_record ? PCM_VOICE_RECORD : PCM_CAPTURE;
     in->standby = true;
     in->device = devices;
     in->source = source;
 
     pthread_mutex_lock(&adev->lock);
-    adev->input = in;
-    if (devices != AUDIO_DEVICE_NONE)
-        adev->in_device = devices;
+    if (voice_record) {
+        adev->voice_record = in;
+    } else {
+        adev->input = in;
+        if (devices != AUDIO_DEVICE_NONE)
+            adev->in_device = devices;
+    }
     select_devices(adev);
     pthread_mutex_unlock(&adev->lock);
 
@@ -1127,8 +1175,11 @@ static void adev_close_input_stream(struct audio_hw_device *dev, struct audio_st
 
     in_standby(&stream->common);
     pthread_mutex_lock(&adev->lock);
-    if (adev->input == in) {
-        adev->input = NULL;
+    if (adev->input == in || adev->voice_record == in) {
+        if (adev->input == in)
+            adev->input = NULL;
+        else
+            adev->voice_record = NULL;
         select_devices(adev);
     }
     pthread_mutex_unlock(&adev->lock);

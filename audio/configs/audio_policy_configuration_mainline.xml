@@ -17,7 +17,7 @@
 <!-- Audio policy for audio.primary.mainline (upstream QDSP6 card): one mixed
      48 kHz stereo output, a second one with short buffers, one compressed
      output decoded by the ADSP and one 48 kHz capture stream (AudioFlinger
-     resamples for clients). No MMAP or voice call ports. -->
+     resamples for clients). Telephony Rx records both sides of a call. -->
 <audioPolicyConfiguration version="7.0" xmlns:xi="http://www.w3.org/2001/XInclude">
     <globalConfiguration speaker_drc_enabled="false"/>
 
@@ -27,6 +27,7 @@
                 <item>Earpiece</item>
                 <item>Speaker</item>
                 <item>Built-In Mic</item>
+                <item>Telephony Rx</item>
             </attachedDevices>
             <defaultOutputDevice>Speaker</defaultOutputDevice>
             <mixPorts>
@@ -60,6 +61,10 @@
                     <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
                              samplingRates="48000"
                              channelMasks="AUDIO_CHANNEL_IN_MONO AUDIO_CHANNEL_IN_STEREO"/>
+                </mixPort>
+                <mixPort name="voice record" role="sink">
+                    <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+                             samplingRates="48000" channelMasks="AUDIO_CHANNEL_IN_MONO"/>
                 </mixPort>
             </mixPorts>
             <devicePorts>
@@ -106,6 +111,10 @@
                              samplingRates="48000"
                              channelMasks="AUDIO_CHANNEL_IN_MONO AUDIO_CHANNEL_IN_STEREO"/>
                 </devicePort>
+                <devicePort tagName="Telephony Rx" type="AUDIO_DEVICE_IN_TELEPHONY_RX" role="source">
+                    <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+                             samplingRates="48000" channelMasks="AUDIO_CHANNEL_IN_MONO"/>
+                </devicePort>
             </devicePorts>
             <routes>
                 <route type="mix" sink="Earpiece" sources="primary output,fast,compressed_offload"/>
@@ -117,6 +126,7 @@
                 <route type="mix" sink="BT SCO Car Kit" sources="primary output,fast"/>
                 <route type="mix" sink="primary input"
                        sources="Built-In Mic,Wired Headset Mic,BT SCO Headset Mic"/>
+                <route type="mix" sink="voice record" sources="Telephony Rx"/>
             </routes>
         </module>
 
