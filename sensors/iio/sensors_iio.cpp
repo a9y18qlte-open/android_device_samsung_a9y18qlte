@@ -38,8 +38,7 @@ constexpr int kDiscoveryPollMs = 100;
 constexpr int kDiscoverySettleMs = 500;
 constexpr float kProxFarCm = 5.0f;
 
-// QMI service of the DSP's wake-up motion detector (SNS_SAM_WAKE_UP_MOTION_SVC)
-constexpr uint32_t kWakeUpMotionService = 0x165;
+constexpr uint32_t kTiltService = 0x12e;
 constexpr uint16_t kSamCancel = 0x00;
 constexpr uint16_t kSamEnable = 0x02;
 constexpr uint16_t kSamReportInd = 0x05;
@@ -551,7 +550,8 @@ int enable_dsp_detector(uint32_t service) {
     setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
 
     const uint8_t req[] = {
-        0, 1, 0, kSamEnable, 0, 8, 0,
+        0, 1, 0, kSamEnable, 0, 15, 0,
+        0x01, 4, 0, 35, 0, 0, 0,
         // Notify suspend: application processor, send reports while it is suspended
         0x10, 5, 0, 0, 0, 0, 0, 1,
     };
@@ -675,9 +675,9 @@ int iio_activate(struct sensors_poll_device_t*, int sensor_handle, int enabled) 
         if (vs.kind == VirtualKind::PICK_UP_GESTURE) {
             // The DSP also works while we are suspended
             if (en) {
-                vs.dsp_fd = enable_dsp_detector(kWakeUpMotionService);
+                vs.dsp_fd = enable_dsp_detector(kTiltService);
             } else {
-                disable_dsp_detector(kWakeUpMotionService, &vs);
+                disable_dsp_detector(kTiltService, &vs);
             }
             st.motion.has_grav = false;
             st.motion.has_rest = false;
@@ -907,8 +907,6 @@ void handle_dsp_report_locked(HalState& st, VirtualSensor& vs) {
         return;
     }
     if (n < static_cast<ssize_t>(kQmiHeaderSize) || msg[0] != 4 || msg[3] != kSamReportInd) return;
-    const uint8_t* state = find_tlv(msg, n, 0x03, 4);
-    if (!state || state[0] != 1) return;
 
     sensors_event_t ev = {};
     ev.version = sizeof(sensors_event_t);
@@ -918,7 +916,7 @@ void handle_dsp_report_locked(HalState& st, VirtualSensor& vs) {
     ev.data[0] = 1.0f;
     st.pending_events.push(ev);
     vs.enabled = false;
-    disable_dsp_detector(kWakeUpMotionService, &vs);
+    disable_dsp_detector(kTiltService, &vs);
 }
 
 void process_virtual_sensors_locked(HalState& st, int hw_idx, const sensors_event_t& hw_ev) {
@@ -1150,7 +1148,7 @@ int iio_close(struct hw_device_t* dev) {
     std::lock_guard<std::mutex> g(st.lock);
     for (auto& vs : st.virtual_sensors) {
         vs.enabled = false;
-        disable_dsp_detector(kWakeUpMotionService, &vs);
+        disable_dsp_detector(kTiltService, &vs);
     }
     for (size_t i = 0; i < st.iio_sensors.size(); ++i) {
         st.iio_sensors[i].direct_enabled = false;
