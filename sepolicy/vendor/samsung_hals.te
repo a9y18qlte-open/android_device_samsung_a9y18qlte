@@ -20,6 +20,9 @@ r_dir_file(hal_camera_default, sysfs_camera)
 allow hal_camera_default sysfs_camera:file rw_file_perms;
 binder_call(hal_camera_default, surfaceflinger)
 binder_call(surfaceflinger, hal_camera_default)
+binder_call(hal_camera_default, system_server)
+binder_call(system_server, hal_camera_default)
+get_prop(hal_camera_default, zygote_config_prop)
 
 type sysfs_vmscan, sysfs_type, fs_type;
 allow hal_camera_default sysfs_vmscan:dir search;
