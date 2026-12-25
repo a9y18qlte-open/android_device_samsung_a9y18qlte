@@ -27,6 +27,11 @@ modalias_handling enabled
 /sys/devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight/c994000.dsi.0 brightness 0664 system graphics
 /sys/devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight/c994000.dsi.0 bl_power   0664 system graphics
 
+# Camera flash
+/sys/class/leds/*:flash* flash_brightness 0664 system camera
+/sys/class/leds/*:flash* flash_strobe     0664 system camera
+/sys/class/leds/*:flash* flash_timeout    0664 system camera
+
 # IIO SMGR sensors
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer/enable                    0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer0/enable                   0660  system  system
