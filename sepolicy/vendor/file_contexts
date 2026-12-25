@@ -100,6 +100,9 @@
 # Camera provider, built in camera-provider/
 /vendor/bin/hw/android\.hardware\.camera\.provider-service_32\.a9y18qlte   u:object_r:hal_camera_default_exec:s0
 
+# 32-bit dual-camera bokeh helper, built in camera-bokeh/
+/vendor/bin/a9y18qlte_bokeh_helper                                        u:object_r:vendor_bokeh_helper_exec:s0
+
 # Sensors service, built in sensors/
 /vendor/bin/hw/android\.hardware\.sensors@1\.0-service\.a9y18qlte         u:object_r:hal_sensors_default_exec:s0
 

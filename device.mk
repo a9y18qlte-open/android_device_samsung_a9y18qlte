@@ -111,6 +111,12 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     compat_framework_overrides.xml
 
+# Camera bokeh helper and CameraX/Camera2 extensions
+PRODUCT_PACKAGES += \
+    a9y18qlte_bokeh_helper \
+    androidx.camera.extensions.impl.a9y18qlte \
+    camera_extensions_a9y18qlte.xml
+
 # RIL / IMS
 PRODUCT_PACKAGES += \
     libmdmdetect \

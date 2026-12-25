@@ -7,3 +7,7 @@ allow hal_camera_default sysfs_batteryinfo:dir search;
 
 # Capture and ISP worker thread scheduling priority.
 allow hal_camera_default self:capability sys_nice;
+
+# Dual-camera calibration EEPROM nvmem sysfs node (at24 on i2c-2 0x58).
+type sysfs_camera_dualcal, sysfs_type, fs_type;
+allow hal_camera_default sysfs_camera_dualcal:file r_file_perms;

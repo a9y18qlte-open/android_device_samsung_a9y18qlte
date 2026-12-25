@@ -1,0 +1,12 @@
+type vendor_bokeh_helper, domain;
+type vendor_bokeh_helper_exec, exec_type, vendor_file_type, file_type;
+
+domain_auto_trans(hal_camera_default, vendor_bokeh_helper_exec, vendor_bokeh_helper)
+
+allow hal_camera_default vendor_bokeh_helper:process signal;
+allow vendor_bokeh_helper hal_camera_default:fd use;
+allow vendor_bokeh_helper hal_camera_default:fifo_file { read write getattr };
+allow vendor_bokeh_helper hal_camera_default:process sigchld;
+
+allow vendor_bokeh_helper vendor_file:file { read open getattr map execute };
+allow vendor_bokeh_helper vendor_configs_file:file r_file_perms;
