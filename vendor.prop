@@ -107,8 +107,11 @@ persist.camera.mct.multirdi=1
 vendor.camera.wait_internal_count=5
 vendor.camera.device.imx576_0-001a.tuning=/vendor/etc/camera/imx576_e24qs.tuning
 vendor.camera.device.imx576_1-001a.tuning=/vendor/etc/camera/imx576_d24qs.tuning
+vendor.camera.device.s5k4hayx_0-002d.order=1
 vendor.camera.device.s5k4hayx_0-002d.tuning=/vendor/etc/camera/s5k4hayx_a08ql.tuning
+vendor.camera.device.s5k3m3_1-002d.order=2
 vendor.camera.device.s5k3m3_1-002d.tuning=/vendor/etc/camera/s5k3m3_c13ql.tuning
+vendor.camera.device.s5k5e9yx_1-0010.order=3
 vendor.camera.device.s5k5e9yx_1-0010.tuning=/vendor/etc/camera/s5k5e9yx_s05ql.tuning
 
 # RIL: libsec-ril behind ril/secril-shim
