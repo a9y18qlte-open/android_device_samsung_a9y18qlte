@@ -34,6 +34,10 @@
             <Video codec="h264" bitRate="28000000" width="2560" height="1440" frameRate="30" />
             <Audio codec="aac" bitRate="256000" sampleRate="48000" channels="2" />
         </EncoderProfile>
+        <EncoderProfile quality="2160p" fileFormat="mp4" duration="30">
+            <Video codec="h264" bitRate="42000000" width="3840" height="2160" frameRate="30" />
+            <Audio codec="aac" bitRate="256000" sampleRate="48000" channels="2" />
+        </EncoderProfile>
         <EncoderProfile quality="timelapselow" fileFormat="mp4" duration="30">
             <Video codec="h264" bitRate="384000" width="176" height="144" frameRate="30" />
             <Audio codec="amrnb" bitRate="12200" sampleRate="8000" channels="1" />
@@ -114,6 +118,10 @@
         </EncoderProfile>
         <EncoderProfile quality="qhd" fileFormat="mp4" duration="30">
             <Video codec="h264" bitRate="28000000" width="2560" height="1440" frameRate="30" />
+            <Audio codec="aac" bitRate="256000" sampleRate="48000" channels="2" />
+        </EncoderProfile>
+        <EncoderProfile quality="2160p" fileFormat="mp4" duration="30">
+            <Video codec="h264" bitRate="42000000" width="3840" height="2160" frameRate="30" />
             <Audio codec="aac" bitRate="256000" sampleRate="48000" channels="2" />
         </EncoderProfile>
         <EncoderProfile quality="timelapselow" fileFormat="mp4" duration="30">
@@ -338,15 +346,15 @@
     <EncoderOutputFileFormat name="3gp" />
     <EncoderOutputFileFormat name="mp4" />
     <VideoEncoderCap name="hevc" enabled="true"
-        minBitRate="64000" maxBitRate="40000000"
-        minFrameWidth="176" maxFrameWidth="1920"
-        minFrameHeight="144" maxFrameHeight="1088"
-        minFrameRate="15" maxFrameRate="30" />
+        minBitRate="64000" maxBitRate="100000000"
+        minFrameWidth="176" maxFrameWidth="3840"
+        minFrameHeight="144" maxFrameHeight="2160"
+        minFrameRate="15" maxFrameRate="120" />
     <VideoEncoderCap name="h264" enabled="true"
-        minBitRate="64000" maxBitRate="40000000"
-        minFrameWidth="176" maxFrameWidth="1920"
-        minFrameHeight="144" maxFrameHeight="1088"
-        minFrameRate="15" maxFrameRate="30" />
+        minBitRate="64000" maxBitRate="100000000"
+        minFrameWidth="176" maxFrameWidth="3840"
+        minFrameHeight="144" maxFrameHeight="2160"
+        minFrameRate="15" maxFrameRate="120" />
     <AudioEncoderCap name="aac" enabled="true"
         minBitRate="8000" maxBitRate="320000"
         minSampleRate="8000" maxSampleRate="48000"
