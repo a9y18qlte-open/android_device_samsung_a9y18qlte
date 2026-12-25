@@ -75,7 +75,7 @@
             <Audio codec="aac" bitRate="256000" sampleRate="48000" channels="2" />
         </EncoderProfile>
         <EncoderProfile quality="highspeed720p" fileFormat="mp4" duration="30">
-            <Video codec="h264" bitRate="20000000" width="1280" height="720" frameRate="120" />
+            <Video codec="h264" bitRate="20000000" width="1280" height="720" frameRate="240" />
             <Audio codec="aac" bitRate="256000" sampleRate="48000" channels="2" />
         </EncoderProfile>
         <EncoderProfile quality="highspeed1080p" fileFormat="mp4" duration="30">
