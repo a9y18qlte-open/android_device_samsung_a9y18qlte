@@ -1,0 +1,2 @@
+# Gralloc mapper (minigbm) runs in cameraserver for camera buffer allocation.
+get_prop(cameraserver, vendor_minigbm_prop)
