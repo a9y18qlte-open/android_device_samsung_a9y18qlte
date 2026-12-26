@@ -115,4 +115,4 @@ genfscon sysfs /devices/platform/i2c-if-pmic                                    
 genfscon sysfs /devices/platform/soc@0/5000000.gpu                                           u:object_r:sysfs_gpu:s0
 genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c901000.display-controller  u:object_r:sysfs_gpu:s0
 genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight u:object_r:sysfs_leds:s0
-genfscon sysfs /devices/platform/soc@0/c176000.i2c/i2c-2/2-0058/2-00580/nvmem u:object_r:sysfs_camera_dualcal:s0
+genfscon sysfs /devices/platform/soc@0/c176000.i2c/i2c-2/2-0058/eeprom u:object_r:sysfs_camera_dualcal:s0

@@ -78,6 +78,9 @@ on fs
 on post-fs
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -s -d /vendor/lib/modules --all=/vendor/etc/modules.load.normal
 
+    chown system camera /sys/bus/i2c/devices/2-0058/eeprom
+    chmod 0440 /sys/bus/i2c/devices/2-0058/eeprom
+
     # simpledrm claims card0 before msm.ko probes card1
     symlink /dev/dri/card1 /dev/dri/card0
     chown root graphics /dev/dri/card0

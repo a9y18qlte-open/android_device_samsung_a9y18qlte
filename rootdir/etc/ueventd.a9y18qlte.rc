@@ -32,6 +32,9 @@ modalias_handling enabled
 /sys/class/leds/*:flash* flash_strobe     0664 system camera
 /sys/class/leds/*:flash* flash_timeout    0664 system camera
 
+# Main camera dual-cal EEPROM (at24 on i2c-2 0x58)
+/sys/devices/platform/soc@0/c176000.i2c/i2c-2/2-0058 eeprom 0440 system camera
+
 # IIO SMGR sensors
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer/enable                    0660  system  system
 /sys/devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.IPCRTR.-1.-1/*/qcom-smgr-*/iio:device*  buffer0/enable                   0660  system  system
