@@ -180,14 +180,14 @@ on post-fs-data
     chmod 0660 /dev/mst_ctrl
 
 on boot
-    # Bring up modem / ADSP / CDSP remoteprocs after mainline QRTR daemons start
+    # Bring up modem / ADSP / CDSP remoteprocs (which triggers start_modem_services)
     trigger start_all_remoteproc
     start vendor.a9y18qlte_wlan_mac
 
     setprop ro.telephony.call_ring.multiple false
     setprop net.tcp.2g_init_rwnd 10
 
-    # Stop stock QTI 4.4 blobs from vendor/samsung/a9y18qlte that conflict with 6.18 ACK
+    # Stop stock QTI 4.4 blobs from vendor/samsung/a9y18qlte that conflict with mainline ACK
     stop display-color-hal-1-0
     stop qdutils_disp-1-0
     stop tui_comm-1-0

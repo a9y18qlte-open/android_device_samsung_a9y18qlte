@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-// Replacement libmdmdetect for 6.18 ACK where /sys/bus/msm_subsys and
+// Replacement libmdmdetect for mainline ACK where /sys/bus/msm_subsys and
 // /sys/bus/esoc do not exist; reports internal SDM660 modems so libsec-ril
 // skips ESOC /dev/esoc-0 boot.
 cc_library_shared {

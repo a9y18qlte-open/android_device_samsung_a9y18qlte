@@ -16,7 +16,7 @@
  */
 
 /*
- * Primary audio HAL for a9y18qlte on the mainline (6.18 ACK) kernel.
+ * Primary audio HAL for a9y18qlte on the mainline ACK kernel.
  *
  * The kernel exposes an upstream QDSP6 ASoC card: MultiMedia1 (PCM 0) and
  * MultiMedia2 (PCM 1) front ends, routed by mixer controls to the TFA9872
