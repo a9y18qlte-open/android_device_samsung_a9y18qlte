@@ -18,7 +18,7 @@
 | Media | yes | `v4l2_codec2` (Qualcomm Venus HW decode/encode, including secure H.264/HEVC/VP9) |
 | Modem / IMS | yes | `qrtr`/`pd-mapper`/`rmtfs`/`tqftpserv`/`diag-router`, `libsec-ril-shim`, Samsung IMS / VoWiFi |
 | Sensors | yes | `qcom_smgr` IIO + `sensors.iio` + Samsung `sensors@1.0` HIDL wrapper |
-| Charging / Health | yes | `sm5705-charger` / `sm5705-fuelgauge`, Samsung Health HAL, Lineage charging control (bypass + fast charge) |
+| Charging / Health | yes | `sm5705-charger` / `sm5705-fuelgauge`, `default-aidl` Health HAL, Lineage charging control (bypass + fast charge) |
 | Security / DRM | yes | OSS `skeymast` Gatekeeper/Keymaster (`/dev/qcom_skeymast`), ET516 fingerprint (`libQSEEComFingerprint`), Widevine L1 (`libQSEEComWidevine`) |
 | NFC / eSE | yes | `pn547` NFC `@1.2`; `p61` eSE `@1.1` on `SM-A9200` |
 | GPS / GNSS | yes | `android.hardware.gnss@2.0-service-qti` |
@@ -79,4 +79,5 @@ Device-specific kernel changes live on branch `android18-7.3-lts` of
 
 - `/metadata` is mounted as a 10 MB `tmpfs` in `rootdir/etc/init.a9y18qlte.rc` because the stock GPT layout has no `metadata` partition; contents (such as `aconfigd` state) do not persist across reboots.
 - `CONFIG_DEBUG_INFO_BTF` is currently disabled in `arch/arm64/configs/a9y18qlte_gki.config` (enabled in upstream `gki_defconfig`).
-- Audio, sensors, vibrator, light, health, bluetooth, and USB currently override several `device/mainline/common` defaults with Samsung or device-specific HALs.
+- Audio, sensors, bluetooth, and USB port currently override `device/mainline/common` defaults with Samsung or device-specific HALs.
+- Vibrator (`mainline`), Light (`lineage`), and Health (`default-aidl`) are migrated; verify haptic feel, backlight discovery/AOD dimming, and off-mode charger suspend on device.

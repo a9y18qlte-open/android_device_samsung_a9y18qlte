@@ -13,8 +13,9 @@ TARGET_AUDIO_EFFECT_HAL := none
 TARGET_AUDIO_POLICY := none
 TARGET_BLUETOOTH_HAL := none
 TARGET_CAMERA_PROVIDER_HAL := mainline
-TARGET_HEALTH_HAL := none
-TARGET_LIGHT_HAL := none
+TARGET_HEALTH_HAL := default-aidl
+TARGET_LIGHT_HAL := lineage
+TARGET_LIGHT_HAL_SCAN_FOR_BACKLIGHT_DEVICES := true
 TARGET_MEDIA_C2_HAL := v4l2_codec2
 TARGET_PROVIDES_MEDIA_PROFILES := true
 TARGET_POWER_HAL := perfmgr-lineage
@@ -23,7 +24,7 @@ TARGET_SUPPORTS_HARDWARE_BACKED_SECURITY := true
 TARGET_USB_HAL := none
 TARGET_USB_GADGET_HAL :=
 TARGET_USB_INIT_SCRIPT := mainline
-TARGET_VIBRATOR_HAL := none
+TARGET_VIBRATOR_HAL := mainline
 TARGET_USES_POWEROFF_ALARM := false
 TARGET_USES_LINUX_FIRMWARE_WCN3990_BOARD_DATA := false
 
@@ -423,8 +424,6 @@ PRODUCT_PACKAGES += \
 
 # Health & Fastbootd
 PRODUCT_PACKAGES += \
-    android.hardware.health-service.samsung \
-    android.hardware.health-service.samsung-recovery \
     vendor.lineage.health-service.default \
     android.hardware.fastboot-service.example_recovery
 
@@ -436,11 +435,9 @@ $(call soong_config_set,lineage_health,fast_charge_node,/sys/class/power_supply/
 $(call soong_config_set,lineage_health,fast_charge_value_none,Standard)
 $(call soong_config_set,lineage_health,fast_charge_value_fast_charge,Fast)
 
-# Thermal / Lights / Vibrator / Fingerprint / USB
+# Thermal / Fingerprint / USB
 PRODUCT_PACKAGES += \
     android.hardware.thermal-service.qti \
-    android.hardware.light-service.samsung \
-    android.hardware.vibrator-service.samsung \
     android.hardware.biometrics.fingerprint-service.samsung-a9y18qlte \
     libQSEEComFingerprint \
     libfp_sensortest_shim \
@@ -469,7 +466,6 @@ PRODUCT_PACKAGES += \
     libtinycompress \
     vendor.nxp.nxpnfc@1.0.vendor \
     vendor.qti.hardware.perf@1.0.vendor \
-    vibrator.default \
     wpa_cli
 
 # Inherit vendor

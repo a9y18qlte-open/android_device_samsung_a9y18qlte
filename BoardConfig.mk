@@ -107,9 +107,6 @@ RECOVERY_KERNEL_MODULES := \
     $(BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD)
 TARGET_AUTO_COLLECT_KERNEL_MODULE_DEPS := true
 
-# Lights
-$(call soong_config_set,samsungVars,target_specific_header_path,$(DEVICE_PATH)/include)
-
 # Metadata
 BOARD_USES_METADATA_PARTITION := true
 
