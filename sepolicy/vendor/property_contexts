@@ -14,7 +14,8 @@
 #
 # qcom types the sibling property vendor.sys.listeners.registered as
 # vendor_tee_listener_prop; this mirrors that for the Samsung-only one.
-vendor.sys.qseecomd.enable    u:object_r:vendor_qseecomd_prop:s0
+vendor.sys.qseecomd.enable        u:object_r:vendor_qseecomd_prop:s0
+vendor.sys.listeners.registered  u:object_r:vendor_qseecomd_prop:s0
 
 # Two more Samsung-only properties with no qcom entry. Neither hangs boot the
 # way the one above does - the Bluetooth HAL publishes its firmware version and

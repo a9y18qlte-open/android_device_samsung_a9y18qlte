@@ -158,6 +158,7 @@ allow tee self:capability { setuid setgid };
 allow { tqftpserv rmtfs pd_mapper vendor_start_remoteproc } sysfs:dir r_dir_perms;
 allow { tqftpserv rmtfs vendor_timekeep } sysfs:file r_file_perms;
 r_dir_file(vendor_start_remoteproc, vendor_sysfs_remoteproc)
+allow vendor_start_remoteproc vendor_sysfs_remoteproc:file rw_file_perms;
 allow vendor_start_remoteproc vendor_toolbox_exec:file rx_file_perms;
 allow vendor_start_remoteproc vendor_shell_exec:file entrypoint;
 dontaudit vendor_start_remoteproc kernel:system syslog_read;
@@ -166,6 +167,9 @@ dontaudit vendor_start_remoteproc kernel:system syslog_read;
 allow hal_perf_default proc:file r_file_perms;
 get_prop(hal_perf_default, hwservicemanager_prop)
 hwbinder_use(hal_perf_default)
+
+# USB HAL
+allow hal_usb_default sysfs_batteryinfo:dir search;
 
 # Cold-boot enforcing property and misc dontaudits
 set_prop(vendor_init, vendor_radio_prop)

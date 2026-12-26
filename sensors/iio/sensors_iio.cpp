@@ -33,7 +33,7 @@
 namespace {
 
 constexpr char kIioSysfsDir[] = "/sys/bus/iio/devices";
-constexpr int kMaxDiscoveryWaitMs = 10000;
+constexpr int kMaxDiscoveryWaitMs = 30000;
 constexpr int kDiscoveryPollMs = 100;
 constexpr int kDiscoverySettleMs = 500;
 constexpr float kProxFarCm = 5.0f;
@@ -493,6 +493,7 @@ void discover_sensors_locked(HalState& st) {
 
     if (st.iio_sensors.empty()) {
         ALOGW("No qcom-smgr IIO sensors found after %d ms", kMaxDiscoveryWaitMs);
+        return;
     }
     st.discovered = true;
 }
