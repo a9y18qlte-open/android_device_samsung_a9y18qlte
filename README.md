@@ -80,4 +80,4 @@ Device-specific kernel changes live on branch `android18-7.3-lts` of
 - `/metadata` is mounted as a 10 MB `tmpfs` in `rootdir/etc/init.a9y18qlte.rc` because the stock GPT layout has no `metadata` partition; contents (such as `aconfigd` state) do not persist across reboots.
 - `CONFIG_DEBUG_INFO_BTF` is currently disabled in `arch/arm64/configs/a9y18qlte_gki.config` (enabled in upstream `gki_defconfig`).
 - Audio, sensors, bluetooth, and USB port currently override `device/mainline/common` defaults with Samsung or device-specific HALs.
-- Vibrator (`mainline`), Light (`lineage`), and Health (`default-aidl`) are migrated; verify haptic feel, backlight discovery/AOD dimming, and off-mode charger suspend on device.
+- Vibrator (`mainline`), Light (`lineage`), Health (`default-aidl`), and USB Gadget (`mainline`) are migrated; verify haptic feel, backlight discovery/AOD dimming, off-mode charger suspend, and USB functions/charger mode on device.
