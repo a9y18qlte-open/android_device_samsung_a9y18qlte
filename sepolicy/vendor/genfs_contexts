@@ -4,117 +4,117 @@
 # The camera provider reads flash and firmware-version nodes plus the v4l2
 # device names while enumerating sensors at startup. Without labels these fall
 # back to generic sysfs, which hal_camera_default is not permitted to touch.
-genfscon sysfs /devices/virtual/camera                        u:object_r:sysfs_camera:s0
-genfscon sysfs /devices/virtual/camera/flash/rear_flash       u:object_r:sysfs_samsung_flashlight:s0
-genfscon sysfs /devices/platform/soc/ca00000.qcom,msm-cam/video4linux u:object_r:sysfs_camera:s0
-genfscon sysfs /devices/platform/soc/caa0000.qcom,jpeg/video4linux    u:object_r:sysfs_camera:s0
-genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci                 u:object_r:sysfs_camera:s0
+genfscon sysfs /devices/platform/soc/ca00000.qcom,msm-cam/video4linux	u:object_r:sysfs_camera:s0
+genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci			u:object_r:sysfs_camera:s0
+genfscon sysfs /devices/platform/soc/caa0000.qcom,jpeg/video4linux	u:object_r:sysfs_camera:s0
+genfscon sysfs /devices/virtual/camera					u:object_r:sysfs_camera:s0
+genfscon sysfs /devices/virtual/camera/flash/rear_flash			u:object_r:sysfs_samsung_flashlight:s0
 
 # Kernel memory-boost knob the camera provider writes while streaming. Under
 # /sys/kernel rather than /sys/devices, so no camera genfscon above covers it.
-genfscon sysfs /kernel/mm/vmscan                              u:object_r:sysfs_vmscan:s0
+genfscon sysfs /kernel/mm/vmscan	u:object_r:sysfs_vmscan:s0
 
 # Samsung boot time stats, written by init at each boot stage.
-genfscon sysfs /devices/virtual/sec/bsp/boot_stat              u:object_r:sysfs_boot_stat:s0
+genfscon sysfs /devices/virtual/sec/bsp/boot_stat	u:object_r:sysfs_boot_stat:s0
 
 # Subsystem and UIO device names, enumerated at startup by rmt_storage,
 # thermal-engine, wcnss_service, the sensors HAL, time_daemon, vendor_pd_mapper
 # and the per_mgr/per_proxy pair. An earlier pass labelled only the two nodes
 # that happened to appear in that boot log; this is every subsys*/name and
 # uio*/name on the board, enumerated from the device.
-genfscon sysfs /devices/platform/soc/0.qcom,rmtfs_sharedmem/uio/uio0 u:object_r:sysfs_subsys:s0
-genfscon sysfs /devices/platform/soc/4080000.qcom,mss/subsys0        u:object_r:sysfs_subsys:s0
-genfscon sysfs /devices/platform/soc/cce0000.qcom,venus/subsys1      u:object_r:sysfs_subsys:s0
-genfscon sysfs /devices/platform/soc/15700000.qcom,lpass/subsys2     u:object_r:sysfs_subsys:s0
-genfscon sysfs /devices/platform/soc/1a300000.qcom,turing/subsys3    u:object_r:sysfs_subsys:s0
-genfscon sysfs /devices/platform/soc/soc:qcom,kgsl-hyp/subsys4       u:object_r:sysfs_subsys:s0
+genfscon sysfs /devices/platform/soc/0.qcom,rmtfs_sharedmem/uio/uio0	u:object_r:sysfs_subsys:s0
+genfscon sysfs /devices/platform/soc/15700000.qcom,lpass/subsys2	u:object_r:sysfs_subsys:s0
+genfscon sysfs /devices/platform/soc/1a300000.qcom,turing/subsys3	u:object_r:sysfs_subsys:s0
+genfscon sysfs /devices/platform/soc/4080000.qcom,mss/subsys0		u:object_r:sysfs_subsys:s0
+genfscon sysfs /devices/platform/soc/cce0000.qcom,venus/subsys1		u:object_r:sysfs_subsys:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,kgsl-hyp/subsys4		u:object_r:sysfs_subsys:s0
 
 # Samsung sensor nodes, e.g. /sys/devices/virtual/sensors/grip_sensor/name,
 # plus the input device the sensors HAL enumerates alongside them.
-genfscon sysfs /devices/virtual/sensors                       u:object_r:sysfs_sensors:s0
+genfscon sysfs /devices/virtual/sensors	u:object_r:sysfs_sensors:s0
 # The sensors HAL walks every input device reading its name, so label the
 # whole directory rather than chasing individual input numbers - input1 is
 # meta_event, input3 is grip_sensor, and more appear as drivers load. Nothing
 # else on this board reads /sys/devices/virtual/input.
-genfscon sysfs /devices/virtual/input                         u:object_r:sysfs_sensors:s0
+genfscon sysfs /devices/virtual/input	u:object_r:sysfs_sensors:s0
 
 # SPMI/PMIC tree, walked by hvdcp. The RTC sits underneath it, so it needs the
 # longer prefix to win - genfscon resolves by longest match.
-genfscon sysfs /devices/platform/soc/800f000.qcom,spmi        u:object_r:sysfs_spmi:s0
+genfscon sysfs /devices/platform/soc/800f000.qcom,spmi	u:object_r:sysfs_spmi:s0
 
 # Battery, charger and fuel gauge power supplies, read by the health HAL. On
 # 4.19 the battery node sits under the platform bus, and the SM5705 charger and
 # fuel gauge under their i2c-gpio buses.
-genfscon sysfs /devices/platform/battery/power_supply                                       u:object_r:sysfs_batteryinfo:s0
-genfscon sysfs /devices/platform/soc/soc:i2c@26/i2c-26/26-0049/sm5705-charger/power_supply  u:object_r:sysfs_batteryinfo:s0
-genfscon sysfs /devices/platform/soc/soc:i2c@24/i2c-24/24-0071/power_supply                 u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/battery/power_supply						u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@24/i2c-24/24-0071/power_supply			u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@26/i2c-26/26-0049/sm5705-charger/power_supply	u:object_r:sysfs_batteryinfo:s0
 
 # Wi-Fi bring-up nodes, written by init and read back by macloader. Declared in
 # vendor policy because macloader is a vendor domain, so the genfscon has to
 # live here beside the type rather than in plat_private.
-genfscon sysfs /kernel/boot_wlan                              u:object_r:sysfs_wlan_boot:s0
-genfscon sysfs /wifi                                          u:object_r:sysfs_wlan_boot:s0
+genfscon sysfs /kernel/boot_wlan	u:object_r:sysfs_wlan_boot:s0
+genfscon sysfs /wifi			u:object_r:sysfs_wlan_boot:s0
 
 # UFS host controller, read by hal_perf_default.
-genfscon sysfs /devices/platform/soc/1da4000.ufshc            u:object_r:sysfs_ufs:s0
+genfscon sysfs /devices/platform/soc/1da4000.ufshc	u:object_r:sysfs_ufs:s0
 
 # msm_core parameters, written by init and energyawareness.
-genfscon sysfs /module/msm_core/parameters                     u:object_r:sysfs_msm_core:s0
+genfscon sysfs /module/msm_core/parameters	u:object_r:sysfs_msm_core:s0
 
 # Double tap to wake toggle, written by the power HAL.
-genfscon sysfs /devices/virtual/sec/tsp/dt2w_enable           u:object_r:sysfs_dt2w:s0
+genfscon sysfs /devices/virtual/sec/tsp/dt2w_enable	u:object_r:sysfs_dt2w:s0
 
 # mDNIe and panel tuneables, written by the LiveDisplay HAL.
-genfscon sysfs /devices/virtual/mdnie/mdnie/mode              u:object_r:sysfs_livedisplay_tuneable:s0
-genfscon sysfs /devices/virtual/mdnie/mdnie/outdoor           u:object_r:sysfs_livedisplay_tuneable:s0
-genfscon sysfs /devices/virtual/mdnie/mdnie/sensorRGB         u:object_r:sysfs_livedisplay_tuneable:s0
-genfscon sysfs /devices/virtual/lcd/panel/power_reduce        u:object_r:sysfs_livedisplay_tuneable:s0
+genfscon sysfs /devices/virtual/lcd/panel/power_reduce	u:object_r:sysfs_livedisplay_tuneable:s0
+genfscon sysfs /devices/virtual/mdnie/mdnie/mode	u:object_r:sysfs_livedisplay_tuneable:s0
+genfscon sysfs /devices/virtual/mdnie/mdnie/outdoor	u:object_r:sysfs_livedisplay_tuneable:s0
+genfscon sysfs /devices/virtual/mdnie/mdnie/sensorRGB	u:object_r:sysfs_livedisplay_tuneable:s0
 
 # Touch panel command interface, used by the touch HAL.
-genfscon sysfs /devices/virtual/sec/tsp/cmd                   u:object_r:sysfs_sec_tsp:s0
-genfscon sysfs /devices/virtual/sec/tsp/cmd_list              u:object_r:sysfs_sec_tsp:s0
-genfscon sysfs /devices/virtual/sec/tsp/cmd_result            u:object_r:sysfs_sec_tsp:s0
-genfscon sysfs /devices/virtual/sec/tsp/support_feature       u:object_r:sysfs_sec_tsp:s0
-genfscon sysfs /devices/virtual/sec/tsp/scrub_pos             u:object_r:sysfs_sec_tsp:s0
+genfscon sysfs /devices/virtual/sec/tsp/cmd		u:object_r:sysfs_sec_tsp:s0
+genfscon sysfs /devices/virtual/sec/tsp/cmd_list	u:object_r:sysfs_sec_tsp:s0
+genfscon sysfs /devices/virtual/sec/tsp/cmd_result	u:object_r:sysfs_sec_tsp:s0
+genfscon sysfs /devices/virtual/sec/tsp/scrub_pos	u:object_r:sysfs_sec_tsp:s0
+genfscon sysfs /devices/virtual/sec/tsp/support_feature	u:object_r:sysfs_sec_tsp:s0
 
 # Samsung LCD sysfs tree
-genfscon sysfs /devices/virtual/lcd/panel                                 u:object_r:sysfs_lcd:s0
+genfscon sysfs /devices/virtual/lcd/panel	u:object_r:sysfs_lcd:s0
 
-genfscon sysfs /devices/platform/soc/c900000.qcom,mdss_mdp/c900000.qcom,mdss_mdp:qcom,mdss_fb_primary/leds/lcd-backlight u:object_r:sysfs_leds:s0
+genfscon sysfs /devices/platform/soc/c900000.qcom,mdss_mdp/c900000.qcom,mdss_mdp:qcom,mdss_fb_primary/leds/lcd-backlight	u:object_r:sysfs_leds:s0
 
 # External display extcon, read by system_server (WiredAccessoryManager)
-genfscon sysfs /devices/platform/soc/soc:qcom,msm-ext-disp/extcon u:object_r:sysfs_extcon:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,msm-ext-disp/extcon	u:object_r:sysfs_extcon:s0
 
 # Wakeup sources, read by system_suspend (AOSP sysfs_wakeup)
-genfscon sysfs /devices/platform/battery/power_supply/ps/wakeup48                                u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/battery/power_supply/wireless/wakeup49                          u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/battery/power_supply/usb/wakeup50                               u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/battery/power_supply/ac/wakeup51                                u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/battery/power_supply/battery/wakeup52                           u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/soc:i2c@24/i2c-24/24-0071/power_supply/sm5705-fuelgauge/wakeup26 u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/soc:i2c@26/i2c-26/26-0049/sm5705-charger/power_supply/sm5705-charger/wakeup27 u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/soc:i2c@26/i2c-26/26-0049/sm5705-charger/power_supply/otg/wakeup28 u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/ac/wakeup51							u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/battery/wakeup52							u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/ps/wakeup48							u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/usb/wakeup50							u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/wireless/wakeup49							u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@24/i2c-24/24-0071/power_supply/sm5705-fuelgauge/wakeup26			u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@26/i2c-26/26-0049/sm5705-charger/power_supply/otg/wakeup28			u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@26/i2c-26/26-0049/sm5705-charger/power_supply/sm5705-charger/wakeup27	u:object_r:sysfs_wakeup:s0
 
 # The v4l2 nodes above are sysfs_camera, so their wakeup sources inherited it.
 # qcom's sdm660 policy covers camera@0-2; these are the two sensors it misses.
 # The number varies by boot, and the match is by prefix, so leave it off.
-genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci/ca0c000.qcom,cci:qcom,camera@3/video4linux/video6/wakeup u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci/ca0c000.qcom,cci:qcom,camera@4/video4linux/video7/wakeup u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/c178000.i2c/i2c-4/4-0020/wakeup                           u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/soc:i2c@21/i2c-21/21-0020/wakeup                          u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/soc:i2c@28/i2c-28/28-0033/wakeup                          u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/c178000.i2c/i2c-4/4-0020/wakeup						u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci/ca0c000.qcom,cci:qcom,camera@3/video4linux/video6/wakeup	u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/ca0c000.qcom,cci/ca0c000.qcom,cci:qcom,camera@4/video4linux/video7/wakeup	u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@21/i2c-21/21-0020/wakeup						u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:i2c@28/i2c-28/28-0033/wakeup						u:object_r:sysfs_wakeup:s0
 
 # Vibrator intensity, read/written by the vibrator HAL.
-genfscon sysfs /devices/virtual/timed_output/vibrator/intensity                                u:object_r:sysfs_vibrator:s0
+genfscon sysfs /devices/virtual/timed_output/vibrator/intensity	u:object_r:sysfs_vibrator:s0
 
 # ET516 identity attributes used by the Samsung fingerprint HAL.
-genfscon sysfs /devices/platform/fingerprint/fingerprint/fingerprint u:object_r:sysfs_et516:s0
+genfscon sysfs /devices/platform/fingerprint/fingerprint/fingerprint	u:object_r:sysfs_et516:s0
 
-genfscon sysfs /devices/platform/i2c-fuel-gauge                                              u:object_r:sysfs_batteryinfo:s0
-genfscon sysfs /devices/platform/i2c-if-pmic                                                 u:object_r:sysfs_batteryinfo:s0
-genfscon sysfs /devices/platform/i2c-usbpd                                                   u:object_r:sysfs_batteryinfo:s0
-genfscon sysfs /devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.apr_audio_svc.-1.-1/aprsvc:service:4:7/15700000.remoteproc:glink-edge:apr:service@7:dais/wakeup u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc@0/5000000.gpu                                           u:object_r:sysfs_gpu:s0
-genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c901000.display-controller  u:object_r:sysfs_gpu:s0
-genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight u:object_r:sysfs_leds:s0
-genfscon sysfs /devices/platform/soc@0/c176000.i2c/i2c-2/2-0058/eeprom u:object_r:sysfs_camera_dualcal:s0
+genfscon sysfs /devices/platform/i2c-fuel-gauge																									u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/i2c-if-pmic																									u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/i2c-usbpd																									u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.apr_audio_svc.-1.-1/aprsvc:service:4:7/15700000.remoteproc:glink-edge:apr:service@7:dais/wakeup	u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/5000000.gpu																								u:object_r:sysfs_gpu:s0
+genfscon sysfs /devices/platform/soc@0/c176000.i2c/i2c-2/2-0058/eeprom																						u:object_r:sysfs_camera_dualcal:s0
+genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c901000.display-controller																			u:object_r:sysfs_gpu:s0
+genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight																		u:object_r:sysfs_leds:s0

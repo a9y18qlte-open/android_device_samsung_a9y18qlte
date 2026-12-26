@@ -8,5 +8,5 @@ allow vendor_bokeh_helper hal_camera_default:fd use;
 allow vendor_bokeh_helper hal_camera_default:fifo_file { read write getattr };
 allow vendor_bokeh_helper hal_camera_default:process sigchld;
 
-allow vendor_bokeh_helper vendor_file:file { read open getattr map execute };
 allow vendor_bokeh_helper vendor_configs_file:file r_file_perms;
+allow vendor_bokeh_helper vendor_file:file { read open getattr map execute };

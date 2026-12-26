@@ -2,16 +2,17 @@
 # HAL sets the torch strength level there and clears it when the torch turns
 # off.
 type sysfs_samsung_flashlight, sysfs_type, fs_type;
-allow hal_camera_default sysfs_samsung_flashlight:file rw_file_perms;
+
 allow hal_camera_default sysfs_batteryinfo:dir search;
+allow hal_camera_default sysfs_samsung_flashlight:file rw_file_perms;
 
 # Capture and ISP worker thread scheduling priority.
 allow hal_camera_default self:capability sys_nice;
 
 # Dual-camera calibration EEPROM sysfs node (at24 on i2c-2 0x58).
 type sysfs_camera_dualcal, sysfs_type, fs_type;
-allow hal_camera_default sysfs_camera_dualcal:file r_file_perms;
+
 allow hal_camera_default sysfs:dir search;
 allow hal_camera_default sysfs:lnk_file { getattr read };
-allow hal_camera_default hal_graphics_composer_default:fd use;
+allow hal_camera_default sysfs_camera_dualcal:file r_file_perms;
 allow { init vendor_init } sysfs_camera_dualcal:file setattr;

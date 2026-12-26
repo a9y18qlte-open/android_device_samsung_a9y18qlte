@@ -1,5 +1,7 @@
 # Samsung HIDL interfaces
 
+type lineage_touch_hwservice, hwservice_manager_type;
+type nxp_nfc_hwservice, hwservice_manager_type;
 type samsung_audio_hwservice, hwservice_manager_type;
 type samsung_camera_hwservice, hwservice_manager_type;
 type samsung_fingerprint_hwservice, hwservice_manager_type;
@@ -17,8 +19,6 @@ type samsung_vibrator_hwservice, hwservice_manager_type;
 type samsung_widevine_hwservice, hwservice_manager_type;
 type samsung_wifi_hwservice, hwservice_manager_type;
 type samsung_wsm_hwservice, hwservice_manager_type;
-type nxp_nfc_hwservice, hwservice_manager_type;
-type lineage_touch_hwservice, hwservice_manager_type;
 
 # --- registration -----------------------------------------------------------
 # add_hwservice() grants { add find } on the service plus add on
@@ -31,11 +31,11 @@ add_hwservice(hal_health_default, samsung_health_hwservice)
 add_hwservice(hal_light_default, samsung_light_hwservice)
 add_hwservice(hal_nfc_default, nxp_nfc_hwservice)
 add_hwservice(hal_power_default, samsung_miscpower_hwservice)
-add_hwservice(hal_wifi_default, samsung_wifi_hwservice)
 add_hwservice(hal_vibrator_default, samsung_vibrator_hwservice)
-add_hwservice(sec_wsm, samsung_wsm_hwservice)
+add_hwservice(hal_wifi_default, samsung_wifi_hwservice)
 add_hwservice(rild, samsung_radio_hwservice)
 add_hwservice(sec_proca, samsung_proca_hwservice)
+add_hwservice(sec_wsm, samsung_wsm_hwservice)
 
 # --- lookups ----------------------------------------------------------------
 # multiclientd brokers the second SIM's radio channel through the Samsung radio

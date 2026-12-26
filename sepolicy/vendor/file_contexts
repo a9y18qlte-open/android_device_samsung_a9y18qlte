@@ -1,119 +1,121 @@
 # Samsung vendor binaries with no upstream file_contexts entry.
-/vendor/bin/vendor\.samsung\.hardware\.security\.proca@2\.0-service u:object_r:sec_proca_exec:s0
-/vendor/bin/vendor\.samsung\.hardware\.security\.wsm@1\.0-service   u:object_r:sec_wsm_exec:s0
-/vendor/bin/factory\.adsp                                           u:object_r:factory_adsp_exec:s0
-/vendor/bin/a9y18qlte_wlan_mac                                      u:object_r:vendor_a9y18qlte_wlan_mac_exec:s0
-/vendor/bin/hw/android\.hardware\.gnss@2\.0-service-qti             u:object_r:hal_gnss_qti_exec:s0
-/vendor/bin/hw/vendor\.qti\.hardware\.perf@2\.0-service             u:object_r:hal_perf_default_exec:s0
-/bt_firmware(/.*)?                                                  u:object_r:bt_firmware_file:s0
-/dsp                                                                u:object_r:adsprpcd_file:s0
-/omr(/.*)?                                                          u:object_r:omr_file:s0
+/bt_firmware(/.*)?							u:object_r:bt_firmware_file:s0
+/omr(/.*)?								u:object_r:omr_file:s0
+/vendor/bin/hw/android\.hardware\.gnss@2\.0-service-qti			u:object_r:hal_gnss_qti_exec:s0
+/vendor/bin/hw/vendor\.qti\.hardware\.perf@2\.0-service			u:object_r:hal_perf_default_exec:s0
+/vendor/bin/a9y18qlte_wlan_mac						u:object_r:vendor_a9y18qlte_wlan_mac_exec:s0
+/vendor/bin/factory\.adsp						u:object_r:factory_adsp_exec:s0
+/vendor/bin/vendor\.samsung\.hardware\.security\.proca@2\.0-service	u:object_r:sec_proca_exec:s0
+/vendor/bin/vendor\.samsung\.hardware\.security\.wsm@1\.0-service	u:object_r:sec_wsm_exec:s0
+/dsp									u:object_r:adsprpcd_file:s0
 
 # Oneshot services - see samsung_vendor_daemons.te.
-/vendor/bin/hw/macloader                                            u:object_r:macloader_exec:s0
-/(vendor|system/vendor)/bin/secril_config_svc                       u:object_r:secril_config_exec:s0
+/(vendor|system/vendor)/bin/secril_config_svc	u:object_r:secril_config_exec:s0
+/vendor/bin/hw/macloader			u:object_r:macloader_exec:s0
 
 # See rild.te. Both of these otherwise fall back to generic types that rild is
 # not permitted to touch.
-/vendor/bin/qosd                                                    u:object_r:qosd_exec:s0
-/dev/socket/qosd                                                    u:object_r:qosd_socket:s0
-/data/vendor/secradio(/.*)?                                         u:object_r:rild_secradio_data_file:s0
+/data/vendor/secradio(/.*)?	u:object_r:rild_secradio_data_file:s0
+/dev/socket/qosd		u:object_r:qosd_socket:s0
+/vendor/bin/qosd		u:object_r:qosd_exec:s0
 
 # Samsung fingerprint sensor node. See samsung_devices.te.
-/dev/esfp0                                                          u:object_r:sec_fingerprint_device:s0
-/dev/qcom_fingerprint                                               u:object_r:qcom_fingerprint_device:s0
-/dev/qcom_skeymast                                                  u:object_r:qcom_skeymast_device:s0
+/dev/esfp0		u:object_r:sec_fingerprint_device:s0
+/dev/qcom_fingerprint	u:object_r:qcom_fingerprint_device:s0
+/dev/qcom_skeymast	u:object_r:qcom_skeymast_device:s0
 
 # Widevine L1. See qcom_widevine.te.
-/dev/qcom_widevine                                                  u:object_r:qcom_widevine_device:s0
-/dev/qcom_qsee_listener                                             u:object_r:qcom_qsee_listener_device:s0
-/data/vendor/widevine(/.*)?                                         u:object_r:widevine_vendor_data_file:s0
-/data/vendor/mediadrm(/.*)?                                         u:object_r:mediadrm_vendor_data_file:s0
-/(vendor|system/vendor)/bin/widevine_files                          u:object_r:widevine_files_exec:s0
-/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.2-service\.widevine    u:object_r:hal_drm_widevine_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.2-service\.widevine	u:object_r:hal_drm_widevine_exec:s0
+/(vendor|system/vendor)/bin/widevine_files					u:object_r:widevine_files_exec:s0
+/data/vendor/mediadrm(/.*)?							u:object_r:mediadrm_vendor_data_file:s0
+/data/vendor/widevine(/.*)?							u:object_r:widevine_vendor_data_file:s0
+/dev/qcom_qsee_listener								u:object_r:qcom_qsee_listener_device:s0
+/dev/qcom_widevine								u:object_r:qcom_widevine_device:s0
 
 # Graphics allocator passthrough HAL. Mapped into every drawing process, so on
 # the generic vendor_file type it denied six domains at once. See
 # platform_fixes.te.
-/vendor/lib64/hw/gralloc\.sdm660\.so                                u:object_r:same_process_hal_file:s0
-/vendor/lib/hw/gralloc\.sdm660\.so                                  u:object_r:same_process_hal_file:s0
+/vendor/lib/hw/gralloc\.sdm660\.so	u:object_r:same_process_hal_file:s0
+/vendor/lib64/hw/gralloc\.sdm660\.so	u:object_r:same_process_hal_file:s0
 
 # Samsung PTA character device.
 
 # Block devices. Nothing labelled these, so every consumer hit the generic
 # block_device type. Names taken from /dev/block/by-name on the device.
-/dev/block/sda1                                                     u:object_r:modem_efs_block_device:s0
-/dev/block/sda2                                                     u:object_r:modem_efs_block_device:s0
-/dev/block/sda3                                                     u:object_r:modem_efs_block_device:s0
+/dev/block/sda1	u:object_r:modem_efs_block_device:s0
+/dev/block/sda2	u:object_r:modem_efs_block_device:s0
+/dev/block/sda3	u:object_r:modem_efs_block_device:s0
 # fsg lives on a different disk (sdd), not sda.
-/dev/block/sdd3                                                     u:object_r:modem_efs_block_device:s0
+/dev/block/sdd3	u:object_r:modem_efs_block_device:s0
 
 # NXP PN547 NFC controller node.
-/dev/pn547                                                          u:object_r:nfc_device:s0
+/dev/pn547	u:object_r:nfc_device:s0
 
 # macloader caches the Wi-Fi version it reads back from the chip.
-/data/vendor/conn(/.*)?                                             u:object_r:wifi_vendor_data_file:s0
-/dev/block/sda8                                                     u:object_r:misc_block_device:s0
-/dev/block/sda29                                                    u:object_r:userdata_block_device:s0
-/dev/block/sda25                                                    u:object_r:cache_block_device:s0
-/dev/block/sda4                                                     u:object_r:ssd_block_device:s0
+/data/vendor/conn(/.*)?	u:object_r:wifi_vendor_data_file:s0
+/dev/block/sda25	u:object_r:cache_block_device:s0
+/dev/block/sda29	u:object_r:userdata_block_device:s0
+/dev/block/sda4		u:object_r:ssd_block_device:s0
+/dev/block/sda8		u:object_r:misc_block_device:s0
+
+# EFS mount root.
+/mnt/vendor/efs(/.*)?	u:object_r:efs_file:s0
 
 # Battery calibration data. Matches the xattr the stock firmware already wrote,
 # and covers the files inside the directory, which were never labelled.
-/mnt/vendor/efs(/.*)?                                               u:object_r:efs_file:s0
-/efs/Battery(/.*)?                                                  u:object_r:battery_efs_file:s0
-/mnt/vendor/efs/Battery(/.*)?                                       u:object_r:battery_efs_file:s0
+/efs/Battery(/.*)?		u:object_r:battery_efs_file:s0
+/mnt/vendor/efs/Battery(/.*)?	u:object_r:battery_efs_file:s0
 
 # Factory calibration data, read by the health HAL and rild. Kept next to the
 # app_efs_file declaration in samsung_hals.te.
-/efs/FactoryApp(/.*)?                                               u:object_r:app_efs_file:s0
-/mnt/vendor/efs/FactoryApp(/.*)?                                    u:object_r:app_efs_file:s0
+/efs/FactoryApp(/.*)?			u:object_r:app_efs_file:s0
+/mnt/vendor/efs/FactoryApp(/.*)?	u:object_r:app_efs_file:s0
 
 # Samsung attestation keys, read by the keymaster HAL.
-/efs/DAK(/.*)?                                                      u:object_r:dak_efs_file:s0
-/mnt/vendor/efs/DAK(/.*)?                                           u:object_r:dak_efs_file:s0
+/efs/DAK(/.*)?			u:object_r:dak_efs_file:s0
+/mnt/vendor/efs/DAK(/.*)?	u:object_r:dak_efs_file:s0
 
 # IMEI data, read by rild.
-/efs/imei(/.*)?                                                     u:object_r:imei_efs_file:s0
-/mnt/vendor/efs/imei(/.*)?                                          u:object_r:imei_efs_file:s0
+/efs/imei(/.*)?			u:object_r:imei_efs_file:s0
+/mnt/vendor/efs/imei(/.*)?	u:object_r:imei_efs_file:s0
 
 # Bluetooth device address, read by the Bluetooth HAL.
-/efs/bluetooth(/.*)?                                                u:object_r:bluetooth_efs_file:s0
-/mnt/vendor/efs/bluetooth(/.*)?                                     u:object_r:bluetooth_efs_file:s0
+/efs/bluetooth(/.*)?		u:object_r:bluetooth_efs_file:s0
+/mnt/vendor/efs/bluetooth(/.*)?	u:object_r:bluetooth_efs_file:s0
 
 # Widevine and security calibration in EFS
-/efs/sec_efs(/.*)?                                                  u:object_r:sec_efs_file:s0
-/mnt/vendor/efs/sec_efs(/.*)?                                       u:object_r:sec_efs_file:s0
+/efs/sec_efs(/.*)?		u:object_r:sec_efs_file:s0
+/mnt/vendor/efs/sec_efs(/.*)?	u:object_r:sec_efs_file:s0
 
 # Fingerprint calibration and template data. See samsung_hals.te.
-/data/vendor/biometrics(/.*)?                                       u:object_r:sec_biometrics_data_file:s0
+/data/vendor/biometrics(/.*)?	u:object_r:sec_biometrics_data_file:s0
 
 # Wi-Fi EFS
-/efs/wifi(/.*)?                                                     u:object_r:wifi_efs_file:s0
-/mnt/vendor/efs/wifi(/.*)?                                          u:object_r:wifi_efs_file:s0
+/efs/wifi(/.*)?			u:object_r:wifi_efs_file:s0
+/mnt/vendor/efs/wifi(/.*)?	u:object_r:wifi_efs_file:s0
 
 # LiveDisplay and touch HALs from hardware/samsung
-/vendor/bin/hw/vendor\.lineage\.livedisplay-service\.samsung-qcom    u:object_r:hal_lineage_livedisplay_sysfs_exec:s0
-/vendor/bin/hw/vendor\.lineage\.touch-service\.samsung                    u:object_r:hal_lineage_touch_default_exec:s0
-/vendor/bin/hw/android\.hardware\.health-service\.samsung                    u:object_r:hal_health_default_exec:s0
+/vendor/bin/hw/android\.hardware\.health-service\.samsung		u:object_r:hal_health_default_exec:s0
+/vendor/bin/hw/vendor\.lineage\.livedisplay-service\.samsung-qcom	u:object_r:hal_lineage_livedisplay_sysfs_exec:s0
+/vendor/bin/hw/vendor\.lineage\.touch-service\.samsung			u:object_r:hal_lineage_touch_default_exec:s0
 
 # Camera provider, built in camera-provider/
-/vendor/bin/hw/android\.hardware\.camera\.provider-service_32\.a9y18qlte   u:object_r:hal_camera_default_exec:s0
+/vendor/bin/hw/android\.hardware\.camera\.provider-service_32\.a9y18qlte	u:object_r:hal_camera_default_exec:s0
 
 # 32-bit dual-camera bokeh helper, built in camera-bokeh/
-/vendor/bin/a9y18qlte_bokeh_helper                                        u:object_r:vendor_bokeh_helper_exec:s0
+/vendor/bin/a9y18qlte_bokeh_helper	u:object_r:vendor_bokeh_helper_exec:s0
 
 # Sensors service, built in sensors/
-/vendor/bin/hw/android\.hardware\.sensors@1\.0-service\.a9y18qlte         u:object_r:hal_sensors_default_exec:s0
+/vendor/bin/hw/android\.hardware\.sensors@1\.0-service\.a9y18qlte	u:object_r:hal_sensors_default_exec:s0
 
 # Bluetooth AIDL HAL, built in bluetooth/
-/vendor/bin/hw/android\.hardware\.bluetooth-service\.a9y18qlte           u:object_r:hal_bluetooth_default_exec:s0
+/vendor/bin/hw/android\.hardware\.bluetooth-service\.a9y18qlte	u:object_r:hal_bluetooth_default_exec:s0
 
 # Secure element service from hardware/nxp/secure_element, and the eSE node
-/vendor/bin/hw/android\.hardware\.secure_element@1\.1-service    u:object_r:hal_secure_element_default_exec:s0
-/dev/p61                                                                  u:object_r:secure_element_device:s0
-/dev/q6voice_cal                                                          u:object_r:audio_device:s0
-/sys/devices/platform/i2c-if-pmic/i2c-[0-9]+/[0-9]+-0049/leds/[^/]*:(flash|torch)[^/]*(/.*)?  u:object_r:vendor_sysfs_camera_flash:s0
-/data/vendor/audio(/.*)?                                                  u:object_r:vendor_audio_data_file:s0
-/dev/socket/location(/.*)?                                                u:object_r:hal_gnss_qti_socket:s0
-/mnt/sns_fw(/.*)?                                                         u:object_r:vendor_sns_fw_file:s0
+/data/vendor/audio(/.*)?									u:object_r:vendor_audio_data_file:s0
+/dev/socket/location(/.*)?									u:object_r:hal_gnss_qti_socket:s0
+/dev/p61											u:object_r:secure_element_device:s0
+/dev/q6voice_cal										u:object_r:audio_device:s0
+/mnt/sns_fw(/.*)?										u:object_r:vendor_sns_fw_file:s0
+/sys/devices/platform/i2c-if-pmic/i2c-[0-9]+/[0-9]+-0049/leds/[^/]*:(flash|torch)[^/]*(/.*)?	u:object_r:vendor_sysfs_camera_flash:s0
+/vendor/bin/hw/android\.hardware\.secure_element@1\.1-service					u:object_r:hal_secure_element_default_exec:s0

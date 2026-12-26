@@ -6,8 +6,8 @@ type diag_device, dev_type;
 
 type bt_firmware_file, file_type, vendor_file_type;
 type display_vendor_data_file, file_type, data_file_type;
-type sensors_persist_file, file_type, vendor_persist_type;
 type persist_file, file_type, vendor_persist_type;
+type sensors_persist_file, file_type, vendor_persist_type;
 type wifi_vendor_data_file, file_type, data_file_type;
 
 type sysfs_graphics, sysfs_type, fs_type;
@@ -20,4 +20,5 @@ vendor_internal_prop(vendor_radio_prop)
 # Legacy QTI Perf HAL shipped by vendor/samsung/a9y18qlte
 type hal_perf_default, domain;
 type hal_perf_default_exec, exec_type, vendor_file_type, file_type;
+
 init_daemon_domain(hal_perf_default)

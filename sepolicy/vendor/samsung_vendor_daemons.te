@@ -1,64 +1,73 @@
 # Samsung PROCA (periodic process/kernel integrity attestation)
 type sec_proca, domain;
 type sec_proca_exec, exec_type, file_type, vendor_file_type;
+
 init_daemon_domain(sec_proca)
 
 # Samsung WSM (secure memory manager backing the TEE)
 type sec_wsm, domain;
 type sec_wsm_exec, exec_type, file_type, vendor_file_type;
+
 init_daemon_domain(sec_wsm)
 
 # ADSP firmware loader
 type factory_adsp, domain;
 type factory_adsp_exec, exec_type, file_type, vendor_file_type;
+
 init_daemon_domain(factory_adsp)
 
 # Samsung Wi-Fi MAC address loader
 type macloader, domain;
 type macloader_exec, exec_type, file_type, vendor_file_type;
+
 init_daemon_domain(macloader)
 
-# Samsung RIL configuration service
-type secril_config, domain;
-type secril_config_exec, exec_type, file_type, vendor_file_type;
-init_daemon_domain(secril_config)
-hal_server_domain(secril_config, hal_telephony)
-
-# Properties
-vendor_internal_prop(vendor_qseecomd_prop)
-set_prop(tee, vendor_qseecomd_prop)
-
-vendor_internal_prop(samsung_bluetooth_prop)
-set_prop(hal_bluetooth_default, samsung_bluetooth_prop)
-
-vendor_restricted_prop(samsung_ril_prop)
-set_prop(vendor_init, samsung_ril_prop)
-set_prop(rild, samsung_ril_prop)
-get_prop(system_app, samsung_ril_prop)
-
-vendor_internal_prop(samsung_call_slot_prop)
-set_prop(rild, samsung_call_slot_prop)
-get_prop(hal_audio_default, samsung_call_slot_prop)
-
-# PROCA
-allow sec_proca tee_device:chr_file rw_file_perms;
-allow sec_proca ion_device:chr_file rw_file_perms;
-hwbinder_use(sec_proca)
-
-# WSM
-hwbinder_use(sec_wsm)
-
 # ADSP loader
-r_dir_file(factory_adsp, sensors_persist_file)
 allow factory_adsp mnt_vendor_file:dir getattr;
-allow factory_adsp sysfs:file r_file_perms;
-allow factory_adsp self:socket { create read write };
-allow factory_adsp self:qipcrtr_socket create_socket_perms_no_ioctl;
-allow factory_adsp self:netlink_socket { create bind read write };
-allow factory_adsp self:tcp_socket { create bind listen accept read write };
 allow factory_adsp node:tcp_socket node_bind;
+allow factory_adsp self:netlink_socket { create bind read write };
+allow factory_adsp self:qipcrtr_socket create_socket_perms_no_ioctl;
+allow factory_adsp self:socket { create read write };
+allow factory_adsp self:tcp_socket { create bind listen accept read write };
+allow factory_adsp sysfs:file r_file_perms;
+r_dir_file(factory_adsp, sensors_persist_file)
 
 # Widevine L1 keys in EFS
 allow tee { efs_file sec_efs_file }:dir r_dir_perms;
 allow tee { efs_file sec_efs_file }:file r_file_perms;
+
+# PROCA
+allow sec_proca ion_device:chr_file rw_file_perms;
+allow sec_proca tee_device:chr_file rw_file_perms;
+hwbinder_use(sec_proca)
+
+# Properties
+vendor_internal_prop(vendor_qseecomd_prop)
+
+set_prop(tee, vendor_qseecomd_prop)
+
+vendor_internal_prop(samsung_bluetooth_prop)
+
+set_prop(hal_bluetooth_default, samsung_bluetooth_prop)
+
+vendor_restricted_prop(samsung_ril_prop)
+
+get_prop(system_app, samsung_ril_prop)
+set_prop(rild, samsung_ril_prop)
+set_prop(vendor_init, samsung_ril_prop)
+
+vendor_internal_prop(samsung_call_slot_prop)
+
+get_prop(hal_audio_default, samsung_call_slot_prop)
+set_prop(rild, samsung_call_slot_prop)
+
+# Samsung RIL configuration service
+type secril_config, domain;
+type secril_config_exec, exec_type, file_type, vendor_file_type;
+
 get_prop(secril_config, samsung_ril_prop)
+hal_server_domain(secril_config, hal_telephony)
+init_daemon_domain(secril_config)
+
+# WSM
+hwbinder_use(sec_wsm)

@@ -2,8 +2,8 @@
 type hal_gnss_qti, domain;
 type hal_gnss_qti_exec, exec_type, vendor_file_type, file_type;
 
-init_daemon_domain(hal_gnss_qti)
 hal_server_domain(hal_gnss_qti, hal_gnss)
+init_daemon_domain(hal_gnss_qti)
 
 allow hal_gnss_qti self:socket { create read write ioctl };
 allowxperm hal_gnss_qti self:socket ioctl { 0xc302 0xc304 };
@@ -15,9 +15,10 @@ allow hal_gnss_qti sysfs_batteryinfo:dir search;
 allow hal_gnss_qti sysfs_batteryinfo:file rw_file_perms;
 
 type hal_gnss_qti_socket, file_type;
-allow hal_gnss_qti self:qipcrtr_socket create_socket_perms_no_ioctl;
-r_dir_file(hal_gnss_qti, vendor_sysfs_soc_info)
-vndbinder_use(hal_gnss_qti)
+
 allow hal_gnss_qti hal_gnss_qti_socket:dir create_dir_perms;
 allow hal_gnss_qti hal_gnss_qti_socket:sock_file create_file_perms;
+allow hal_gnss_qti self:qipcrtr_socket create_socket_perms_no_ioctl;
 dontaudit hal_gnss_qti default_android_vndservice:service_manager find;
+r_dir_file(hal_gnss_qti, vendor_sysfs_soc_info)
+vndbinder_use(hal_gnss_qti)

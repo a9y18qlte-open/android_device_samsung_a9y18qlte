@@ -1,113 +1,65 @@
 # sysfs subsystem and UIO names
 type sysfs_subsys, sysfs_type, fs_type;
+
 allow { hal_sensors_default factory_adsp } sysfs_subsys:dir search;
 allow { hal_sensors_default factory_adsp } sysfs_subsys:file r_file_perms;
 
 # SPMI / PMIC
 type sysfs_spmi, sysfs_type, fs_type;
+
 allow system_server sysfs_rtc:dir search;
 allow system_server sysfs_rtc:file r_file_perms;
 
 # Mainline tqftpserv / rmtfs access to Samsung firmware and EFS partitions
+allow rmtfs mnt_vendor_file:dir search;
+allow rmtfs { modem_block_device modem_efs_block_device }:blk_file rw_file_perms;
+allow tqftpserv vendor_file:file r_file_perms;
 r_dir_file(tqftpserv, firmware_mnt_file)
 r_dir_file(tqftpserv, vendor_firmware_file)
-allow tqftpserv vendor_file:file r_file_perms;
-allow rmtfs { modem_block_device modem_efs_block_device }:blk_file rw_file_perms;
-allow rmtfs mnt_vendor_file:dir search;
-
-# Sensors
-allow hal_sensors_default sysfs_sensors:dir r_dir_perms;
-allow hal_sensors_default sysfs_sensors:file r_file_perms;
-allow hal_sensors_default iio_device:chr_file rw_file_perms;
-# The IIO sensors sit below the ADSP remoteproc in sysfs
-allow hal_sensors_default vendor_sysfs_remoteproc:dir r_dir_perms;
-allow hal_sensors_default vendor_sysfs_remoteproc:file rw_file_perms;
-allow hal_sensors_default vendor_sysfs_remoteproc:lnk_file r_file_perms;
-allow hal_sensors_default sysfs:file rw_file_perms;
-allow hal_sensors_default efs_file:dir search;
-allow hal_sensors_default persist_file:lnk_file r_file_perms;
 
 # Audio
-allow hal_audio_default sysfs:dir r_dir_perms;
 allow hal_audio_default efs_file:dir search;
-dontaudit hal_audio_default radio_prop:file read;
+allow hal_audio_default sysfs:dir r_dir_perms;
 dontaudit hal_audio_default imei_efs_file:dir search;
+dontaudit hal_audio_default radio_prop:file read;
 
-# Properties
-get_prop(sec_proca, hwservicemanager_prop)
-get_prop(sec_wsm, hwservicemanager_prop)
-get_prop(mediacodec, vendor_audio_prop)
+# Audio calibration delta data
+type vendor_audio_data_file, file_type, data_file_type;
 
-# Wi-Fi boot sysfs & MAC loader
-type sysfs_wlan_boot, sysfs_type, fs_type;
-allow { init macloader } sysfs_wlan_boot:dir r_dir_perms;
-allow { init macloader } sysfs_wlan_boot:file rw_file_perms;
-allow macloader wifi_vendor_data_file:dir rw_dir_perms;
-allow macloader wifi_vendor_data_file:file create_file_perms;
-allow macloader efs_file:dir search;
-allow macloader self:udp_socket { create ioctl };
-allow macloader self:capability { net_admin sys_module };
-
-type wifi_efs_file, file_type, data_file_type;
-r_dir_file(macloader, wifi_efs_file)
-allow macloader wifi_efs_file:dir write;
-allow macloader wifi_efs_file:file create_file_perms;
-
-# secril_config
-allow secril_config mnt_vendor_file:dir search;
-allow secril_config efs_file:dir search;
-allow secril_config efs_file:file r_file_perms;
-r_dir_file(secril_config, imei_efs_file)
-set_prop(secril_config, vendor_radio_prop)
-set_prop(secril_config, radio_control_prop)
-dontaudit secril_config { radio_prop default_prop }:file read;
-dontaudit secril_config { default_prop vendor_default_prop radio_control_prop }:property_service set;
-
-# NFC device node
-allow hal_nfc_default nfc_device:chr_file rw_file_perms;
-dontaudit hal_nfc_default default_android_hwservice:hwservice_manager find;
+allow hal_audio_default vendor_audio_data_file:dir create_dir_perms;
+allow hal_audio_default vendor_audio_data_file:file create_file_perms;
 
 # Block devices
-type ssd_block_device, dev_type;
 type modem_efs_block_device, dev_type;
+type ssd_block_device, dev_type;
+
 allow tee ssd_block_device:blk_file rw_file_perms;
 
 allow tee persist_file:lnk_file r_file_perms;
 allow vendor_init persist_file:lnk_file r_file_perms;
 
-# msm_core
-type sysfs_msm_core, sysfs_type, fs_type;
-allow init sysfs_msm_core:dir search;
-allow init sysfs_msm_core:file rw_file_perms;
+# Bluetooth
+allow hal_bluetooth_default efs_file:dir search;
+allow hal_bluetooth_default rfkill_device:chr_file rw_file_perms;
+r_dir_file(hal_bluetooth_default, bluetooth_efs_file)
 
-# UFS host controller
-type sysfs_ufs, sysfs_type, fs_type;
-allow hal_perf_default sysfs_ufs:dir search;
-allow hal_perf_default sysfs_ufs:file r_file_perms;
+# fsck.exfat probing the sd card's block device node
+dontaudit fsck_untrusted sysfs:dir read;
 
-# vold
-allow vold sysfs_ufs:file write;
+# Daemon dontaudits
+dontaudit hal_nfc_default system_file:file read;
+dontaudit multiclientd system_data_file:dir search;
 
-# PMIC brightness
-allow init sysfs_spmi:file setattr;
-
-# Samsung boot time stats
-type sysfs_boot_stat, sysfs_type, fs_type;
-allow init sysfs_boot_stat:file w_file_perms;
-allow kernel sysfs_boot_stat:file w_file_perms;
+# Factory ADSP
+allow factory_adsp diag_device:chr_file rw_file_perms;
+allow factory_adsp mnt_vendor_file:dir search;
+allow factory_adsp persist_file:lnk_file r_file_perms;
 
 # Gatekeeper credential storage
 typeattribute tee data_between_core_and_vendor_violators;
+
 allow tee gatekeeper_data_file:dir rw_dir_perms;
 allow tee gatekeeper_data_file:file create_file_perms;
-
-# Health HAL
-allow hal_health_default efs_file:dir search;
-
-# Factory ADSP
-allow factory_adsp persist_file:lnk_file r_file_perms;
-allow factory_adsp mnt_vendor_file:dir search;
-allow factory_adsp diag_device:chr_file rw_file_perms;
 
 # GNSS
 dontaudit hal_gnss_qti { radio_prop default_prop }:file read;
@@ -118,63 +70,119 @@ dontaudit rild radio_core_data_file:dir search;
 # Camera & Graphics
 allow hal_graphics_composer_default sysfs_camera:dir search;
 dontaudit hal_camera_default { default_prop radio_prop bootanim_system_prop persist_debug_prop }:file { getattr open map read };
-hal_client_domain(hal_camera_default, hal_graphics_allocator)
 get_prop(hal_camera_default, camera_config_prop)
+hal_client_domain(hal_camera_default, hal_graphics_allocator)
 
-# Bluetooth
-allow hal_bluetooth_default rfkill_device:chr_file rw_file_perms;
-allow hal_bluetooth_default efs_file:dir search;
-r_dir_file(hal_bluetooth_default, bluetooth_efs_file)
+# Health HAL
+allow hal_health_default efs_file:dir search;
 
-# fsck.exfat probing the sd card's block device node
-dontaudit fsck_untrusted sysfs:dir read;
+# Msm_core
+type sysfs_msm_core, sysfs_type, fs_type;
 
-# Daemon dontaudits
-dontaudit multiclientd system_data_file:dir search;
-dontaudit hal_nfc_default system_file:file read;
+allow init sysfs_msm_core:dir search;
+allow init sysfs_msm_core:file rw_file_perms;
 
-# SurfaceFlinger
-allow surfaceflinger hal_graphics_composer_default:dir search;
-
-# Thermal HAL
-allow hal_thermal_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
-allow hal_thermal_default sysfs_thermal:file rw_file_perms;
-
-# Audio calibration delta data
-type vendor_audio_data_file, file_type, data_file_type;
-allow hal_audio_default vendor_audio_data_file:dir create_dir_perms;
-allow hal_audio_default vendor_audio_data_file:file create_file_perms;
-
-# Sensors IIO discovery
-allow hal_sensors_default sysfs:dir r_dir_perms;
-
-# TEE (qseecomd)
-vndbinder_use(tee)
-allow tee block_device:dir { getattr search };
-allow tee mnt_vendor_file:dir r_dir_perms;
-allow tee self:capability { setuid setgid };
-
-# Remoteproc / modem / timekeep sysfs
-allow { tqftpserv rmtfs pd_mapper vendor_start_remoteproc } sysfs:dir r_dir_perms;
-allow { tqftpserv rmtfs vendor_timekeep } sysfs:file r_file_perms;
-r_dir_file(vendor_start_remoteproc, vendor_sysfs_remoteproc)
-allow vendor_start_remoteproc vendor_sysfs_remoteproc:file rw_file_perms;
-allow vendor_start_remoteproc vendor_toolbox_exec:file rx_file_perms;
-allow vendor_start_remoteproc vendor_shell_exec:file entrypoint;
-dontaudit vendor_start_remoteproc kernel:system syslog_read;
+# NFC device node
+allow hal_nfc_default nfc_device:chr_file rw_file_perms;
+dontaudit hal_nfc_default default_android_hwservice:hwservice_manager find;
 
 # Perf HAL
 allow hal_perf_default proc:file r_file_perms;
 get_prop(hal_perf_default, hwservicemanager_prop)
 hwbinder_use(hal_perf_default)
 
+# PMIC brightness
+allow init sysfs_spmi:file setattr;
+
+# Properties
+get_prop(mediacodec, vendor_audio_prop)
+get_prop(sec_proca, hwservicemanager_prop)
+get_prop(sec_wsm, hwservicemanager_prop)
+
+# Wi-Fi boot sysfs & MAC loader
+type sysfs_wlan_boot, sysfs_type, fs_type;
+
+allow macloader efs_file:dir search;
+allow macloader self:capability { net_admin sys_module };
+allow macloader self:udp_socket { create ioctl };
+allow macloader wifi_vendor_data_file:dir rw_dir_perms;
+allow macloader wifi_vendor_data_file:file create_file_perms;
+allow { init macloader } sysfs_wlan_boot:dir r_dir_perms;
+allow { init macloader } sysfs_wlan_boot:file rw_file_perms;
+
+type wifi_efs_file, file_type, data_file_type;
+
+allow macloader wifi_efs_file:dir write;
+allow macloader wifi_efs_file:file create_file_perms;
+r_dir_file(macloader, wifi_efs_file)
+
+# Samsung boot time stats
+type sysfs_boot_stat, sysfs_type, fs_type;
+
+allow init sysfs_boot_stat:file w_file_perms;
+allow kernel sysfs_boot_stat:file w_file_perms;
+
+# Secril_config
+allow secril_config efs_file:dir search;
+allow secril_config efs_file:file r_file_perms;
+allow secril_config mnt_vendor_file:dir search;
+dontaudit secril_config { default_prop vendor_default_prop radio_control_prop }:property_service set;
+dontaudit secril_config { radio_prop default_prop }:file read;
+r_dir_file(secril_config, imei_efs_file)
+set_prop(secril_config, radio_control_prop)
+set_prop(secril_config, vendor_radio_prop)
+
+# Sensors
+allow hal_sensors_default iio_device:chr_file rw_file_perms;
+allow hal_sensors_default sysfs_sensors:dir r_dir_perms;
+allow hal_sensors_default sysfs_sensors:file r_file_perms;
+# The IIO sensors sit below the ADSP remoteproc in sysfs
+allow hal_sensors_default efs_file:dir search;
+allow hal_sensors_default persist_file:lnk_file r_file_perms;
+allow hal_sensors_default sysfs:file rw_file_perms;
+allow hal_sensors_default vendor_sysfs_remoteproc:dir r_dir_perms;
+allow hal_sensors_default vendor_sysfs_remoteproc:file rw_file_perms;
+allow hal_sensors_default vendor_sysfs_remoteproc:lnk_file r_file_perms;
+
+# Sensors IIO discovery
+allow hal_sensors_default sysfs:dir r_dir_perms;
+
+# SurfaceFlinger
+allow surfaceflinger hal_graphics_composer_default:dir search;
+
+# TEE (qseecomd)
+allow tee block_device:dir { getattr search };
+allow tee mnt_vendor_file:dir r_dir_perms;
+allow tee self:capability { setuid setgid };
+vndbinder_use(tee)
+
+# Remoteproc / modem / timekeep sysfs
+allow vendor_start_remoteproc vendor_shell_exec:file entrypoint;
+allow { tqftpserv rmtfs pd_mapper vendor_start_remoteproc } sysfs:dir r_dir_perms;
+allow { tqftpserv rmtfs vendor_timekeep } sysfs:file r_file_perms;
+dontaudit vendor_start_remoteproc kernel:system syslog_read;
+r_dir_file(vendor_start_remoteproc, vendor_sysfs_remoteproc)
+
+# Thermal HAL
+allow hal_thermal_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+allow hal_thermal_default sysfs_thermal:file rw_file_perms;
+
+# UFS host controller
+type sysfs_ufs, sysfs_type, fs_type;
+
+allow hal_perf_default sysfs_ufs:dir search;
+allow hal_perf_default sysfs_ufs:file r_file_perms;
+
 # USB HAL
 allow hal_usb_default sysfs_batteryinfo:dir search;
 
 # Cold-boot enforcing property and misc dontaudits
-set_prop(vendor_init, vendor_radio_prop)
-dontaudit vendor_init { default_prop system_prop use_memfd_prop }:property_service set;
-dontaudit vendor_init proc:file write;
-dontaudit system_app { vendor_audio_prop net_dns_prop }:file { getattr open map read };
-dontaudit surfaceflinger vendor_default_prop:file { getattr open map read };
 dontaudit dlkm_loader self:capability net_admin;
+dontaudit surfaceflinger vendor_default_prop:file { getattr open map read };
+dontaudit system_app { vendor_audio_prop net_dns_prop }:file { getattr open map read };
+dontaudit vendor_init proc:file write;
+dontaudit vendor_init { default_prop system_prop use_memfd_prop }:property_service set;
+set_prop(vendor_init, vendor_radio_prop)
+
+# Vold
+allow vold sysfs_ufs:file write;
