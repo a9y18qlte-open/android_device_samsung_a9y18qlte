@@ -112,6 +112,8 @@ genfscon sysfs /devices/platform/fingerprint/fingerprint/fingerprint u:object_r:
 
 genfscon sysfs /devices/platform/i2c-fuel-gauge                                              u:object_r:sysfs_batteryinfo:s0
 genfscon sysfs /devices/platform/i2c-if-pmic                                                 u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/i2c-usbpd                                                   u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/15700000.remoteproc/remoteproc/remoteproc0/15700000.remoteproc:glink-edge/15700000.remoteproc:glink-edge.apr_audio_svc.-1.-1/aprsvc:service:4:7/15700000.remoteproc:glink-edge:apr:service@7:dais/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/5000000.gpu                                           u:object_r:sysfs_gpu:s0
 genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c901000.display-controller  u:object_r:sysfs_gpu:s0
 genfscon sysfs /devices/platform/soc@0/c900000.display-subsystem/c994000.dsi/c994000.dsi.0/backlight u:object_r:sysfs_leds:s0

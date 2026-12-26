@@ -1,1 +1,6 @@
 allow kernel firmware_mnt_file:system firmware_load;
+
+type vendor_sns_fw_file, file_type;
+r_dir_file(kernel, vendor_sns_fw_file)
+allow kernel vendor_sns_fw_file:system firmware_load;
+allow kernel tmpfs:dir search;

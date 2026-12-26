@@ -114,3 +114,6 @@
 /dev/p61                                                                  u:object_r:secure_element_device:s0
 /dev/q6voice_cal                                                          u:object_r:audio_device:s0
 /sys/devices/platform/i2c-if-pmic/i2c-[0-9]+/[0-9]+-0049/leds/[^/]*:(flash|torch)[^/]*(/.*)?  u:object_r:vendor_sysfs_camera_flash:s0
+/data/vendor/audio(/.*)?                                                  u:object_r:vendor_audio_data_file:s0
+/dev/socket/location(/.*)?                                                u:object_r:hal_gnss_qti_socket:s0
+/mnt/sns_fw(/.*)?                                                         u:object_r:vendor_sns_fw_file:s0

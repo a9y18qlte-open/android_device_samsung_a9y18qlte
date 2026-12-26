@@ -25,6 +25,13 @@ allow rild proc_qtaguid_stat:file r_file_perms;
 
 # Properties
 get_prop(smdexe, samsung_ril_prop)
-dontaudit smdexe vendor_default_prop:file read;
-dontaudit rild { default_prop system_prop }:file read;
+dontaudit smdexe vendor_default_prop:file { getattr open map read };
+dontaudit rild { default_prop system_prop }:file { getattr open map read };
 get_prop(rild, vendor_audio_prop)
+
+# Cold-boot enforcing fixes
+allow rild self:qipcrtr_socket create_socket_perms_no_ioctl;
+vndbinder_use(rild)
+dontaudit rild radio_core_data_file:file r_file_perms;
+dontaudit rild vendor_default_prop:property_service set;
+dontaudit rild default_android_vndservice:service_manager find;

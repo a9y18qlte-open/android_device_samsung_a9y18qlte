@@ -66,7 +66,7 @@ install_symlink {
     name: "firmware_qcom_sensors_symlink",
     vendor: true,
     installed_location: "firmware/qcom/sensors",
-    symlink_target: "/mnt/vendor/efs/FactoryApp/sensors",
+    symlink_target: "/mnt/sns_fw",
 }
 
 // The files themselves would clash with those of linux-firmware-mainline.

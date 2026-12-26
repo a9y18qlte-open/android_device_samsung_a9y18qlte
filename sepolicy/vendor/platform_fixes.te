@@ -139,3 +139,38 @@ allow surfaceflinger hal_graphics_composer_default:dir search;
 # Thermal HAL
 allow hal_thermal_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
 allow hal_thermal_default sysfs_thermal:file rw_file_perms;
+
+# Audio calibration delta data
+type vendor_audio_data_file, file_type, data_file_type;
+allow hal_audio_default vendor_audio_data_file:dir create_dir_perms;
+allow hal_audio_default vendor_audio_data_file:file create_file_perms;
+
+# Sensors IIO discovery
+allow hal_sensors_default sysfs:dir r_dir_perms;
+
+# TEE (qseecomd)
+vndbinder_use(tee)
+allow tee block_device:dir { getattr search };
+allow tee mnt_vendor_file:dir r_dir_perms;
+allow tee self:capability { setuid setgid };
+
+# Remoteproc / modem / timekeep sysfs
+allow { tqftpserv rmtfs pd_mapper vendor_start_remoteproc } sysfs:dir r_dir_perms;
+allow { tqftpserv rmtfs vendor_timekeep } sysfs:file r_file_perms;
+r_dir_file(vendor_start_remoteproc, vendor_sysfs_remoteproc)
+allow vendor_start_remoteproc vendor_toolbox_exec:file rx_file_perms;
+allow vendor_start_remoteproc vendor_shell_exec:file entrypoint;
+dontaudit vendor_start_remoteproc kernel:system syslog_read;
+
+# Perf HAL
+allow hal_perf_default proc:file r_file_perms;
+get_prop(hal_perf_default, hwservicemanager_prop)
+hwbinder_use(hal_perf_default)
+
+# Cold-boot enforcing property and misc dontaudits
+set_prop(vendor_init, vendor_radio_prop)
+dontaudit vendor_init { default_prop system_prop use_memfd_prop }:property_service set;
+dontaudit vendor_init proc:file write;
+dontaudit system_app { vendor_audio_prop net_dns_prop }:file { getattr open map read };
+dontaudit surfaceflinger vendor_default_prop:file { getattr open map read };
+dontaudit dlkm_loader self:capability net_admin;

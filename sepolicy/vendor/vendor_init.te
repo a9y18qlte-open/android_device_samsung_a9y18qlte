@@ -10,3 +10,8 @@ allow { init vendor_init } sysfs_batteryinfo:dir search;
 allow { init vendor_init } sysfs_batteryinfo:file { rw_file_perms setattr };
 allow { init vendor_init } sysfs_sec_switch:dir search;
 allow { init vendor_init } sysfs_sec_switch:file { getattr setattr };
+
+allow { init vendor_init } mnt_vendor_file:dir search;
+allow { init vendor_init } vendor_sns_fw_file:dir { create_dir_perms mounton relabelfrom relabelto };
+allow { init vendor_init } vendor_sns_fw_file:file { create_file_perms relabelfrom relabelto };
+allow vendor_sns_fw_file tmpfs:filesystem associate;
