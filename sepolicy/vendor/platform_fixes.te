@@ -176,8 +176,12 @@ allow hal_perf_default sysfs_ufs:file r_file_perms;
 # USB HAL
 allow hal_usb_default sysfs_batteryinfo:dir search;
 
+# qrtr.ko checks CAP_NET_ADMIN in module_init; without it dlkm_loader and
+# vendor_modprobe fail to insmod qrtr.ko, delaying qrtr-cfg/pd-mapper until
+# ueventd loads it and triggering a qcom,apr EPROBE_DEFER storm.
+allow { dlkm_loader vendor_modprobe } self:capability net_admin;
+
 # Cold-boot enforcing property and misc dontaudits
-dontaudit dlkm_loader self:capability net_admin;
 dontaudit surfaceflinger vendor_default_prop:file { getattr open map read };
 dontaudit system_app { vendor_audio_prop net_dns_prop }:file { getattr open map read };
 dontaudit vendor_init proc:file write;
