@@ -435,9 +435,8 @@ $(call soong_config_set,lineage_health,fast_charge_node,/sys/class/power_supply/
 $(call soong_config_set,lineage_health,fast_charge_value_none,Standard)
 $(call soong_config_set,lineage_health,fast_charge_value_fast_charge,Fast)
 
-# Thermal / Fingerprint / USB
+# Fingerprint / USB
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.qti \
     android.hardware.biometrics.fingerprint-service.samsung-a9y18qlte \
     libQSEEComFingerprint \
     libfp_sensortest_shim \

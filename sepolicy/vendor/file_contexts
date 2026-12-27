@@ -95,7 +95,6 @@
 /mnt/vendor/efs/wifi(/.*)?	u:object_r:wifi_efs_file:s0
 
 # LiveDisplay and touch HALs from hardware/samsung
-/vendor/bin/hw/android\.hardware\.health-service\.samsung		u:object_r:hal_health_default_exec:s0
 /vendor/bin/hw/vendor\.lineage\.livedisplay-service\.samsung-qcom	u:object_r:hal_lineage_livedisplay_sysfs_exec:s0
 /vendor/bin/hw/vendor\.lineage\.touch-service\.samsung			u:object_r:hal_lineage_touch_default_exec:s0
 
