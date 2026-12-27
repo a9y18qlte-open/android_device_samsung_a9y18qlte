@@ -5,6 +5,7 @@ init_daemon_domain(vendor_a9y18qlte_wlan_mac)
 
 allow vendor_a9y18qlte_wlan_mac self:capability net_admin;
 allow vendor_a9y18qlte_wlan_mac self:udp_socket { create ioctl };
+allowxperm vendor_a9y18qlte_wlan_mac self:udp_socket ioctl { 0x8914 0x8924 };
 
 allow vendor_a9y18qlte_wlan_mac { efs_file mnt_vendor_file }:dir search;
 r_dir_file(vendor_a9y18qlte_wlan_mac, wifi_efs_file)
