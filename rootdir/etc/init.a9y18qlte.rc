@@ -84,6 +84,12 @@ on post-fs
 
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -s -d /vendor/lib/modules --all=/vendor/etc/modules.load.normal
 
+    # Start QRTR and pd-mapper immediately after remoteproc modules register
+    # (and before ADSP finishes booting) to avoid qcom,apr EPROBE_DEFER storm
+    # flooding ueventd and delaying /dev/snd/controlC0 permissions.
+    exec - root -- /vendor/bin/qrtr-cfg 1
+    start vendor.pd-mapper
+
     chown system camera /sys/bus/i2c/devices/2-0058/eeprom
     chmod 0440 /sys/bus/i2c/devices/2-0058/eeprom
 
@@ -254,8 +260,8 @@ on property:sys.boot_completed=1
     write /dev/cpuset/system-background/cpus 0,5-7
     write /dev/cpuset/restricted/cpus 0,5-7
 
-# Restart GNSS HAL once pd-mapper is up so LocSvc_api_v02 opens QMI LOC
-on property:init.svc.vendor.pd-mapper=running
+# Restart GNSS HAL once modem/remoteproc services are up so LocSvc_api_v02 opens QMI LOC
+on start_modem_services && property:vendor.qcom.soc.enable_modem_services=1
     restart gnss_service
 
 service vendor.a9y18qlte_wlan_mac /vendor/bin/a9y18qlte_wlan_mac

@@ -9,8 +9,6 @@ qrtr
 qrtr-smd
 qmi_helpers
 qcom_sns_reg
-qcom_q6v5_pas
-qcom_q6v5_mss
 fastrpc
 qcom_pdr_msg
 pdr_interface
@@ -79,3 +77,5 @@ s5k4hayx
 s5k3m3
 s5k5e9yx
 at24
+qcom_q6v5_pas
+qcom_q6v5_mss
