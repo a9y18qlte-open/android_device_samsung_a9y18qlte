@@ -15,3 +15,7 @@ allow init vendor_configs_file:dir mounton;
 allow init vendor_file:file mounton;
 
 allow init runtime_event_log_tags_file:file getattr;
+
+# Upstream init.mainline.qcom.rc tries to mount an overlayfs on /mnt/vendor/persist
+# for devices with read-only persist; a9y18qlte already mounts persist rw directly.
+dontaudit init mnt_vendor_file:file rename;

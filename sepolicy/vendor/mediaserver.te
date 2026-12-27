@@ -1,0 +1,2 @@
+# Gralloc mapper (minigbm) runs in mediaserver for video recording buffer allocation.
+get_prop(mediaserver, vendor_minigbm_prop)

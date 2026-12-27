@@ -30,11 +30,6 @@ on fs
     mount_all /vendor/etc/fstab.a9y18qlte
     mount tmpfs tmpfs /metadata size=10m
 
-    wait /dev/block/bootdevice/by-name/omr
-    mount ext4 /dev/block/bootdevice/by-name/omr /omr nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=continue
-    chown root system /omr
-    chmod 0771 /omr
-
     wait /dev/block/bootdevice/by-name/dqmdbg
     mkdir /dqmdbg 0770 system system
     mount ext4 /dev/block/bootdevice/by-name/dqmdbg /dqmdbg nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=continue
@@ -184,6 +179,9 @@ on post-fs-data
     chown system audio /dev/dbmdx-1
     chown system system /dev/mst_ctrl
     chmod 0660 /dev/mst_ctrl
+
+    # Relabel /data/nfc to nfc_data_file on dirty flashes
+    restorecon_recursive /data/nfc
 
 on boot
     # Bring up modem / ADSP / CDSP remoteprocs (which triggers start_modem_services)
