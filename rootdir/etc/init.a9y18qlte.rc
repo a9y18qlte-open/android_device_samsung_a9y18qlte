@@ -254,6 +254,10 @@ on property:sys.boot_completed=1
     write /dev/cpuset/system-background/cpus 0,5-7
     write /dev/cpuset/restricted/cpus 0,5-7
 
+# Restart GNSS HAL once pd-mapper is up so LocSvc_api_v02 opens QMI LOC
+on property:init.svc.vendor.pd-mapper=running
+    restart gnss_service
+
 service vendor.a9y18qlte_wlan_mac /vendor/bin/a9y18qlte_wlan_mac
     class late_start
     user root

@@ -1250,7 +1250,7 @@ static int adev_open(const hw_module_t *module, const char *name, hw_device_t **
      * The sound card appears once the ADSP audio services are up (pd-mapper
      * must be running), which can be after audioserver starts.
      */
-    for (int i = 0; i < 100; i++) {
+    for (int i = 0; i < 300; i++) {
         adev->card = find_card();
         adev->mixer = mixer_open(adev->card);
         if (adev->mixer)
